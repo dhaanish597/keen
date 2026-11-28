@@ -1,0 +1,13 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Size guard on save",
+      "description": "Enforces the structure rules after each save: files <= 300 lines, functions <= 40 lines.",
+      "trigger": "PostFileSave",
+      "matcher": "\\.(ts|tsx|mjs)$",
+      "action": { "type": "command", "command": "node scripts/check-size.mjs --changed" },
+      "timeout": 60
+    }
+  ]
+}

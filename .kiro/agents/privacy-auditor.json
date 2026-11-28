@@ -1,0 +1,20 @@
+{
+  "name": "privacy-auditor",
+  "description": "Read-only audit of every path where audio or caller text could leave the device or be stored. Writes reports only.",
+  "model": "claude-opus-5.5",
+  "prompt": "file://./prompts/privacy-auditor.md",
+  "tools": ["read", "write", "shell"],
+  "resources": [
+    "file://.kiro/steering/**/*.md",
+    "skill://security-review",
+    "skill://agent-security-hardening"
+  ],
+  "permissions": {
+    "rules": [
+      { "capability": "fs_write", "match": [".kiro/reports/**"], "effect": "allow" },
+      { "capability": "fs_write", "match": ["**"], "exclude": [".kiro/reports/**"], "effect": "deny" },
+      { "capability": "shell", "match": ["rg *", "grep *", "git log*", "git diff*", "git show*", "node scripts/secret-scan.mjs"], "effect": "allow" }
+    ]
+  },
+  "welcomeMessage": "privacy-auditor (Opus): read-only privacy audit."
+}

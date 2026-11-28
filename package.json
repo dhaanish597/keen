@@ -1,0 +1,29 @@
+{
+  "name": "keen",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.14.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @keen/web --filter @keen/worker run dev",
+    "build": "pnpm --filter @keen/web run build && pnpm --filter @keen/worker run build",
+    "test": "pnpm -r run test",
+    "typecheck": "pnpm -r run typecheck",
+    "lint": "pnpm run typecheck && pnpm run check-size",
+    "check-size": "node scripts/check-size.mjs",
+    "secret-scan": "node scripts/secret-scan.mjs",
+    "secrets:check": "node scripts/secrets.mjs check",
+    "secrets:sync": "node scripts/secrets.mjs sync-dev-vars",
+    "secrets:push": "node scripts/secrets.mjs push",
+    "deploy": "pnpm --filter @keen/web run build && pnpm --filter @keen/worker run deploy"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.1",
+    "@types/node": "^26.6.11",
+    "oxc-parser": "0.160.0",
+    "typescript": "7.0.2"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "keen-architect",
+  "description": "Designs and reviews Keen's architecture, engine rules, prompts and spec design documents. Use for decisions that are hard to reverse.",
+  "model": "claude-opus-5.5",
+  "prompt": "file://./prompts/keen-architect.md",
+  "tools": ["read", "write", "shell", "web"],
+  "includeMcpJson": true,
+  "resources": [
+    "file://.kiro/steering/**/*.md",
+    "file://docs/DECISIONS.md",
+    "skill://api-design",
+    "skill://cost-aware-llm-pipeline",
+    "skill://agent-security-hardening"
+  ],
+  "permissions": {
+    "rules": [
+      { "capability": "fs_write", "match": [".kiro/specs/**", "docs/**", "packages/engine/prompts/**"], "effect": "allow" },
+      { "capability": "shell", "match": ["git status*", "git diff*", "git log*", "rg *", "pnpm test*", "pnpm typecheck*", "node scripts/*"], "effect": "allow" },
+      { "capability": "shell", "match": ["git push --force*", "git reset --hard*", "rm -rf *", "wrangler secret*"], "effect": "deny" }
+    ]
+  },
+  "welcomeMessage": "keen-architect (Opus): designs, spec design docs and reviews."
+}

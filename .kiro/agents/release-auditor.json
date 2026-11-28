@@ -1,0 +1,20 @@
+{
+  "name": "release-auditor",
+  "description": "Runs the Kiroween submission checklist against the repo and the live app. Read-only except for its report.",
+  "model": "claude-haiku-5.5",
+  "prompt": "file://./prompts/release-auditor.md",
+  "tools": ["read", "write", "shell", "web"],
+  "resources": [
+    "file://.kiro/steering/**/*.md",
+    "skill://verification-loop"
+  ],
+  "permissions": {
+    "rules": [
+      { "capability": "fs_write", "match": [".kiro/reports/**"], "effect": "allow" },
+      { "capability": "fs_write", "match": ["**"], "exclude": [".kiro/reports/**"], "effect": "deny" },
+      { "capability": "shell", "match": ["git *", "pnpm test*", "pnpm typecheck*", "pnpm build*", "pnpm check-size*", "pnpm secret-scan*", "node scripts/*", "gh repo view*", "curl -sI *"], "effect": "allow" },
+      { "capability": "shell", "match": ["git push*", "git reset*", "git commit*"], "effect": "deny" }
+    ]
+  },
+  "welcomeMessage": "release-auditor (Haiku): submission checklist."
+}

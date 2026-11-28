@@ -1,0 +1,8 @@
+packages:
+  - apps/*
+  - packages/*
+
+# pnpm 12 runs no dependency build scripts unless they are reviewed here.
+allowBuilds:
+  esbuild: true
+  workerd: true

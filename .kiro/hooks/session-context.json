@@ -1,0 +1,12 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Load build status",
+      "description": "At session start, adds the owner's current build status to the agent's context. The status file is local and gitignored; the hook does nothing when it is absent.",
+      "trigger": "SessionStart",
+      "action": { "type": "command", "command": "test -f private/STATUS.md && cat private/STATUS.md || true" },
+      "timeout": 10
+    }
+  ]
+}

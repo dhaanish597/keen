@@ -1,0 +1,21 @@
+{
+  "name": "a11y-auditor",
+  "description": "Reviews Keen's UI against WCAG 2.2 AA and the calm-mode rules for frightened older users. Writes reports only.",
+  "model": "claude-sonnet-5.5",
+  "prompt": "file://./prompts/a11y-auditor.md",
+  "tools": ["read", "write", "shell", "@playwright"],
+  "includeMcpJson": true,
+  "resources": [
+    "file://.kiro/steering/**/*.md",
+    "skill://accessibility",
+    "skill://frontend-a11y"
+  ],
+  "permissions": {
+    "rules": [
+      { "capability": "fs_write", "match": [".kiro/reports/**"], "effect": "allow" },
+      { "capability": "fs_write", "match": ["**"], "exclude": [".kiro/reports/**"], "effect": "deny" },
+      { "capability": "shell", "match": ["pnpm test:e2e*", "pnpm --filter @keen/web *", "rg *"], "effect": "allow" }
+    ]
+  },
+  "welcomeMessage": "a11y-auditor (Sonnet): WCAG and calm-mode review."
+}

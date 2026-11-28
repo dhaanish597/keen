@@ -1,0 +1,38 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "keen",
+  "main": "src/index.ts",
+  // Must not be newer than the bundled workerd runtime supports.
+  "compatibility_date": "2026-11-27",
+  "observability": { "enabled": true },
+
+  // One Worker serves the web app (static assets), the API and the session room.
+  "assets": {
+    "directory": "../web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/ws/*"]
+  },
+
+  "durable_objects": {
+    "bindings": [{ "name": "SESSION_ROOM", "class_name": "SessionRoom" }]
+  },
+  // Free plan: Durable Objects must use the SQLite storage backend.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["SessionRoom"] }],
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "keen",
+      "database_id": "18829078-00a5-4d96-8821-33771b164be2",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  "ai": { "binding": "AI" },
+
+  // Non-secret configuration. Secrets are listed in .dev.vars.example.
+  "vars": {
+    "APP_VERSION": "0.0.0"
+  }
+}

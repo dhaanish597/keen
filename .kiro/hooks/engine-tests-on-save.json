@@ -1,0 +1,13 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Engine tests on save",
+      "description": "Runs the engine unit and property tests whenever an engine source or test file is saved.",
+      "trigger": "PostFileSave",
+      "matcher": "packages/engine/.*\\.ts$",
+      "action": { "type": "command", "command": "pnpm --filter @keen/engine test" },
+      "timeout": 120
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "keen-scribe",
+  "description": "Cheap bulk writer for Keen. Drafts synthetic corpus scripts, replay fixtures and documentation drafts for human review.",
+  "model": "claude-haiku-5.5",
+  "prompt": "file://./prompts/keen-scribe.md",
+  "tools": ["read", "write"],
+  "resources": ["file://.kiro/steering/**/*.md"],
+  "permissions": {
+    "rules": [
+      { "capability": "fs_write", "match": ["packages/corpus/data/all/**", "packages/corpus/seed/**", "apps/web/public/replay/**", "docs/drafts/**"], "effect": "allow" },
+      { "capability": "fs_write", "match": ["**"], "exclude": ["packages/corpus/data/all/**", "packages/corpus/seed/**", "apps/web/public/replay/**", "docs/drafts/**"], "effect": "deny" }
+    ]
+  },
+  "welcomeMessage": "keen-scribe (Haiku): bulk drafts for review."
+}

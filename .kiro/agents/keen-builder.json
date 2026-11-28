@@ -1,0 +1,25 @@
+{
+  "name": "keen-builder",
+  "description": "Implements approved spec tasks for Keen across the web app, Worker, engine and MCP server. Use for most coding work.",
+  "model": "claude-sonnet-5.5",
+  "prompt": "file://./prompts/keen-builder.md",
+  "tools": ["read", "write", "shell", "web"],
+  "includeMcpJson": true,
+  "resources": [
+    "file://.kiro/steering/**/*.md",
+    "skill://typescript-patterns",
+    "skill://react-patterns",
+    "skill://vite-patterns",
+    "skill://tdd-workflow",
+    "skill://backend-patterns"
+  ],
+  "permissions": {
+    "rules": [
+      { "capability": "fs_write", "match": ["apps/**", "packages/**", "scripts/**", "tests/**", "docs/**"], "exclude": ["packages/corpus/data/heldout/**"], "effect": "allow" },
+      { "capability": "fs_write", "match": ["packages/corpus/data/heldout/**"], "effect": "deny" },
+      { "capability": "shell", "match": ["pnpm *", "node *", "git status*", "git diff*", "git add *", "git commit *", "rg *"], "effect": "allow" },
+      { "capability": "shell", "match": ["git push --force*", "git reset --hard*", "rm -rf *", "wrangler secret*", "wrangler deploy*"], "effect": "deny" }
+    ]
+  },
+  "welcomeMessage": "keen-builder (Sonnet): implements one spec task at a time."
+}

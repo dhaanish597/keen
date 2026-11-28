@@ -1,0 +1,40 @@
+/// <reference types="vitest/config" />
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+import { VitePWA } from "vite-plugin-pwa";
+
+const WORKER_DEV_URL = "http://localhost:8787";
+
+export default defineConfig({
+  plugins: [
+    react(),
+    tailwindcss(),
+    VitePWA({
+      registerType: "autoUpdate",
+      manifest: {
+        name: "Keen",
+        short_name: "Keen",
+        description: "An operator on the line for scam calls.",
+        theme_color: "#0E0C0A",
+        background_color: "#0E0C0A",
+        display: "standalone",
+        start_url: "/",
+        icons: [],
+      },
+      workbox: {
+        // Never answer API or WebSocket routes from the service worker.
+        navigateFallbackDenylist: [/^\/api\//, /^\/ws\//],
+      },
+    }),
+  ],
+  server: {
+    proxy: {
+      "/api": WORKER_DEV_URL,
+      "/ws": { target: WORKER_DEV_URL, ws: true },
+    },
+  },
+  test: {
+    environment: "jsdom",
+  },
+});

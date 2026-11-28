@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+/* Night Exchange tokens (dark) and calm/Wail tokens (light).
+   Contrast ratios are recorded in the design spec. Fonts arrive with it. */
+@theme {
+  --color-bakelite: #0e0c0a;
+  --color-walnut: #1c1612;
+  --color-cabinet: #2a211b;
+  --color-bone: #efe6d2;
+  --color-cloak: #a9b0ab;
+  --color-lamp: #f2a93b;
+  --color-lamp-off: #4a3a22;
+  --color-brass: #c9a15a;
+  --color-dress: #7bd88f;
+  --color-keen: #ff7a6b;
+  --color-keen-fill: #b3261e;
+  --color-focus-night: #9cc7d9;
+
+  --color-paper: #faf6ee;
+  --color-ink: #1a1714;
+  --color-graphite: #4a4540;
+  --color-mourning: #000000;
+  --color-keen-deep: #9e1b14;
+  --color-dress-deep: #1e6b3a;
+  --color-amber-deep: #8a5300;
+  --color-focus-day: #0b57d0;
+}
+
+body {
+  background-color: var(--color-bakelite);
+  color: var(--color-bone);
+}

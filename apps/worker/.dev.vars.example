@@ -1,0 +1,16 @@
+# Local secrets for `wrangler dev`. Do not fill this file in by hand.
+# Run `pnpm secrets:sync` from the repo root: it writes apps/worker/.dev.vars
+# (gitignored) from the macOS Keychain entries named keen.<NAME>.
+# Production values are set with `pnpm secrets:push` (wrangler secret put).
+
+# Groq API key (console.groq.com > API Keys). Free tier only; no payment method.
+GROQ_API_KEY=
+
+# Telegram bot token from @BotFather for @KeenOperatorBot.
+TELEGRAM_BOT_TOKEN=
+
+# Random 32-byte hex. Telegram sends it back in X-Telegram-Bot-Api-Secret-Token.
+TELEGRAM_WEBHOOK_SECRET=
+
+# Random 32-byte hex. Signs short-lived guardian and station links (HMAC).
+LINK_HMAC_KEY=

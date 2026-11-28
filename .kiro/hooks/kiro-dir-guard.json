@@ -1,0 +1,21 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Keep .kiro committed (file writes)",
+      "description": "Blocks .gitignore edits that would ignore .kiro (Kiroween disqualification risk).",
+      "trigger": "PreToolUse",
+      "matcher": "write",
+      "action": { "type": "command", "command": "node scripts/hooks/kiro-dir-guard.mjs" },
+      "timeout": 10
+    },
+    {
+      "name": "Keep .kiro committed (shell)",
+      "description": "Blocks shell commands that append a .kiro ignore rule to .gitignore.",
+      "trigger": "PreToolUse",
+      "matcher": "shell",
+      "action": { "type": "command", "command": "node scripts/hooks/kiro-dir-guard.mjs" },
+      "timeout": 10
+    }
+  ]
+}

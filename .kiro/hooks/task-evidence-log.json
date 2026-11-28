@@ -1,0 +1,12 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Task evidence log",
+      "description": "After each spec task, appends the task, spec and changed files to docs/KIRO_LOG.md. This is the raw evidence behind docs/KIRO.md.",
+      "trigger": "PostTaskExec",
+      "action": { "type": "command", "command": "node scripts/hooks/task-evidence.mjs" },
+      "timeout": 30
+    }
+  ]
+}
