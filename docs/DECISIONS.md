@@ -72,3 +72,10 @@ Hono on Workers, Vitest 4 + fast-check for property tests, Playwright + axe for 
 Vitest 4 rather than 5 because the Workers test pool does not support Vitest 5 yet.
 Dependencies are pinned to exact versions, and pnpm's release-age policy rejects any package
 published in the last 24 hours.
+
+## D12. Telegram channel deferred
+Status on 29 Nov 2026: Telegram is not working in the desktop app, so the Telegram alert channel
+is out of scope for now. The owner has said Telegram is not needed for now. Keychain entry `keen.TELEGRAM_BOT_TOKEN` and the bot
+`KeenOperatorBot` (candidate from D20 in the build plan) are left for a later session.
+Revisit when the desktop Telegram client works. Bot usernames are hard to change, so check it on
+t.me before creating the bot.
