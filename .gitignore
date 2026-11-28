@@ -1,0 +1,30 @@
+# Keen
+# RULE: never ignore .kiro or anything under it (Kiroween requirement).
+
+# Private planning, research and strategy. Never published.
+/private/
+
+# Dependencies and build output
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Cloudflare / local secrets
+.wrangler/
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+!.env.example
+*.local
+
+# Test artifacts
+playwright-report/
+test-results/
+blob-report/
+
+# OS and editor
+.DS_Store
+*.log
