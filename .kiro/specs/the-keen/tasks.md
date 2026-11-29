@@ -43,7 +43,7 @@ line then plays instead.
       −6 dB on cues; Off has no phrases
     - Files: `apps/web/src/audio/sounds.ts`, `apps/web/src/audio/sounds.prop.test.ts`
     - _Requirements: 8.2, 8.3, 8.4_
-  - [ ] 3.3 Scheduler and voice gain
+  - [x] 3.3 Scheduler and voice gain
     - Test first with a fake `AudioContext`: ramps match the spec, stop function cancels,
       unchecked spec throws in tests; `normaliseGain` targets −6 dBFS and caps at 4×
     - Files: `apps/web/src/audio/{schedule,voice-gain}.ts`, tests next to them
