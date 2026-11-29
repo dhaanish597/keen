@@ -126,5 +126,6 @@
   "keen.guardian.headline": "{nickname}'s call sounds like a scam.",
   "keen.guardian.folklore": "The keen",
   "seance.keen.line": "Keen can ask {nickname} to hang up. It cannot end the call.",
-  "seance.keen.close": "Hold to close if this is a false alarm"
+  "seance.keen.close": "Hold to close if this is a false alarm",
+  "seance.title": "Séance"
 }

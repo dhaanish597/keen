@@ -126,5 +126,6 @@
   "keen.guardian.headline": "{nickname} की कॉल स्कैम जैसी लग रही है।",
   "keen.guardian.folklore": "कीन",
   "seance.keen.line": "Keen {nickname} से फ़ोन काटने को कह सकता है। वह कॉल खुद खत्म नहीं कर सकता।",
-  "seance.keen.close": "अगर यह गलत अलार्म है तो बंद करने के लिए दबाए रखें"
+  "seance.keen.close": "अगर यह गलत अलार्म है तो बंद करने के लिए दबाए रखें",
+  "seance.title": "सीयांस"
 }

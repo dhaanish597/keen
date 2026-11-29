@@ -1,9 +1,11 @@
-export type Route = "station" | "setup" | "spike";
+export type Route = "station" | "setup" | "spike" | "seance" | "pair";
 
 /** Minimal path switch until a router exists. /spike is hidden and not linked anywhere. */
 export function resolveRoute(pathname: string): Route {
   const path = pathname.replace(/\/+$/, "");
   if (path === "/setup") return "setup";
   if (path === "/spike") return "spike";
+  if (path === "/pair") return "pair";
+  if (path === "/seance" || path.startsWith("/seance/")) return "seance";
   return "station";
 }

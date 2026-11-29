@@ -82,7 +82,7 @@ thing to cut; Telegram covers closed pages. Task group 7 is optional and blocked
     - _Requirements: 3.2_
 
 - [ ] 4. Screens
-  - [ ] 4.1 `useSeance` wiring
+  - [x] 4.1 `useSeance` wiring
     - Test first with a fake `WebSocket`, fake `fetch` and fake timers: connects with the stored
       token, runs effects, reconnect backoff and visible-again reconnect, status call after 3 failures
     - Files: `apps/web/src/seance/useSeance.ts`, test next to it; `apps/web/src/App.tsx` route
@@ -99,7 +99,7 @@ thing to cut; Telegram covers closed pages. Task group 7 is optional and blocked
       commit, replaced only by a higher stage
     - Files: `apps/web/src/seance/ui/{Switchboard,TaarBanner}.tsx`, tests
     - _Requirements: 6.1, 6.2, 6.3, 6.4_
-  - [ ] 4.4 Hang up now and the keen host
+  - [x] 4.4 Hang up now and the keen host
     - Test first: shown at every stage while open, disabled offline and during the cooldown, the
       sent, seen and unconfirmed texts; `SeanceKeen` opened from the keen effect and its button
       dispatches `hangup_pressed` through the same gate

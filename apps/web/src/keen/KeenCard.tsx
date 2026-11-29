@@ -12,7 +12,9 @@ export type KeenCardProps = Readonly<{
   params?: Readonly<Record<string, string>>;
   /** A small folklore label under the headline (guardian view only). */
   secondaryLabelKey?: string;
-  action: Readonly<{ labelKey: string; kind: "hold_close" | "press"; onActivate: () => void }>;
+  action: Readonly<{ labelKey: string; kind: "hold_close" | "press"; onActivate: () => void; disabled?: boolean }>;
+  /** Label of the hold area under a press action (the séance's "close a false alarm"). */
+  closeLabelKey?: string;
   onClose: () => void;
   /** Official help stays in reach on the station: the help footer. */
   footer?: ReactNode;

@@ -19,6 +19,8 @@ function healthLabel(health: HealthState): string {
 }
 
 const SpikePage = lazy(() => import("./spike/SpikePage.tsx"));
+const SeanceRoute = lazy(() => import("./seance/SeanceRoute.tsx"));
+const PairPage = lazy(() => import("./switchboard/pair/PairPage.tsx").then((m) => ({ default: m.PairPage })));
 
 // Placeholder shell for the base build. Real screens come from the specs.
 function HealthShell() {
@@ -58,6 +60,10 @@ function Screens() {
         <SpikePage />
       </Suspense>
     );
+  }
+  if (route === "seance" || route === "pair") {
+    // Family pages: nothing is listened to here, so they sit outside the consent gate.
+    return <Suspense fallback={null}>{route === "seance" ? <SeanceRoute /> : <PairPage />}</Suspense>;
   }
   return <ConsentGate>{route === "setup" ? <SetupRoute /> : <HealthShell />}</ConsentGate>;
 }

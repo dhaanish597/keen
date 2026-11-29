@@ -7,6 +7,13 @@ describe("resolveRoute", () => {
     ["/setup", "setup"],
     ["/setup/", "setup"],
     ["/spike", "spike"],
+    ["/pair", "pair"],
+    ["/pair/", "pair"],
+    ["/seance", "seance"],
+    ["/seance/", "seance"],
+    ["/seance/abcdefghijklmnop", "seance"],
+    ["/seancex", "station"],
+    ["/pairing", "station"],
     ["/nowhere", "station"],
     ["", "station"],
   ] as const)("maps %s to %s", (path, route) => {
