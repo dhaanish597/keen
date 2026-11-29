@@ -88,7 +88,7 @@ describe("SeancePage (seance-view R4 to R7, R10.3)", () => {
     act(() => { ws().open(); });
     receive(snapshot());
     receive({ type: "alert", alertId: "al1", stage: 3, labelKey: "stage.3.plain" });
-    expect(screen.getByRole("alert").textContent).toBe("Taar. Amma. Stage 3: Told to keep it secret.");
+    expect(screen.getByRole("alert").textContent).toBe("Taar · Stage 3AmmaTold to keep it secret");
     expect(ws().sent.filter((m) => m.includes('"ack"'))).toHaveLength(1);
   });
   it("Hang up now sends one request and shows seen on the station's ack", () => {

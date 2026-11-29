@@ -13,7 +13,11 @@ describe("TaarBanner (seance-view R6.3, R6.4)", () => {
   });
   it("writes the nickname, the stage and the plain label from keys, with no utterance text", () => {
     render(banner({ alertId: "al1", stage: 3 }));
-    expect(screen.getByRole("alert").textContent).toBe("Taar. Amma. Stage 3: Told to keep it secret.");
+    const alert = screen.getByRole("alert");
+    expect(alert.querySelector("[data-slot=header]")?.textContent).toBe("Taar · Stage 3");
+    expect(alert.querySelector("[data-slot=nickname]")?.textContent).toBe("Amma");
+    expect(alert.querySelector("[data-slot=label]")?.textContent).toBe("Told to keep it secret");
+    expect(alert.querySelectorAll("p")).toHaveLength(2);
   });
   it("names the real stage's plain label for a risk-only taar, never the stage 3 label (L1)", () => {
     const labels = ["Signs of a scam call", "Claiming to be an official", "Making accusations"];
@@ -22,10 +26,18 @@ describe("TaarBanner (seance-view R6.3, R6.4)", () => {
       const text = screen.getByRole("alert").textContent ?? "";
       expect(text).toContain(labels[stage] as string);
       expect(text).not.toContain("Told to keep it secret");
-      if (stage === 0) expect(text).toBe("Taar. Amma. Signs of a scam call.");
-      else expect(text).toBe(`Taar. Amma. Stage ${stage}: ${labels[stage]}.`);
+      if (stage === 0) expect(screen.getByRole("alert").querySelector("[data-slot=header]")?.textContent).toBe("Taar");
+      else expect(screen.getByRole("alert").querySelector("[data-slot=header]")?.textContent).toBe(`Taar · Stage ${stage}`);
       unmount();
     }
+  });
+  it("is a telegram form with its header band in the stage colour, and has at most three lines", () => {
+    render(banner({ alertId: "al1", stage: 4 }));
+    const form = screen.getByRole("alert");
+    expect(form.className).toContain("telegram");
+    expect(form.getAttribute("data-tone")).toBe("rust");
+    expect(form.querySelector<HTMLElement>("[data-slot=header]")?.style.background).toBe("var(--color-rust)");
+    expect(form.querySelectorAll("[data-slot]").length).toBeLessThanOrEqual(3);
   });
   it("is announced once with role=alert and reports the render after commit, once per alert", () => {
     const onRendered = vi.fn();

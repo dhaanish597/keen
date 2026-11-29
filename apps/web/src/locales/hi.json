@@ -350,5 +350,7 @@
   "graveyard.card.buried": "दफ़न",
   "graveyard.card.more": "और",
   "seance.transcript.hidden": "छिपा हुआ",
-  "station.cutin.spoke": "Keen ने कॉल पर बात की"
+  "station.cutin.spoke": "Keen ने कॉल पर बात की",
+  "seance.taar.header": "तार · चरण {stage}",
+  "seance.taar.header_risk": "तार"
 }

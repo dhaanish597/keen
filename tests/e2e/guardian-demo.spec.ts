@@ -29,7 +29,8 @@ test.describe("demo guardian in a second tab", () => {
     for (const line of CALLER.slice(0, 3)) await say(page, line);
     await expect(meter(page)).toContainText("Step 3 of 5");
     await expect(guardian.getByText(CALLER[0])).toBeVisible();
-    await expect(guardian.getByRole("alert")).toContainText("Stage 3: Told to keep it secret");
+    await expect(guardian.getByRole("alert")).toContainText("Stage 3");
+    await expect(guardian.getByRole("alert")).toContainText("Told to keep it secret");
     await expect(guardian.getByText("Stage 3 of 5: Told to keep it secret", { exact: true }).first()).toBeAttached();
     expect(await axeIssues(guardian), "guardian with the taar").toEqual([]);
 

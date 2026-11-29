@@ -350,5 +350,7 @@
   "graveyard.card.buried": "Buried",
   "graveyard.card.more": "More",
   "seance.transcript.hidden": "hidden",
-  "station.cutin.spoke": "Keen spoke on the call"
+  "station.cutin.spoke": "Keen spoke on the call",
+  "seance.taar.header": "Taar · Stage {stage}",
+  "seance.taar.header_risk": "Taar"
 }

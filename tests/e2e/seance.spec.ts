@@ -40,7 +40,8 @@ test.describe("the séance on a 360 px phone", () => {
         await expect(guardian.getByText(`Risk ${risk} of 100`)).toBeVisible();
         await expect(guardian.getByText(`Stage ${stage} of 5: ${label}`, { exact: true }).first()).toBeAttached();
         if (stage === 3) {
-          await expect(guardian.getByRole("alert")).toContainText(`Stage 3: ${label}`);
+          await expect(guardian.getByRole("alert")).toContainText("Stage 3");
+          await expect(guardian.getByRole("alert")).toContainText(label);
           expect(await axeIssues(guardian), "stage 3").toEqual([]);
         }
         if (stage === 4) {

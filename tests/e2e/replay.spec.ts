@@ -59,7 +59,7 @@ test.describe("Replay on a 360 px phone", () => {
     // The real cut-in: spoken at stage 3, and the "family alerted" line only once a guardian was notified.
     const note = page.getByTestId("family-note");
     await expect(note.getByText("Your family has been alerted.", { exact: true })).toBeVisible({ timeout: 90_000 });
-    await expect(guardian.getByRole("alert")).toContainText(/Stage [345]:/);
+    await expect(guardian.getByRole("alert")).toContainText(/Stage [345]/);
     await labelVisible(page);
 
     // Hang up now pauses the timeline.
