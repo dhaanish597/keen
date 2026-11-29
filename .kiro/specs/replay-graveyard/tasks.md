@@ -96,7 +96,7 @@ if time runs out. Task 8 is blocked. Group 10 is optional.
       degraded; closed on phones, open on desktop; at most 60 rows
     - Files: `apps/web/src/replay/ui/EnginePanel.tsx`, test
     - _Requirements: 6.1, 6.2, 6.3_
-  - [ ] 4.4 Replay E2E (Playwright + axe)
+  - [x] 4.4 Replay E2E (Playwright + axe)
     - Default script at 2× with a fixed-rate fake voice: family view tab, cut-in, taar banner, Hang up
       now pauses the timeline, keen card on both tabs within 120 s, label visible throughout; benign
       script stays below the cut-in; axe clean
@@ -176,7 +176,7 @@ if time runs out. Task 8 is blocked. Group 10 is optional.
     - Files: `scripts/graveyard.mjs`, `scripts/lib/graveyard-cli.mjs`,
       `scripts/test/graveyard-cli.test.mjs`, `package.json`
     - _Requirements: 9.3_
-  - [ ] 7.4 Graveyard E2E (Playwright + axe)
+  - [x] 7.4 Graveyard E2E (Playwright + axe)
     - Replay to stage 5, bury, approve through the route with a test token, card on `/graveyard`
     - Files: `tests/e2e/graveyard.spec.ts`
     - _Requirements: 7.3, 9.1, 10.2_
