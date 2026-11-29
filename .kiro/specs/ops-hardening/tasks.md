@@ -77,7 +77,7 @@ deadline; leave a day to fix what they find.
     - _Requirements: 7.7_
 
 - [ ] 4. Boundaries and limits
-  - [ ] 4.1 `check-boundaries`
+  - [x] 4.1 `check-boundaries`
     - Test first on fixtures: an unparsed `c.req.json()`, `JSON.parse`, `getItem` and message
       `data` are flagged; parsed ones and allowlisted ones pass; any `console.` outside `log.ts`
       is flagged. Write `boundaries-allow.json` with reasons; add to CI

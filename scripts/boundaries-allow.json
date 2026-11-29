@@ -1,0 +1,227 @@
+{
+  "_comment": "Each entry silences one finding of check-boundaries and needs a reason. Console entries shrink as T3.2 moves calls to log().",
+  "allow": [
+    {
+      "file": "apps/web/src/health.ts",
+      "function": "fetchHealth",
+      "rule": "boundary",
+      "reason": "Own-origin /api/health body checked by hand for ok and a string version; a HealthResponseSchema parse is pending in the web lane."
+    },
+    {
+      "file": "apps/web/src/private/recorder.ts",
+      "function": "start",
+      "rule": "boundary",
+      "reason": "MediaRecorder dataavailable carries a Blob of audio, not JSON; it stays in memory on the device (D36)."
+    },
+    {
+      "file": "apps/web/src/settings/settings-store.ts",
+      "function": "readRaw",
+      "rule": "boundary",
+      "reason": "Returns the stored string to parseSettings(), which parses it with SettingsSchema."
+    },
+    {
+      "file": "apps/web/src/setup/pair-api.ts",
+      "function": "json",
+      "rule": "boundary",
+      "reason": "Returns unknown; every caller passes it to a zod safeParse."
+    },
+    {
+      "file": "apps/web/src/spike/checklist.ts",
+      "function": "parseChecklist",
+      "rule": "boundary",
+      "reason": "Spike checklist: booleans read one by one from stored JSON, anything else falls back to unticked."
+    },
+    {
+      "file": "apps/web/src/station/runtime.ts",
+      "function": "resend",
+      "rule": "boundary",
+      "reason": "Re-reads the station's own JSON.stringify output of a verdict it already validated."
+    },
+    {
+      "file": "apps/worker/src/ai/groq.ts",
+      "function": "readAnswer",
+      "rule": "boundary",
+      "reason": "Wrapped in raceSignal(); the result is parsed with GroqChatSchema.safeParse a few lines below."
+    },
+    {
+      "file": "apps/worker/src/graveyard/repo.ts",
+      "function": "parseJson",
+      "rule": "boundary",
+      "reason": "The parsed explanation goes into TombstoneSchema.safeParse in parseRows(); a bad row is dropped."
+    },
+    {
+      "file": "apps/worker/src/policy/middleware.ts",
+      "function": "denied",
+      "rule": "boundary",
+      "reason": "Origin and Sec-Fetch-Site go only into originVerdict(), a pure function that parses the origin with URL."
+    },
+    {
+      "file": "apps/worker/src/routes/analyze.ts",
+      "function": "analyzeRoutes",
+      "rule": "boundary",
+      "reason": "An opaque header string handed to a token parser or a constant-time compare (D15); never used as data. CF-Connecting-IP: CF-Connecting-IP goes into clientKey(), an HMAC; it is never stored or parsed as data."
+    },
+    {
+      "file": "apps/worker/src/routes/graveyard.ts",
+      "function": "moderate",
+      "rule": "boundary",
+      "reason": "The id is bound as a SQL parameter; an unknown id matches no row and answers 404. A schema check is a Low finding in the security review."
+    },
+    {
+      "file": "apps/worker/src/routes/graveyard.ts",
+      "function": "guardAdmin",
+      "rule": "boundary",
+      "reason": "The admin token header goes to a constant-time compare; it is never used as data."
+    },
+    {
+      "file": "apps/worker/src/routes/graveyard.ts",
+      "function": "clientOf",
+      "rule": "boundary",
+      "reason": "CF-Connecting-IP goes into clientKey(), an HMAC; it is never stored or parsed as data."
+    },
+    {
+      "file": "apps/worker/src/routes/lab.ts",
+      "function": "labRoutes",
+      "rule": "boundary",
+      "reason": "CF-Connecting-IP goes into clientKey(), an HMAC; it is never stored or parsed as data."
+    },
+    {
+      "file": "apps/worker/src/routes/stations.ts",
+      "function": "removeGuardian",
+      "rule": "boundary",
+      "reason": "The gid is bound as a SQL parameter scoped to the authenticated station; an unknown gid matches no row and answers 404."
+    },
+    {
+      "file": "apps/worker/src/routes/telegram.ts",
+      "function": "webhook",
+      "rule": "boundary",
+      "reason": "The secret header goes to a constant-time compare before anything else happens (P25)."
+    },
+    {
+      "file": "apps/worker/src/routes/ws.ts",
+      "function": "upgrade",
+      "rule": "boundary",
+      "reason": "Upgrade and Origin headers are compared to fixed values; the token is parsed by verifyToken (D15)."
+    },
+    {
+      "file": "apps/worker/src/routes/ws.ts",
+      "function": "claimsFor",
+      "rule": "boundary",
+      "reason": "The session id and role are only compared with the verified token's claims; they are never used as data."
+    },
+    {
+      "file": "apps/worker/src/stations/http.ts",
+      "function": "bearer",
+      "rule": "boundary",
+      "reason": "An opaque header string handed to a token parser or a constant-time compare (D15); never used as data."
+    },
+    {
+      "file": "apps/worker/src/stations/http.ts",
+      "function": "readBody",
+      "rule": "boundary",
+      "reason": "Only the content-type prefix is compared; the body itself is parsed with the caller's zod schema."
+    },
+    {
+      "file": "apps/worker/src/telegram/client.ts",
+      "function": "call",
+      "rule": "boundary",
+      "reason": "Only the boolean ok of Telegram's answer is compared; no field of it is used."
+    },
+    {
+      "file": "apps/worker/src/ai/analyze-input.ts",
+      "function": "authenticateStation",
+      "rule": "console",
+      "reason": "Not yet moved to log() (ops-hardening T3.2). The line writes a fixed event name and no request content; the owning lane migrates it."
+    },
+    {
+      "file": "apps/worker/src/ai/analyze-service.ts",
+      "function": "admitted",
+      "rule": "console",
+      "reason": "Not yet moved to log() (ops-hardening T3.2). The line writes a fixed event name and no request content; the owning lane migrates it."
+    },
+    {
+      "file": "apps/worker/src/ai/analyze-service.ts",
+      "function": "record",
+      "rule": "console",
+      "reason": "Not yet moved to log() (ops-hardening T3.2). The line writes a fixed event name and no request content; the owning lane migrates it."
+    },
+    {
+      "file": "apps/worker/src/ai/analyze-service.ts",
+      "function": "tryConsume",
+      "rule": "console",
+      "reason": "Not yet moved to log() (ops-hardening T3.2). The line writes a fixed event name and no request content; the owning lane migrates it."
+    },
+    {
+      "file": "apps/worker/src/ai/analyze-service.ts",
+      "function": "validResponseOrLexicon",
+      "rule": "console",
+      "reason": "Not yet moved to log() (ops-hardening T3.2). The line writes a fixed event name and no request content; the owning lane migrates it."
+    },
+    {
+      "file": "apps/worker/src/graveyard/repo.ts",
+      "function": "logBadRow",
+      "rule": "console",
+      "reason": "Not yet moved to log() (ops-hardening T3.2). The line writes a fixed event name and no request content; the owning lane migrates it."
+    },
+    {
+      "file": "apps/worker/src/room/socket-registry.ts",
+      "function": "close",
+      "rule": "console",
+      "reason": "Not yet moved to log() (ops-hardening T3.2). The line writes a fixed event name and no request content; the owning lane migrates it."
+    },
+    {
+      "file": "apps/worker/src/room/socket-registry.ts",
+      "function": "trySend",
+      "rule": "console",
+      "reason": "Not yet moved to log() (ops-hardening T3.2). The line writes a fixed event name and no request content; the owning lane migrates it."
+    },
+    {
+      "file": "apps/worker/src/room/storage.ts",
+      "function": "loadState",
+      "rule": "console",
+      "reason": "Not yet moved to log() (ops-hardening T3.2). The line writes a fixed event name and no request content; the owning lane migrates it."
+    },
+    {
+      "file": "apps/worker/src/routes/sessions.ts",
+      "function": "guardiansOf",
+      "rule": "console",
+      "reason": "Not yet moved to log() (ops-hardening T3.2). The line writes a fixed event name and no request content; the owning lane migrates it."
+    },
+    {
+      "file": "apps/worker/src/routes/telegram.ts",
+      "function": "onStop",
+      "rule": "console",
+      "reason": "Not yet moved to log() (ops-hardening T3.2). The line writes a fixed event name and no request content; the owning lane migrates it."
+    },
+    {
+      "file": "apps/worker/src/session-room.ts",
+      "function": "log",
+      "rule": "console",
+      "reason": "Not yet moved to log() (ops-hardening T3.2). The line writes a fixed event name and no request content; the owning lane migrates it."
+    },
+    {
+      "file": "apps/worker/src/session-room.ts",
+      "function": "webSocketError",
+      "rule": "console",
+      "reason": "Not yet moved to log() (ops-hardening T3.2). The line writes a fixed event name and no request content; the owning lane migrates it."
+    },
+    {
+      "file": "apps/worker/src/stations/service.ts",
+      "function": "tell",
+      "rule": "console",
+      "reason": "Not yet moved to log() (ops-hardening T3.2). The line writes a fixed event name and no request content; the owning lane migrates it."
+    },
+    {
+      "file": "apps/worker/src/telegram/client.ts",
+      "function": "call",
+      "rule": "console",
+      "reason": "Not yet moved to log() (ops-hardening T3.2). The line writes a fixed event name and no request content; the owning lane migrates it."
+    },
+    {
+      "file": "apps/worker/src/telemetry/writer.ts",
+      "function": "writeTelemetry",
+      "rule": "console",
+      "reason": "Not yet moved to log() (ops-hardening T3.2). The line writes a fixed event name and no request content; the owning lane migrates it."
+    }
+  ]
+}

@@ -5,6 +5,7 @@
 //   4 handler
 //   5 on the way out: API security headers, no CORS headers, and the error envelope.
 import type { MiddlewareHandler } from "hono";
+import { z } from "zod";
 import type { AppEnv } from "../app.ts";
 import { ENVELOPE_STRINGS, apiError, defaultKeyFor, envelope } from "../errors.ts";
 import { missingSecrets } from "../env.ts";
@@ -15,12 +16,12 @@ import { originVerdict } from "./origin.ts";
 import { type RoutePolicy, matchPolicy } from "./routes.ts";
 type Ctx = Parameters<MiddlewareHandler<AppEnv>>[0];
 const NOT_AN_ENVELOPE = Symbol("not-an-envelope");
+const ErrorBodySchema = z.object({ ok: z.literal(false), error: z.string() }).loose();
 const STALE_BODY_HEADERS = ["content-length", "content-encoding", "transfer-encoding", "etag"] as const;
 async function readEnvelopeError(res: Response): Promise<string | typeof NOT_AN_ENVELOPE> {
   try {
-    const body: unknown = JSON.parse(await res.clone().text());
-    const parsed = typeof body === "object" && body !== null ? (body as { ok?: unknown; error?: unknown }) : {};
-    return parsed.ok === false && typeof parsed.error === "string" ? parsed.error : NOT_AN_ENVELOPE;
+    const parsed = ErrorBodySchema.safeParse(JSON.parse(await res.clone().text()));
+    return parsed.success ? parsed.data.error : NOT_AN_ENVELOPE;
   } catch {
     return NOT_AN_ENVELOPE;
   }
