@@ -5,7 +5,7 @@ const STAGES = [1, 2, 3, 4, 5] as const;
 /**
  * The hero of the séance: the switchboard with one lamp per stage, lit up to the stage reached, and below it
  * the five stages as a ladder. The plain label comes first, the folklore name is the smaller secondary label;
- * reached is written as text too, and an unreached row is dashed. The page's Announcer speaks stage changes.
+ * reached is written as text, and an unreached row is dashed and muted (its words stay for screen readers). The page's Announcer speaks stage changes.
  */
 export function SeanceMeter({ stage }: Readonly<{ stage: Stage }>) {
   const { t } = useI18n();
@@ -28,7 +28,7 @@ export function SeanceMeter({ stage }: Readonly<{ stage: Stage }>) {
                 <span className="font-bold">{t(`stage.${n}.plain`)}</span>
                 <span className="flex flex-wrap items-baseline gap-x-3">
                   <span className="seance-small text-muted">{t(`stage.${n}.folklore`)}</span>
-                  <span className={`seance-small ${reached ? "font-bold text-ink" : "text-muted"}`}>{reached ? t("seance.meter.lamp.on") : t("seance.meter.lamp.off")}</span>
+                  <span className={`seance-small ${reached ? "font-bold text-ink" : "sr-only"}`}>{reached ? t("seance.meter.lamp.on") : t("seance.meter.lamp.off")}</span>
                 </span>
               </span>
             </li>

@@ -39,6 +39,23 @@ function Steps() {
     </ol>
   );
 }
+function Actions(props: Readonly<{ busy: boolean; onTelegram: () => void; onBrowser: () => void }>) {
+  const { t } = useI18n();
+  return (
+    <>
+      <div className="flex flex-col gap-2">
+        <button type="button" className="btn-plate w-full" style={{ minHeight: 64 }} disabled={props.busy} onClick={props.onTelegram}>
+          <Telegram size={36} className="shrink-0" />{t("pair.telegram")}
+        </button>
+        <p className="seance-small px-1 text-muted">{t("pair.telegram_hint")}</p>
+      </div>
+      <div className="flex flex-col gap-2">
+        <button type="button" className="plate w-full font-bold" style={{ minHeight: 64 }} disabled={props.busy} onClick={props.onBrowser}>{t("pair.browser")}</button>
+        <p className="seance-small px-1 text-muted">{t("pair.browser_hint")}</p>
+      </div>
+    </>
+  );
+}
 /** `/pair#c=<code>`: nothing is sent until the family member chooses (R5.1). */
 export function PairPage(props: PairPageProps) {
   const { t, lang } = useI18n();
@@ -61,7 +78,6 @@ export function PairPage(props: PairPageProps) {
   const message = say(t);
   useAnnounceMessages([message === "" ? null : { id: `pair:${code === null ? "no_code" : phase.kind}:${phase.kind === "error" ? phase.key : ""}`, say }]);
   const showActions = code !== null && phase.kind !== "done";
-  const busy = phase.kind === "working";
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-5 p-4">
       <section className="plate flex flex-col gap-4">
@@ -72,17 +88,7 @@ export function PairPage(props: PairPageProps) {
       {showActions ? (
         <>
           <Steps />
-          <div className="flex flex-col gap-2">
-            <button type="button" className="btn-plate w-full" style={{ minHeight: 64 }} disabled={busy}
-              onClick={() => (props.openExternal ?? defaultOpen)(`${TELEGRAM}${code}`)}>
-              <Telegram size={36} className="shrink-0" />{t("pair.telegram")}
-            </button>
-            <p className="seance-small px-1 text-muted">{t("pair.telegram_hint")}</p>
-          </div>
-          <div className="flex flex-col gap-2">
-            <button type="button" className="plate w-full font-bold" style={{ minHeight: 64 }} disabled={busy} onClick={() => void pairBrowser()}>{t("pair.browser")}</button>
-            <p className="seance-small px-1 text-muted">{t("pair.browser_hint")}</p>
-          </div>
+          <Actions busy={phase.kind === "working"} onTelegram={() => (props.openExternal ?? defaultOpen)(`${TELEGRAM}${code}`)} onBrowser={() => void pairBrowser()} />
         </>
       ) : null}
       {message === "" ? null : <p className="plate font-bold">{message}</p>}
