@@ -3,6 +3,8 @@
 // from the full range.
 import fc from "fast-check";
 import { ANALYZE_LIMITS, LangSchema, type StepInput } from "../../src/api.ts";
+import { BUNDLED_RAW } from "../../src/config/bundled.ts";
+import { LANGUAGE_LISTS, LexiconFileSchema } from "../../src/config/lexicon-schema.ts";
 import { WeightsSchema, type Weights } from "../../src/config/weights-schema.ts";
 import { fuseAll, type Fused } from "../../src/fusion.ts";
 import { redactWindow } from "../../src/redaction/index.ts";
@@ -241,3 +243,21 @@ export const legitCandidates = (win: StepInput["window"]): fc.Arbitrary<Signal[]
     { maxLength: 4 },
   );
 
+
+// ---- The bundled lexicon (T12.2) ----
+// Phrase pools read from the bundled files, so the same properties run against real content.
+function bundledPhrases(type: (typeof SIGNAL_TYPES)[number]): readonly string[] {
+  const file = LexiconFileSchema.parse(BUNDLED_RAW.lexicon[type]);
+  return LANGUAGE_LISTS.flatMap((list) => file.phrases[list]);
+}
+export const BUNDLED_PHRASE_POOL: readonly string[] = SIGNAL_TYPES.flatMap((type) => bundledPhrases(type));
+export const BUNDLED_LEGIT_PHRASES: readonly string[] = bundledPhrases("LEGIT_MARKER");
+export const bundledSession: fc.Arbitrary<StepInput[]> = fc.oneof(
+  sessionOf(utteranceTextOf(BUNDLED_PHRASE_POOL, DENSE_WEIGHT)),
+  sessionOf(
+    fc
+      .array(fc.oneof({ weight: 12, arbitrary: fc.constantFrom(...CODE_MIXED_WORDS) }, { weight: SPARSE_WEIGHT, arbitrary: fc.constantFrom(...BUNDLED_PHRASE_POOL) }), { minLength: 1, maxLength: 6 })
+      .map((parts) => parts.join(" ")),
+    SHORT_SESSION,
+  ),
+);

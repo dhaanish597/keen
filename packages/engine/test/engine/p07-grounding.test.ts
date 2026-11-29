@@ -1,7 +1,8 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { redactWindow } from "../../src/redaction/index.ts";
-import { session } from "./arbitraries.ts";
+import { ENGINE_CONFIG } from "../../src/config/load.ts";
+import { bundledSession, session } from "./arbitraries.ts";
 import { runSession } from "./session-helpers.ts";
 
 describe("P07 · R8.9 accepted evidence is grounded in the redacted window", () => {
@@ -44,5 +45,30 @@ describe("P07 · R8.9 accepted evidence is grounded in the redacted window", () 
     const accepted = samples.flatMap((inputs) => runSession(inputs).flatMap((r) => r.accepted));
     expect(accepted.some((s) => s.source === "llm")).toBe(true);
     expect(accepted.some((s) => s.source === "lexicon")).toBe(true);
+  });
+
+  it("P07 · R8.9 holds against the bundled lexicon: every accepted signal quotes its redacted utterance", () => {
+    fc.assert(
+      fc.property(bundledSession, (inputs) => {
+        const results = runSession(inputs, ENGINE_CONFIG);
+        results.forEach((result, i) => {
+          const window = inputs[i]?.window ?? [];
+          const texts = redactWindow(window.map((u) => u.text));
+          for (const signal of result.accepted) {
+            const at = window.findIndex((u) => u.id === signal.utteranceId);
+            expect(at, `utterance ${signal.utteranceId} is in the window`).toBeGreaterThanOrEqual(0);
+            expect(texts[at]?.includes(signal.evidence)).toBe(true);
+          }
+        });
+      }),
+      { numRuns: 300 },
+    );
+  });
+
+  it("P07 · R8.9 the bundled generator reaches lexicon signals of several types", () => {
+    const types = new Set(
+      fc.sample(bundledSession, 100).flatMap((inputs) => runSession(inputs, ENGINE_CONFIG).flatMap((r) => r.accepted.map((s) => s.type))),
+    );
+    expect(types.size).toBeGreaterThanOrEqual(8);
   });
 });

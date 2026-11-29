@@ -200,7 +200,7 @@ task 11.6 waits for it.
       script ids in `sources`; Hindi and Tamil lists stay with the owner for review
     - Files: `packages/engine/lexicon/<SIGNAL_TYPE>.json`
     - _Requirements: 2.1, 2.4, 3.3_
-  - [ ] 12.2 Properties on the bundled lexicon
+  - [x] 12.2 Properties on the bundled lexicon
     - Add bundled-lexicon cases to the P07 and P08 test files
     - _Requirements: 8.8, 8.9_
 
