@@ -29,12 +29,12 @@ deadline; leave a day to fix what they find.
     - _Requirements: 1.5_
 
 - [ ] 2. API layer
-  - [ ] 2.1 Route policy table and registry test
+  - [x] 2.1 Route policy table and registry test
     - Test first: every `createApp().routes` entry has a policy and every policy a route;
       `matchPolicy` on parameterised paths; only `GET /api/health` is exempt from limits
     - Files: `apps/worker/src/policy/routes.ts`, `apps/worker/test/policy/routes.test.ts`
     - _Requirements: 3.1, 3.2_
-  - [ ] 2.2 Headers, Origin and body limit middleware
+  - [x] 2.2 Headers, Origin and body limit middleware
     - Test first: header set on 200, 4xx, 5xx and 404; no CORS headers; `originVerdict` cases;
       403 before the handler; 413 by `Content-Length` and by a chunked stream; properties P57 and
       P58. Add `api.error.too_large` and `api.error.not_ready` to the engine locales (hi and ta
@@ -42,13 +42,13 @@ deadline; leave a day to fix what they find.
     - Files: `apps/worker/src/policy/{middleware,headers,origin}.ts`, `apps/worker/src/errors.ts`,
       `apps/worker/src/app.ts`, `apps/worker/test/policy/*.test.ts`, `packages/engine/locales/*.json`
     - _Requirements: 1.6, 1.7, 2.1, 2.2, 2.3, 3.3, 5.1, 5.2_
-  - [ ] 2.3 `EnvSchema` and the empty-key fix
+  - [x] 2.3 `EnvSchema` and the empty-key fix
     - Test first: a route needing `LINK_HMAC_KEY` answers 503 when it is missing and never calls
       `clientKey`; `env_missing` logs the field name only; replace the `?? ""` in `routes/lab.ts`
     - Files: `apps/worker/src/env.ts`, `apps/worker/src/policy/middleware.ts`,
       `apps/worker/src/routes/lab.ts`, tests
     - _Requirements: 4.3, 6.3_
-  - [ ] 2.4 Error envelope and property P56
+  - [x] 2.4 Error envelope and property P56
     - Test first: unknown path, wrong method and thrown errors give the envelope; property P56
       with generated paths, headers and bodies holding content markers
     - Files: `apps/worker/test/policy/envelope.prop.test.ts`
@@ -59,7 +59,7 @@ deadline; leave a day to fix what they find.
     - _Requirements: 5.3_
 
 - [ ] 3. Logs
-  - [ ] 3.1 `log()` and the `onError` fix
+  - [x] 3.1 `log()` and the `onError` fix
     - Test first: `LogEventSchema` rejects unknown fields and free text; `onError` logs the route
       pattern and error name only (a `JSON.parse` error with a marker never reaches the sink)
     - Files: `apps/worker/src/log.ts`, `apps/worker/src/app.ts`, `apps/worker/test/log.test.ts`

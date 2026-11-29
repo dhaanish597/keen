@@ -50,10 +50,17 @@ describe("POST /api/analyze authentication (R3.1)", () => {
     const { request: sent, response } = rig.post({ token: await token(START), body: JSON.stringify(request) });
     await untouched(rig, await response, sent);
   });
-  it("answers 401, not 500, when the server has no HMAC key", async () => {
+  // ops-hardening R4.3 and R6.3 replace the older 401 here: a missing key is a server fault (503
+  // api.error.not_ready), found by the policy middleware before the handler, a model call or a counter.
+  it("answers 503, not 401 or 500, when the server has no HMAC key", async () => {
     const rig = await makeRig({ hmacKey: undefined });
     const { request: sent, response } = rig.post({ token: await token(START), body: JSON.stringify(request) });
-    await untouched(rig, await response, sent);
+    const res = await response;
+    expect(res.status).toBe(503);
+    expect(sent.bodyUsed).toBe(false);
+    expect(rig.groqBodies).toHaveLength(0);
+    expect(rig.aiInputs).toHaveLength(0);
+    expect(rig.raw.prepare("SELECT count(*) AS n FROM rate_limits").get()).toEqual({ n: 0 });
   });
 });
 describe("POST /api/analyze body checks (R3.4, R3.5)", () => {

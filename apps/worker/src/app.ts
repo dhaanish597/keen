@@ -12,6 +12,8 @@ import { stationRoutes } from "./routes/stations.ts";
 import { telegramRoutes } from "./routes/telegram.ts";
 import { wsRoutes } from "./routes/ws.ts";
 import { makeDeps } from "./stations/env-deps.ts";
+import { policyMiddleware } from "./policy/middleware.ts";
+import { unhandled } from "./policy/unhandled.ts";
 
 export type AppEnv = { Bindings: Env };
 
@@ -20,6 +22,7 @@ export function createApp(overrides: Partial<AppDeps> = {}): Hono<AppEnv> {
   const deps = resolveDeps(overrides);
   const app = new Hono<AppEnv>();
 
+  app.use("*", policyMiddleware);
   app.route("/", healthRoutes());
   app.route("/", analyzeRoutes(deps));
   app.route("/", labRoutes(deps));
@@ -33,10 +36,6 @@ export function createApp(overrides: Partial<AppDeps> = {}): Hono<AppEnv> {
 
   app.all("/api/*", (c) => c.json({ ok: false, error: "Not found" }, 404));
 
-  app.onError((error, c) => {
-    console.error("unhandled error", { path: c.req.path, message: error.message });
-    return c.json({ ok: false, error: "Something went wrong. Please try again." }, 500);
-  });
-
+  app.onError((error, c) => unhandled(error, c));
   return app;
 }
