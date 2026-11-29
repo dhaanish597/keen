@@ -101,7 +101,7 @@ commit. This spec comes before scam-engine, which depends on `redact`.
       `console.` or `node:` import under `src/redaction/`)
     - Fix any pattern that fails; no implementation change is expected
     - _Requirements: 1.2, 1.3, 1.4, 1.6_
-  - [ ] 7.2 State the known limits
+  - [x] 7.2 State the known limits
     - Add a "What redaction does not catch" section to `docs/PRIVACY.md` (create it if it does
       not exist) listing the out-of-scope items of the requirements document
     - _Requirements: 2.5_
