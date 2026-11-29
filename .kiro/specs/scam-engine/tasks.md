@@ -92,7 +92,7 @@ task 11.6 waits for it.
     - `packages/engine/test/engine/p23-fusion-associative.test.ts`, test name `P23 · R6.3 …`
     - _Requirements: 6.3_
 
-- [ ] 7. Risk and stage
+- [x] 7. Risk and stage
   - [x] 7.1 `computeRisk`
     - Test first: `packages/engine/test/engine/risk.test.ts` (credential alone ≥ 70; isolation
       alone ≥ 50; LEGIT discount applied without stage-5 and ignored with one; floors apply at
@@ -105,7 +105,7 @@ task 11.6 waits for it.
   - [x] 7.3 Property P02: adding a scam signal never lowers risk
     - `packages/engine/test/engine/p02-risk-monotone.test.ts`, test name `P02 · R5.5 …`
     - _Requirements: 5.1, 5.2, 5.3, 5.5_
-  - [ ] 7.4 Candidate stage and `nextStage`
+  - [x] 7.4 Candidate stage and `nextStage`
     - Test first: `packages/engine/test/engine/stage.test.ts` (one case per stage; LEGIT only → 0;
       previous 4 with candidate 2 → 4)
     - Implement: `packages/engine/src/stage.ts`
