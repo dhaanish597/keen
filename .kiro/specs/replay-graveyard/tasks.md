@@ -126,7 +126,7 @@ if time runs out. Task 8 is blocked. Group 10 is optional.
     - _Requirements: 7.2_
 
 - [ ] 6. Graveyard Worker
-  - [ ] 6.1 Migration `0004_tombstones.sql`
+  - [x] 6.1 Migration `0004_tombstones.sql`
     - Test first on the sqlite adapter: 0001–0004 apply in order; exact columns; CHECKs reject a bad
       status, family, stage or an approved row without `approved_day`
     - Files: `apps/worker/migrations/0004_tombstones.sql`, `apps/worker/test/migrations.test.ts`
