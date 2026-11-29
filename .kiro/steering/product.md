@@ -34,7 +34,7 @@ element does no work, cut it.
 | Rite card | One counter-line per stage that the user can say aloud, large, in their language ("I will call back on the official number") |
 | Cut-in | At stage 3 the station speaks out loud, so the caller hears that the victim is not alone |
 | Guardian | A family member paired with the station: "her family" |
-| Taar | The alert a guardian gets, written like an Indian telegram: short and stage-coded |
+| Taar | The alert a guardian gets, written like an Indian telegram: short and stage-coded. Delivered on the open séance page and as a Telegram message from @KeenOperatorBot, so a guardian whose page is closed still gets it |
 | Séance | The guardian's live view: redacted transcript, stage, risk, and **Hang up now**, which tells the station to ask the user to hang up |
 | The keen | The stage-5 alert. The full keen plays on guardian screens; the station stays calm and plays the family's own recorded voice, the secret-word rite and the "come tomorrow" ward |
 | Graveyard | Redacted "tombstones" of caught scripts. They feed the corpus, Rehearsal ghosts and the red-team agent |
@@ -43,17 +43,15 @@ element does no work, cut it.
 
 ## Scope (reasons in docs/DECISIONS.md)
 - **Must:** engine, redaction and property tests; AI signal layer with fallbacks; station with
-  meter, rite cards and cut-in; séance view with taar and Hang up now; the keen; a demo guardian
-  link that works in a second tab; Replay; a minimal Graveyard; calm mode and accessibility;
-  English and Hindi UI plus Tamil (live Tamil only if verified on a device); keen-mcp and the
-  red-team agent.
+  meter, rite cards and cut-in; séance view with taar and Hang up now; taar over Telegram (D12);
+  the keen; a demo guardian link that works in a second tab; Replay; a minimal Graveyard; calm
+  mode and accessibility; English and Hindi UI plus Tamil (live Tamil only if verified on a
+  device); keen-mcp and the red-team agent.
 - **Should:** séance push-to-talk; a "summon a new ghost" hook and Kiro Power; Rehearsal with one
   or two ghosts per language; a /lab panel of real telemetry.
-- **Do not build:** a post-call checker for pasted text or uploaded audio (D3); the Telegram
-  channel (deferred, D12); more than 8 script families (D7); anything that hangs up, dials or
-  pays for the user; anything that keeps the scammer talking.
-- **Open:** how a guardian whose page is closed receives the taar without Telegram. Decide before
-  the guardian spec.
+- **Do not build:** a post-call checker for pasted text or uploaded audio (D3); more than 8
+  script families (D7); anything that hangs up, dials or pays for the user; anything that keeps
+  the scammer talking.
 
 ## Script families (8)
 Digital arrest, courier/customs parcel, bank KYC/account freeze, investment group, electricity

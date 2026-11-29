@@ -73,9 +73,13 @@ Vitest 4 rather than 5 because the Workers test pool does not support Vitest 5 y
 Dependencies are pinned to exact versions, and pnpm's release-age policy rejects any package
 published in the last 24 hours.
 
-## D12. Telegram channel deferred
-Status on 29 Nov 2026: Telegram is not working in the desktop app, so the Telegram alert channel
-is out of scope for now. The owner has said Telegram is not needed for now. Keychain entry `keen.TELEGRAM_BOT_TOKEN` and the bot
-`KeenOperatorBot` (candidate from D20 in the build plan) are left for a later session.
-Revisit when the desktop Telegram client works. Bot usernames are hard to change, so check it on
-t.me before creating the bot.
+## D12. Telegram channel: deferred, then reinstated the same day
+On 29 Nov 2026 the Telegram channel was first deferred because the desktop Telegram client was
+not working. The owner then chose to build it. Bot `KeenOperatorBot` (display name Keen
+Operator) exists, its token is in the Keychain as `keen.TELEGRAM_BOT_TOKEN` and on the Worker,
+and `getMe` answers.
+Telegram also answers the open question of how a guardian whose séance page is closed receives
+the taar: the bot sends it. A taar over Telegram carries the stage, its plain label and the
+séance link, never caller text.
+Rejected: Web Push only. It needs the guardian to have opened the page and granted permission
+earlier, and delivery on Android in battery-saver mode is unreliable.

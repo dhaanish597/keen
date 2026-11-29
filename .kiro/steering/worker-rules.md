@@ -46,7 +46,17 @@ Current bindings and settings:
 - Rate limits: analyze 30/min per session and 600/day per IP; sessions 20/day per IP. Over the
   limit, answer 429 with a friendly message; the UI falls back to lexicon-only.
 - Free-plan quota errors are expected. Degrade and record them; never retry in a tight loop.
-- Telegram is deferred (D12). Add no Telegram code until that decision is revisited.
+
+## Telegram (D12)
+- Bot @KeenOperatorBot. The webhook route checks `X-Telegram-Bot-Api-Secret-Token` against
+  `TELEGRAM_WEBHOOK_SECRET` in constant time and parses every update with zod.
+- A guardian pairs by opening a `t.me/KeenOperatorBot?start=<code>` deep link. The code is
+  short-lived, single-use and HMAC-signed; the chat ID is kept in the session room only and is
+  deleted with it.
+- A taar over Telegram carries the stage, the plain label and the séance link. Never caller
+  text, transcript lines or redacted tokens.
+- Telegram calls use a 2.5 s timeout and never block the station. A failure is logged without
+  content and the station never claims a guardian was alerted when the send failed.
 
 ## Secrets and logs
 Read secrets only from `c.env`. Never log them, return them, or put them in error messages.
