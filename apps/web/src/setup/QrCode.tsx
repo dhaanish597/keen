@@ -18,7 +18,7 @@ export function QrCode({ text, labelKey = "setup.pair.qr_label" }: Readonly<{ te
       aria-label={t(labelKey)}
       viewBox={`0 0 ${size} ${size}`}
       shapeRendering="crispEdges"
-      className="w-full max-w-72 self-center"
+      className="mx-auto w-full max-w-64"
     >
       <rect width={size} height={size} style={{ fill: "var(--color-paper)" }} />
       <path transform={`translate(${QUIET} ${QUIET})`} d={qrPath(matrix)} style={{ fill: "var(--color-mourning)" }} />

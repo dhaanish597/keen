@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { GuardianSummary } from "@keen/engine/switchboard";
+import { Family } from "../art/index.ts";
 import { useI18n } from "../i18n/I18nProvider.tsx";
 const TAGS = { en: "en-IN", hi: "hi-IN", ta: "ta-IN" } as const;
 
@@ -12,22 +13,22 @@ export function GuardianRow(props: Readonly<{ guardian: GuardianSummary; onUnpai
   const text = t("setup.pair.guardian", { channel: t(`setup.pair.channel.${guardian.channel}`), date });
   if (!asking) {
     return (
-      <li className="flex flex-col gap-2">
-        <span>{text}</span>
-        <button type="button" onClick={() => setAsking(true)} className="station-secondary self-start">
+      <li className="plate flex flex-col gap-3">
+        <span className="flex items-center gap-3 text-[22px] font-bold"><Family size={40} />{text}</span>
+        <button type="button" onClick={() => setAsking(true)} className="plate plate-button">
           {t("setup.pair.unpair")}
         </button>
       </li>
     );
   }
   return (
-    <li className="flex flex-col gap-2">
-      <span>{text}</span>
+    <li className="plate flex flex-col gap-3">
+      <span className="flex items-center gap-3 text-[22px] font-bold"><Family size={40} />{text}</span>
       <p role="alert">{t("setup.pair.unpair_confirm")}</p>
-      <button type="button" onClick={() => void props.onUnpair(guardian.gid).then(() => setAsking(false))} className="station-button">
+      <button type="button" onClick={() => void props.onUnpair(guardian.gid).then(() => setAsking(false))} className="btn-plate plate-danger w-full">
         {t("setup.pair.unpair_yes")}
       </button>
-      <button type="button" onClick={() => setAsking(false)} className="station-secondary self-start">
+      <button type="button" onClick={() => setAsking(false)} className="plate plate-button">
         {t("setup.pair.unpair_no")}
       </button>
     </li>

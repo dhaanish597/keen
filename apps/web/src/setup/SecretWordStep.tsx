@@ -1,6 +1,8 @@
 import { useId, useState } from "react";
+import { Padlock } from "../art/station-pictos.tsx";
 import { useI18n } from "../i18n/I18nProvider.tsx";
 import { MAX_SECRET_CHARS, PrivateStoreError, type OpenedStore, type Secret } from "../private/store.ts";
+import { MoreDetails } from "./MoreDetails.tsx";
 import { StepFrame } from "./StepFrame.tsx";
 import { checkSpellings } from "./secret-input.ts";
 
@@ -32,7 +34,7 @@ function SpellingField({ labelKey, value, onChange }: FieldProps) {
   const id = useId();
   return (
     <>
-      <label htmlFor={id}>{t(labelKey)}</label>
+      <label htmlFor={id} className="text-[22px]">{t(labelKey)}</label>
       <input
         id={id}
         type="text"
@@ -42,7 +44,7 @@ function SpellingField({ labelKey, value, onChange }: FieldProps) {
         autoCapitalize="off"
         spellCheck={false}
         onChange={(event) => onChange(event.target.value)}
-        className="station-input station-secret-input"
+        className="field-plate station-secret-input"
       />
     </>
   );
@@ -61,13 +63,13 @@ function SecretForm({ save, setProblem }: Pick<Save, "save" | "setProblem">) {
       <SpellingField labelKey="setup.secret.label" value={typed.word} onChange={(word) => setTyped({ ...typed, word })} />
       <SpellingField labelKey="setup.secret.hindi.label" value={typed.hindi} onChange={(hindi) => setTyped({ ...typed, hindi })} />
       <SpellingField labelKey="setup.secret.tamil.label" value={typed.tamil} onChange={(tamil) => setTyped({ ...typed, tamil })} />
-      <button type="button" onClick={saveTyped} className="station-button">
+      <button type="button" onClick={saveTyped} className="btn-plate w-full">
         {t("setup.secret.save")}
       </button>
-      <button type="button" onClick={() => void save({ has: true, word: null })} className="station-button">
+      <button type="button" onClick={() => void save({ has: true, word: null })} className="plate plate-button">
         {t("setup.secret.have")}
       </button>
-      <button type="button" onClick={() => void save({ has: false, word: null })} className="station-button">
+      <button type="button" onClick={() => void save({ has: false, word: null })} className="plate plate-button">
         {t("setup.secret.none")}
       </button>
     </div>
@@ -78,8 +80,8 @@ export function SecretWordStep(props: SecretWordStepProps) {
   const { t } = useI18n();
   const { problem, setProblem, save } = useSave(props);
   return (
-    <StepFrame step="secret" titleKey="setup.secret.title" onSkip={props.onSkip}>
-      <p>{t("setup.secret.body")}</p>
+    <StepFrame step="secret" titleKey="setup.secret.title" onSkip={props.onSkip} icon={<Padlock size={56} />}>
+      <MoreDetails>{t("setup.secret.body")}</MoreDetails>
       {problem ? <p role="alert">{t(problem, { max: MAX_SECRET_CHARS })}</p> : null}
       {props.store.available ? <SecretForm save={save} setProblem={setProblem} /> : null}
     </StepFrame>

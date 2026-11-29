@@ -16,7 +16,7 @@ export function ConsentScreen({ onAgree }: Readonly<{ onAgree: () => void }>) {
   useEffect(() => heading.current?.focus(), []);
   return (
     <StationFrame>
-      <h1 ref={heading} tabIndex={-1} className="font-heading text-[40px] font-semibold leading-tight outline-none focus-visible:shadow-none">
+      <h1 ref={heading} tabIndex={-1} className="font-heading text-[40px] font-semibold leading-tight outline-none focus-heading">
         {t("consent.title")}
       </h1>
       <ConsentHero className="mx-auto max-w-sm" />

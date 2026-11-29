@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { GuardianSummary } from "@keen/engine/switchboard";
 import { useAnnounceMessages } from "../a11y/Announcer.tsx";
+import { Plate, Family, Telegram } from "../art/index.ts";
 import { useI18n } from "../i18n/I18nProvider.tsx";
 import { GuardianRow } from "./GuardianRow.tsx";
 import { QrCode } from "./QrCode.tsx";
@@ -40,11 +41,14 @@ function CodePanel(props: Readonly<{ url: string; telegramUrl: string; onShare: 
   const { t } = useI18n();
   return (
     <section className="flex flex-col gap-3">
-      <QrCode text={props.url} />
+      <Plate className="mx-auto w-full max-w-xs py-7">
+        <QrCode text={props.url} />
+      </Plate>
       <p>{t("setup.pair.expires")}</p>
-      <button type="button" onClick={props.onShare} className="station-button">{t("setup.pair.share")}</button>
+      <button type="button" onClick={props.onShare} className="btn-plate w-full">{t("setup.pair.share")}</button>
       <p>{props.copied ? t("setup.pair.copied") : ""}</p>
-      <a href={props.telegramUrl} target="_blank" rel="noopener noreferrer" className="station-button inline-flex items-center justify-center">
+      <a href={props.telegramUrl} target="_blank" rel="noopener noreferrer" className="plate plate-button">
+        <Telegram size={36} />
         {t("setup.pair.telegram")}
       </a>
     </section>
@@ -71,7 +75,7 @@ export function PairStep(props: PairStepProps) {
     else void copy(pairing.pairUrl).then(() => setCopied(true), () => undefined);
   };
   return (
-    <StepFrame step="pair" titleKey="setup.pair.title" onSkip={props.onSkip}>
+    <StepFrame step="pair" titleKey="setup.pair.title" onSkip={props.onSkip} icon={<Family size={56} />}>
       <p>{t("setup.pair.intro")}</p>
       {station === null ? <p>{t("setup.pair.needs_station")}</p> : null}
       {loading ? <p>{t("setup.pair.loading")}</p> : null}
@@ -81,10 +85,10 @@ export function PairStep(props: PairStepProps) {
       ) : null}
       {state.expired ? <p>{t("setup.pair.expired")}</p> : null}
       {station !== null && (state.expired || state.phase === "failed") ? (
-        <button type="button" onClick={newCode} className="station-button">{t("setup.pair.new_code")}</button>
+        <button type="button" onClick={newCode} className="plate plate-button">{t("setup.pair.new_code")}</button>
       ) : null}
       {state.guardians !== null ? <Guardians guardians={state.guardians} onUnpair={unpair} /> : null}
-      <button type="button" onClick={props.onNext} className="station-button">{t("setup.pair.next")}</button>
+      <button type="button" onClick={props.onNext} className="btn-plate w-full">{t("setup.pair.next")}</button>
     </StepFrame>
   );
 }

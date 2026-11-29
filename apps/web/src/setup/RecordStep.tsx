@@ -1,7 +1,11 @@
+import type { ReactNode } from "react";
 import { useAnnounceMessages } from "../a11y/Announcer.tsx";
+import { Microphone, Speaker } from "../art/index.ts";
+import { Reel } from "../art/station-pictos.tsx";
 import { useI18n } from "../i18n/I18nProvider.tsx";
 import type { BrowserRecorderDeps } from "../private/browser.ts";
 import type { OpenedStore } from "../private/store.ts";
+import { MoreDetails } from "./MoreDetails.tsx";
 import { StepFrame } from "./StepFrame.tsx";
 import { useRecordFlow, type RecordFlow } from "./useRecordFlow.ts";
 
@@ -16,8 +20,9 @@ export type RecordStepProps = Readonly<{
 
 function Controls({ flow, onNext }: Readonly<{ flow: RecordFlow; onNext: () => void }>) {
   const { t } = useI18n();
-  const button = (labelKey: string, onClick: () => void, extra = "") => (
-    <button type="button" onClick={onClick} className={`station-button ${extra}`}>
+  const button = (labelKey: string, onClick: () => void, primary = false, icon?: ReactNode) => (
+    <button type="button" onClick={onClick} className={primary ? "btn-plate w-full" : "plate plate-button"}>
+      {icon}
       {t(labelKey)}
     </button>
   );
@@ -25,17 +30,17 @@ function Controls({ flow, onNext }: Readonly<{ flow: RecordFlow; onNext: () => v
     return (
       <>
         <p>{t("setup.record.recording")}</p>
-        {button("setup.record.stop", () => void flow.stop())}
+        {button("setup.record.stop", () => void flow.stop(), true)}
       </>
     );
   }
-  if (!flow.hasClip) return button("setup.record.start", () => void flow.start());
+  if (!flow.hasClip) return button("setup.record.start", () => void flow.start(), true, <Microphone size={36} />);
   return (
     <>
-      {button("setup.record.play", () => void flow.play())}
+      {button("setup.record.play", () => void flow.play(), false, <Speaker size={36} />)}
       {button("setup.record.again", () => void flow.start())}
       {button("setup.record.delete", () => void flow.remove())}
-      {button("setup.record.next", onNext)}
+      {button("setup.record.next", onNext, true)}
     </>
   );
 }
@@ -51,10 +56,12 @@ export function RecordStep(props: RecordStepProps) {
     status === null ? null : { id: `record:${status}`, say: (tr) => tr(status) },
   ]);
   return (
-    <StepFrame step="record" titleKey="setup.record.title" onSkip={props.onSkip}>
-      <p>{t("setup.record.why")}</p>
-      <p className="opacity-80">{t("setup.record.script_label")}</p>
-      <p className="font-semibold">{t("setup.record.script")}</p>
+    <StepFrame step="record" titleKey="setup.record.title" onSkip={props.onSkip} icon={<Reel size={56} />}>
+      <div className="plate flex flex-col gap-1">
+        <p className="text-[20px] font-bold">{t("setup.record.script_label")}</p>
+        <p className="text-[26px] font-bold leading-snug">{t("setup.record.script")}</p>
+      </div>
+      <MoreDetails>{t("setup.record.why")}</MoreDetails>
       {message ? <p {...(message.kind === "alert" ? { role: "alert" } : {})}>{t(message.key)}</p> : null}
       {flow.blockedKey ? null : <Controls flow={flow} onNext={props.onNext} />}
     </StepFrame>

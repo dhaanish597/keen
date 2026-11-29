@@ -180,3 +180,41 @@
 @media (prefers-reduced-motion: reduce) {
   .switch-plate::before { transition: none; }
 }
+/* lane S: station and setup screens */
+/* A heading that takes focus after a screen change is not a control: no ring around it. */
+.focus-heading:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+@layer components {
+  /* A text field as a plate: tall, white, a 3 px ink rim and 24 px lettering. */
+  .field-plate {
+    width: 100%;
+    min-height: 64px;
+    padding: 0.5rem 1rem;
+    background: var(--color-plate);
+    color: var(--color-ink);
+    border: 3px solid var(--color-ink);
+    border-radius: 12px;
+    font-size: 24px;
+  }
+  /* A secondary action: a white plate with an ink rim, 24 px bold, a picto beside the label. */
+  .plate-button {
+    display: flex;
+    width: 100%;
+    min-height: 64px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 0.5rem 1rem;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: center;
+    cursor: pointer;
+  }
+  .plate-button:active {
+    --plate-shadow: 0 1px 0 var(--color-ink);
+    transform: translateY(3px);
+  }
+}

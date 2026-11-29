@@ -30,7 +30,7 @@ function show(over: Partial<PairStepProps> = {}, r: Router = { codes: [code(1)],
 }
 /** Reads the drawn modules back out of the SVG, so the test checks what a camera would see. */
 function drawn(): boolean[][] {
-  const d = document.querySelector("svg path")?.getAttribute("d") ?? "";
+  const d = document.querySelector("svg[role=img] path")?.getAttribute("d") ?? "";
   const cells = [...d.matchAll(/M(\d+) (\d+)h1v1h-1z/g)].map((m) => [Number(m[1]), Number(m[2])] as const);
   const size = Math.max(...cells.flat()) + 1;
   const grid = Array.from({ length: size }, () => Array<boolean>(size).fill(false));
