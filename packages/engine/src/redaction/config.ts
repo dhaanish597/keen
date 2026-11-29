@@ -1,5 +1,6 @@
 // Schema for lexicon/redaction.json: digit words, the run length and the card bounds.
 import { z } from "zod";
+import raw from "../../lexicon/redaction.json" with { type: "json" };
 import { EngineConfigError } from "../errors.ts";
 
 export const REDACTION_CONFIG_FILE = "lexicon/redaction.json";
@@ -73,3 +74,6 @@ export function parseRedactionConfig(raw: unknown): RedactionConfig {
   const path = (result.error.issues[0]?.path ?? []).map(String).join(".");
   throw new EngineConfigError(REDACTION_CONFIG_FILE, path);
 }
+
+// Parsed once at module load. A bad data file stops the engine tests instead of leaking numbers.
+export const REDACTION_CONFIG: RedactionConfig = parseRedactionConfig(raw);

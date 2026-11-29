@@ -5,14 +5,14 @@ Each sub-task is one commit, written test first (RED, then GREEN). Commit messag
 tasks. Run `pnpm --filter @keen/engine test`, `pnpm typecheck` and `pnpm check-size` before each
 commit. This spec comes before scam-engine, which depends on `redact`.
 
-- [ ] 1. Redaction data and its schema
+- [x] 1. Redaction data and its schema
   - [x] 1.1 Config error type and redaction schema
     - Test first: `packages/engine/test/redaction/config.test.ts` (a valid sample parses; empty
       word, word with a separator, conflicting values, `minDigitRun: 5`, `maxDigits: 20` each fail
       with `EngineConfigError` naming the path and not the value)
     - Implement: `packages/engine/src/errors.ts`, `packages/engine/src/redaction/config.ts`
     - _Requirements: 3.4, 4.3, 9.1, 9.2, 9.3_
-  - [ ] 1.2 Bundled digit-word lists
+  - [x] 1.2 Bundled digit-word lists
     - Test first: extend `config.test.ts` so the bundled file parses and contains every word that
       2.2 requires
     - Add: `packages/engine/lexicon/redaction.json` with `"review": "pending"`; the owner reviews

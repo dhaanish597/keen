@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EngineConfigError } from "../../src/errors.ts";
-import { parseRedactionConfig } from "../../src/redaction/config.ts";
+import { parseRedactionConfig, REDACTION_CONFIG } from "../../src/redaction/config.ts";
 
 // A small valid sample. The bundled file is checked separately below.
 const sample = {
@@ -114,5 +114,58 @@ describe("redaction config schema", () => {
   it("R9.2 rejects a non-object root", () => {
     expect(failure(null).path).toBe("");
     expect(failure("x").path).toBe("");
+  });
+});
+
+describe("bundled lexicon/redaction.json", () => {
+  const bundled = REDACTION_CONFIG;
+  const en = ["zero", "oh", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+
+  it("R9.1 is parsed when the module loads and stays pending review", () => {
+    expect(bundled.version).toBe(1);
+    expect(bundled.review).toBe("pending");
+  });
+
+  it("R2.2 lists English zero to nine and oh with the right values", () => {
+    for (const [index, word] of en.entries()) {
+      expect(bundled.units.en[word], word).toBe(Math.max(0, index - 1));
+    }
+    expect(bundled.units.en.oh).toBe(0);
+  });
+
+  it("R2.2 lists English teens, tens, double and triple", () => {
+    const teens = ["ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
+    for (const [index, word] of teens.entries()) expect(bundled.teens[word], word).toBe(String(10 + index));
+    const tens = ["twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+    for (const [index, word] of tens.entries()) expect(bundled.tens[word], word).toBe(index + 2);
+    expect(bundled.multipliers).toMatchObject({ double: 2, triple: 3 });
+  });
+
+  it("R2.2 lists Hindi zero to nine in Devanagari and romanised spellings", () => {
+    const devanagari = ["शून्य", "एक", "दो", "तीन", "चार", "पाँच", "छह", "सात", "आठ", "नौ"];
+    const romanised = ["shunya", "ek", "do", "teen", "chaar", "paanch", "chhe", "saat", "aath", "nau"];
+    for (const [value, word] of devanagari.entries()) expect(bundled.units.hi[word], word).toBe(value);
+    for (const [value, word] of romanised.entries()) expect(bundled.units.hi[word], word).toBe(value);
+  });
+
+  it("R2.2 lists Tamil zero to nine in Tamil script and romanised spellings", () => {
+    const tamil = ["பூஜ்யம்", "ஒன்று", "இரண்டு", "மூன்று", "நான்கு", "ஐந்து", "ஆறு", "ஏழு", "எட்டு", "ஒன்பது"];
+    const romanised = ["poojyam", "onnu", "rendu", "moonu", "naalu", "anju", "aaru", "ezhu", "ettu", "onbadhu"];
+    for (const [value, word] of tamil.entries()) expect(bundled.units.ta[word], word).toBe(value);
+    for (const [value, word] of romanised.entries()) expect(bundled.units.ta[word], word).toBe(value);
+  });
+
+  it("R2.5 lists no Hindi or Tamil tens words and no hundred or thousand", () => {
+    const all = [
+      ...Object.keys(bundled.units.hi),
+      ...Object.keys(bundled.units.ta),
+      ...Object.keys(bundled.units.en),
+      ...Object.keys(bundled.teens),
+      ...Object.keys(bundled.tens),
+      ...Object.keys(bundled.multipliers),
+    ];
+    for (const word of ["hundred", "thousand", "lakh", "crore", "௰", "௱", "௲", "bees", "tees", "पचास", "இருபது"]) {
+      expect(all, word).not.toContain(word);
+    }
   });
 });
