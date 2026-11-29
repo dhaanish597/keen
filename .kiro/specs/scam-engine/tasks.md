@@ -62,13 +62,13 @@ task 11.6 waits for it.
     - Implement: `packages/engine/src/matcher.ts`
     - _Requirements: 3.6_
 
-- [ ] 5. Grounding
+- [x] 5. Grounding
   - [x] 5.1 `groundSignals`
     - Test first: `packages/engine/test/engine/grounding.test.ts` (unknown utterance id, evidence
       not a substring, evidence that quotes `&lt;`, `source: "lexicon"`, each dropped)
     - Implement: `packages/engine/src/grounding.ts`
     - _Requirements: 4.1, 4.4_
-  - [ ] 5.2 `confirmSignals`
+  - [x] 5.2 `confirmSignals`
     - Test first: extend `grounding.test.ts` (0.6 kept; 0.59 dropped alone, kept with a lexicon
       hit, kept with a second grounded candidate from another utterance, dropped with a second
       from the same utterance)
