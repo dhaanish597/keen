@@ -117,7 +117,7 @@ operator lines (4.3 falls back to `speechSynthesis`) before cutting anything els
       on and off, footer on every screen with `tel:1930`
     - Files: `apps/web/src/station/ui/{StationScreen,Meter,RiteCard,DegradedBadge,HelpFooter}.tsx`, tests
     - _Requirements: 6.1, 6.3, 6.4, 7.1, 7.3, 10.3_
-  - [ ] 6.2 Hang-up prompt
+  - [x] 6.2 Hang-up prompt
     - Test first: shown, title spoken once, `ack` sent, closes only after a 2 s hold, never by
       itself; a second request while open adds no dialog
     - Files: `apps/web/src/station/ui/HangupPrompt.tsx`, test
