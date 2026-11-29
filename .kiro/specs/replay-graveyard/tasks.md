@@ -49,7 +49,7 @@ if time runs out. Task 8 is blocked. Group 10 is optional.
       `scripts/test/demo-validate.test.mjs`, `package.json`, `.github/workflows/ci.yml`,
       `packages/corpus/{package.json,SCHEMA.md}`, `scripts/lib/datasheet.mjs`
     - _Requirements: 1.2, 1.3_
-  - [ ] 2.3 Write the demo scripts
+  - [x] 2.3 Write the demo scripts
     - keen-scribe drafts 4 scripts (digital arrest en, bank KYC hi, courier/customs ta, benign bank
       callback en) under the SCHEMA.md content rules; hi and ta stay `review: "pending"` until the
       owner reviews them; `pnpm validate-demo` passes. Commit scope `corpus`
