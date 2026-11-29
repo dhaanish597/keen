@@ -27,7 +27,8 @@
     "secrets:sync": "node scripts/secrets.mjs sync-dev-vars",
     "secrets:push": "node scripts/secrets.mjs push",
     "telegram:webhook": "node scripts/telegram-webhook.mjs",
-    "deploy": "pnpm --filter @keen/web run build && pnpm --filter @keen/worker run deploy"
+    "deploy": "node scripts/predeploy.mjs && pnpm build && pnpm check-csp && pnpm --filter @keen/worker run deploy && node scripts/monitor.mjs --base https://keen.keen-operator.workers.dev",
+    "monitor": "node scripts/monitor.mjs --base https://keen.keen-operator.workers.dev"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

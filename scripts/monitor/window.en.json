@@ -1,0 +1,9 @@
+{
+  "_comment": "Synthetic caller lines for the daily monitor. Written for this file; not taken from the corpus, no real names, numbers or agencies.",
+  "lang": "en",
+  "window": [
+    { "id": "m1", "t": 0, "text": "Hello, this is the Cyber Crime Branch calling about a parcel in your name." },
+    { "id": "m2", "t": 6, "text": "Please do not tell your family and do not cut the call." },
+    { "id": "m3", "t": 12, "text": "You must pay a verification fee today to clear your name." }
+  ]
+}

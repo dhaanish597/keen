@@ -1,0 +1,22 @@
+name: Monitor
+# Daily check that the judge path of the deployed app still works. It needs no secret: the demo
+# session it creates carries its own token. A failed run emails the workflow's owner.
+on:
+  schedule:
+    - cron: "23 2 * * *" # 07:53 IST, before the Indian day starts
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/monitor.mjs --base https://keen.keen-operator.workers.dev

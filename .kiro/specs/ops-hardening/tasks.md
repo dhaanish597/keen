@@ -95,7 +95,7 @@ deadline; leave a day to fix what they find.
     - _Requirements: 4.4_
 
 - [ ] 5. Deploy
-  - [ ] 5.1 Predeploy gate and the deploy script
+  - [x] 5.1 Predeploy gate and the deploy script
     - Test first with a fake `exec`: each refusal in order; secret list output never printed.
       Change the root `deploy` script to the sequence in the design
     - Files: `scripts/predeploy.mjs`, `scripts/test/predeploy.test.mjs`, `package.json`
@@ -107,7 +107,7 @@ deadline; leave a day to fix what they find.
     - _Requirements: 8.1, 8.4_
 
 - [ ] 6. Scheduled checks
-  - [ ] 6.1 Monitor script and workflow
+  - [x] 6.1 Monitor script and workflow
     - Test first against a fake server: each step's pass and fail, `::add-mask::` before any use of
       the token, nothing secret in the summary, degraded reported but passing. Write the synthetic
       fixture; add the workflow; run it once by hand
