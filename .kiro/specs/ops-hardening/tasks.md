@@ -147,7 +147,7 @@ deadline; leave a day to fix what they find.
     - _Requirements: 10.5, 10.6_
 
 - [ ] 8. /lab panel
-  - [ ] 8.1 `labView` and the client
+  - [x] 8.1 `labView` and the client
     - Test first: formatting per language, dashes for null, property P60; the client parses with
       `LabResponseSchema` and maps 429 and failures
     - Files: `apps/web/src/lab/{lab-view,lab-client}.ts`, tests
