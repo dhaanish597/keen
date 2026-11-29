@@ -55,7 +55,7 @@ if time runs out. Task 8 is blocked. Group 10 is optional.
       owner reviews them; `pnpm validate-demo` passes. Commit scope `corpus`
     - Files: `packages/corpus/demo/demo.jsonl`
     - _Requirements: 1.1, 1.2, 1.3_
-  - [ ] 2.4 Web loader
+  - [x] 2.4 Web loader
     - Test first: parses the JSONL with `DemoScriptSchema`; a demo build drops `pending` scripts; a
       test fails if any import path under `apps/web/src/replay` points into `packages/corpus/data`
     - Files: `apps/web/src/replay/scripts.ts`, test next to it
