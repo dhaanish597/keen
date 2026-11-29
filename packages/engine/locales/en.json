@@ -24,5 +24,18 @@
   "api.error.not_found": "Not found",
   "api.error.ended": "This call has ended.",
   "api.error.rate_limited": "Too many tries for now. Please wait a little and try again.",
-  "api.error.server": "Something went wrong. Please try again."
+  "api.error.server": "Something went wrong. Please try again.",
+  "pair.title": "Pair with a Keen station",
+  "pair.intro": "You were given a code so you get a message when a call to a family member sounds unsafe.",
+  "pair.telegram": "Get taar on Telegram",
+  "pair.telegram_hint": "Works even when this page is closed.",
+  "pair.browser": "Use this browser",
+  "pair.browser_hint": "You get alerts only while a Keen page is open here.",
+  "pair.working": "Pairing...",
+  "pair.done": "You are paired with {nickname}. Open Keen in this browser to join a call.",
+  "pair.error.no_code": "This link has no pairing code. Please ask for a new link.",
+  "pair.error.expired": "This code is no longer valid. Please ask for a new one.",
+  "pair.error.used_or_full": "This code was already used, or the station has all the family it can hold. Please ask for a new one.",
+  "pair.error.rate": "Too many tries for now. Please wait a little and try again.",
+  "pair.error.network": "Keen could not be reached. Please check your connection and try again."
 }
