@@ -80,3 +80,6 @@ export type {
   StepInput,
   Verdict,
 } from "./api.ts";
+
+// Redaction (redaction-privacy spec).
+export { redact, redactWindow, escapeTranscript } from "./redaction/index.ts";
