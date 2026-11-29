@@ -4,7 +4,7 @@ export function ChoicePlate({ icon, label, onClick }: Readonly<{ icon: ReactNode
   return (
     <button type="button" onClick={onClick} className="plate plate-button justify-start" style={{ minHeight: 88 }}>
       <span aria-hidden="true" className="flex-none">{icon}</span>
-      <span className="text-left text-[26px]">{label}</span>
+      <span className="text-left fs-26">{label}</span>
     </button>
   );
 }

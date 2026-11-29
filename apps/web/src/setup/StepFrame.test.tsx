@@ -22,7 +22,7 @@ describe("step header lamps (S2)", () => {
   it("keeps the step text for screen readers, at 18 px or more, and hides the lamps from them", () => {
     wrap(<StepFrame step="nickname" titleKey="setup.nickname.title">x</StepFrame>);
     const text = screen.getByText("Step 3 of 6");
-    expect(text.className).toContain("text-[18px]");
+    expect(text.className).toContain("fs-18");
     expect(document.querySelector("[data-testid='step-lamps'] [aria-hidden='true']")).not.toBeNull();
   });
   it("shows no lamps on the closing screen", () => {

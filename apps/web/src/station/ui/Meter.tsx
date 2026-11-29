@@ -18,7 +18,7 @@ function Cell({ lamp, stage }: Readonly<{ lamp: (typeof LAMPS)[number]; stage: S
         <JackLamp size={40} state={lit ? "lit" : "off"} tone={stageTone(lamp)} />
       </span>
       <span className={lit ? "" : "opacity-40"}><StagePictogram stage={lamp} size={40} /></span>
-      <span className="text-[20px] font-bold leading-none">{lamp}</span>
+      <span className="fs-20 font-bold leading-none">{lamp}</span>
     </li>
   );
 }

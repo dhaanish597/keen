@@ -14,7 +14,7 @@ export function GuardianRow(props: Readonly<{ guardian: GuardianSummary; onUnpai
   if (!asking) {
     return (
       <li className="plate flex flex-col gap-3">
-        <span className="flex items-center gap-3 text-[22px] font-bold"><Family size={40} />{text}</span>
+        <span className="flex items-center gap-3 fs-22 font-bold"><Family size={40} />{text}</span>
         <button type="button" onClick={() => setAsking(true)} className="plate plate-button">
           {t("setup.pair.unpair")}
         </button>
@@ -23,7 +23,7 @@ export function GuardianRow(props: Readonly<{ guardian: GuardianSummary; onUnpai
   }
   return (
     <li className="plate flex flex-col gap-3">
-      <span className="flex items-center gap-3 text-[22px] font-bold"><Family size={40} />{text}</span>
+      <span className="flex items-center gap-3 fs-22 font-bold"><Family size={40} />{text}</span>
       <p role="alert">{t("setup.pair.unpair_confirm")}</p>
       <button type="button" onClick={() => void props.onUnpair(guardian.gid).then(() => setAsking(false))} className="btn-plate plate-danger w-full">
         {t("setup.pair.unpair_yes")}

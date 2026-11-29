@@ -21,12 +21,12 @@ export function ConsentPoints() {
         {POINTS.map((point) => (
           <li key={point.short} data-testid="consent-point" className="plate flex items-center gap-4" style={{ padding: "0.5rem 1rem" }}>
             <span className="flex-none">{point.icon}</span>
-            <span className="text-[22px] font-bold leading-snug">{t(point.short)}</span>
+            <span className="fs-22 font-bold leading-snug">{t(point.short)}</span>
           </li>
         ))}
       </ul>
       <details className="plate group">
-        <summary className="flex min-h-14 cursor-pointer items-center justify-between gap-3 text-[22px] font-bold">
+        <summary className="flex min-h-14 cursor-pointer items-center justify-between gap-3 fs-22 font-bold">
           {t("consent.more")}
           <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" className="flex-none group-open:rotate-180">
             <path d="M5 9 l7 7 7-7" />

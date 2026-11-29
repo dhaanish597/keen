@@ -67,7 +67,7 @@ export function NicknameStep(props: NicknameStepProps) {
   return (
     <StepFrame step="nickname" titleKey="setup.nickname.title" onSkip={props.onSkip} icon={<NameTag size={56} />}>
       <form onSubmit={(event) => void submit(event)} className="flex flex-col gap-3" noValidate>
-        <label htmlFor={inputId} className="text-[22px]">{t("setup.nickname.label", { max: NICKNAME_MAX })}</label>
+        <label htmlFor={inputId} className="fs-22">{t("setup.nickname.label", { max: NICKNAME_MAX })}</label>
         <input
           id={inputId}
           type="text"

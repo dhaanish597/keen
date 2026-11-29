@@ -34,7 +34,7 @@ function SpellingField({ labelKey, value, onChange }: FieldProps) {
   const id = useId();
   return (
     <>
-      <label htmlFor={id} className="text-[22px]">{t(labelKey)}</label>
+      <label htmlFor={id} className="fs-22">{t(labelKey)}</label>
       <input
         id={id}
         type="text"

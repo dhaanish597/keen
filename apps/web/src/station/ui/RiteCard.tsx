@@ -4,7 +4,7 @@ import { useI18n } from "../../i18n/I18nProvider.tsx";
 function Cue({ text }: Readonly<{ text: string }>) {
   return (
     <div className="relative self-start pb-3">
-      <p data-testid="rite-cue" className="rounded-xl border-[3px] border-ink bg-signal px-3 py-1 text-[22px] font-bold text-ink">
+      <p data-testid="rite-cue" className="rounded-xl border-[3px] border-ink bg-signal px-3 py-1 fs-22 font-bold text-ink">
         {text}
       </p>
       <svg aria-hidden="true" focusable="false" viewBox="0 0 24 14" width="24" height="14" className="absolute bottom-0 left-6" fill="var(--color-signal)" stroke="var(--color-ink)" strokeWidth="3" strokeLinejoin="round">

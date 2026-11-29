@@ -8,7 +8,7 @@ function Row({ icon, testId, children }: Readonly<{ icon: ReactNode; testId: str
   return (
     <div data-testid={testId} className="flex items-center gap-4">
       <span aria-hidden="true" className="flex-none">{icon}</span>
-      <div className="text-[24px] font-bold leading-snug">{children}</div>
+      <div className="fs-24 font-bold leading-snug">{children}</div>
     </div>
   );
 }
@@ -25,14 +25,14 @@ export function TollTicketCard({ report, onDone }: Readonly<{ report: CallReport
   const length = formatLength((report.endedAt ?? report.startedAt) - report.startedAt);
   return (
     <section aria-label={t("report.title")} className="flex flex-col gap-5">
-      <h1 className="font-heading text-[40px] font-semibold leading-tight">{t("report.title")}</h1>
+      <h1 className="font-heading fs-40 font-semibold leading-tight">{t("report.title")}</h1>
       <TollTicket tone={stageTone(report.maxStage)} holes={report.maxStage} className="flex flex-col gap-4">
         <Row testId="report-stage" icon={<StagePictogram stage={report.maxStage} size={56} />}>
           {stageSummary(t, report.maxStage)}
         </Row>
         <Row testId="report-length" icon={<CallLength size={44} />}>
-          <span className="block text-[20px] font-normal">{t("report.length")}</span>
-          <span className="font-mono text-[28px]">{length}</span>
+          <span className="block fs-20 font-normal">{t("report.length")}</span>
+          <span className="font-mono fs-28">{length}</span>
         </Row>
         <Row testId="report-family" icon={<span className="text-safe"><Family size={44} /></span>}>{t(familyKey(report))}</Row>
         <Row testId="report-keen" icon={<span className="text-exchange"><Speaker size={44} /></span>}>

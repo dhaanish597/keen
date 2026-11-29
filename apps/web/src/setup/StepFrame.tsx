@@ -22,7 +22,7 @@ function StepLamps({ n }: Readonly<{ n: number }>) {
           <JackLamp key={i} size={28} state={i < n ? "lit" : "off"} tone="exchange" />
         ))}
       </span>
-      <p className="whitespace-nowrap text-[18px] font-bold">{t("setup.step", { n, total: ASKING_STEPS })}</p>
+      <p className="whitespace-nowrap fs-18 font-bold">{t("setup.step", { n, total: ASKING_STEPS })}</p>
     </div>
   );
 }
@@ -37,7 +37,7 @@ export function StepFrame({ step, titleKey, children, icon, onSkip }: StepFrameP
       {step !== "done" ? <StepLamps n={n} /> : null}
       <div className="flex items-center gap-4">
         {icon ? <span aria-hidden="true" className="flex-none">{icon}</span> : null}
-        <h1 ref={heading} tabIndex={-1} className="font-heading text-[40px] font-semibold leading-tight outline-none focus-heading">
+        <h1 ref={heading} tabIndex={-1} className="font-heading fs-40 font-semibold leading-tight outline-none focus-heading">
           {t(titleKey)}
         </h1>
       </div>

@@ -16,7 +16,7 @@ export function ConsentScreen({ onAgree }: Readonly<{ onAgree: () => void }>) {
   useEffect(() => heading.current?.focus(), []);
   return (
     <StationFrame>
-      <h1 ref={heading} tabIndex={-1} className="font-heading text-[40px] font-semibold leading-tight outline-none focus-heading">
+      <h1 ref={heading} tabIndex={-1} className="font-heading fs-40 font-semibold leading-tight outline-none focus-heading">
         {t("consent.title")}
       </h1>
       <ConsentHero className="mx-auto max-w-sm" />
@@ -25,7 +25,7 @@ export function ConsentScreen({ onAgree }: Readonly<{ onAgree: () => void }>) {
       <button type="button" onClick={onAgree} className="btn-plate w-full" style={{ minHeight: 64 }}>
         {t("consent.agree")}
       </button>
-      <a href="/replay" className="plate flex items-center justify-center gap-3 text-[24px] font-bold" style={{ minHeight: 64 }}>
+      <a href="/replay" className="plate flex items-center justify-center gap-3 fs-24 font-bold" style={{ minHeight: 64 }}>
         <PlayTicket size={36} />
         {t("replay.link")}
       </a>

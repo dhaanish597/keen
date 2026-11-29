@@ -20,7 +20,7 @@ export function ListeningStatus({ breathing }: Readonly<{ breathing: boolean }>)
   return (
     <div className="plate flex items-center gap-4" style={{ padding: "0.75rem 1rem" }}>
       <JackLamp size={breathing ? 64 : 40} state={breathing ? "ringing" : "lit"} tone="exchange" className="flex-none" />
-      <p className="text-[24px] font-bold leading-snug">{t("station.listening")}</p>
+      <p className="fs-24 font-bold leading-snug">{t("station.listening")}</p>
     </div>
   );
 }
@@ -46,7 +46,7 @@ export function StationControls({ listening, onStart, onStop, status }: Controls
     </section>
   );
 }
-const LINK = "plate plate-button justify-start";
+const LINK = "plate plate-button justify-start text-left";
 export function SettingsLink() {
   const { t } = useI18n();
   return (

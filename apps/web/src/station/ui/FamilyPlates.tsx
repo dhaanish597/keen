@@ -11,7 +11,7 @@ function CutInPlate({ view }: Readonly<{ view: StationView }>) {
     <div data-testid="cutin-plate" className="plate flex items-center gap-4" style={ROW}>
       <span className="flex-none text-exchange"><Speaker size={44} /></span>
       <div className="flex flex-col">
-        <p className="text-[24px] font-bold">{t("station.cutin.spoke")}</p>
+        <p className="fs-24 font-bold">{t("station.cutin.spoke")}</p>
         {cutIn.line ? <p className="station-transcript">{t(cutIn.line)}</p> : null}
       </div>
     </div>
@@ -23,7 +23,7 @@ function JoinedPlate() {
   return (
     <div data-testid="family-joined" className="plate plate-safe flex items-center gap-4" style={ROW}>
       <Cord seated tone="safe" size={56} className="flex-none rounded-md bg-plate" />
-      <p className="text-[24px] font-bold">{t("station.family.joined")}</p>
+      <p className="fs-24 font-bold">{t("station.family.joined")}</p>
     </div>
   );
 }
@@ -32,7 +32,7 @@ function AlertedPlate() {
   return (
     <div className="plate flex items-center gap-4" style={ROW}>
       <span className="flex-none text-safe"><Family size={44} /></span>
-      <p className="text-[24px] font-bold"><span>{t("station.family.alerted")}</span></p>
+      <p className="fs-24 font-bold"><span>{t("station.family.alerted")}</span></p>
     </div>
   );
 }

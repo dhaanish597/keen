@@ -238,3 +238,15 @@
   border-radius: 14px;
   background: conic-gradient(from 0deg, var(--color-ink) var(--hold, 0%), var(--color-line) 0);
 }
+/* lane S: type that grows with calm mode (+25%, --station-scale on .station-frame). The keen card keeps fixed sizes. */
+.fs-18 { font-size: calc(18px * var(--station-scale, 1)); }
+.fs-20 { font-size: calc(20px * var(--station-scale, 1)); }
+.fs-22 { font-size: calc(22px * var(--station-scale, 1)); }
+.fs-24 { font-size: calc(24px * var(--station-scale, 1)); }
+.fs-26 { font-size: calc(26px * var(--station-scale, 1)); }
+.fs-28 { font-size: calc(28px * var(--station-scale, 1)); }
+.fs-40 { font-size: calc(40px * var(--station-scale, 1)); }
+.fs-48 { font-size: calc(48px * var(--station-scale, 1)); }
+.station-frame .btn-plate { font-size: calc(26px * var(--station-scale, 1)); }
+.station-frame .plate-button, .station-frame .field-plate { font-size: calc(24px * var(--station-scale, 1)); }
+:lang(ta) .station-frame .btn-plate { font-size: calc(24px * var(--station-scale, 1)); }

@@ -58,8 +58,8 @@ export function RecordStep(props: RecordStepProps) {
   return (
     <StepFrame step="record" titleKey="setup.record.title" onSkip={props.onSkip} icon={<Reel size={56} />}>
       <div className="plate flex flex-col gap-1">
-        <p className="text-[20px] font-bold">{t("setup.record.script_label")}</p>
-        <p className="text-[26px] font-bold leading-snug">{t("setup.record.script")}</p>
+        <p className="fs-20 font-bold">{t("setup.record.script_label")}</p>
+        <p className="fs-26 font-bold leading-snug">{t("setup.record.script")}</p>
       </div>
       <MoreDetails>{t("setup.record.why")}</MoreDetails>
       {message ? <p {...(message.kind === "alert" ? { role: "alert" } : {})}>{t(message.key)}</p> : null}
