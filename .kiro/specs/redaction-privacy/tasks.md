@@ -47,7 +47,7 @@ commit. This spec comes before scam-engine, which depends on `redact`.
     - Implement: `packages/engine/src/redaction/identifiers.ts`
     - _Requirements: 5.1, 5.2, 5.3, 5.4_
 
-- [ ] 4. `redact()`
+- [x] 4. `redact()`
   - [x] 4.1 Compose the stages and export
     - Test first: `packages/engine/test/redaction/redact.test.ts` (every 3.5 string unchanged;
       every 3.6 string replaced; IFSC wins over `[NUM]`; existing typed tokens untouched;
@@ -66,7 +66,7 @@ commit. This spec comes before scam-engine, which depends on `redact`.
     - `packages/engine/test/redaction/p11-idempotent.test.ts`, test name `P11 · R6.1 …`, inputs
       from `noiseText`, `longRun`, identifier and card generators
     - _Requirements: 6.1, 6.3_
-  - [ ] 4.5 Property P13: PII-free text is unchanged
+  - [x] 4.5 Property P13: PII-free text is unchanged
     - `packages/engine/test/redaction/p13-unchanged.test.ts`, test name `P13 · R6.2 …`
     - _Requirements: 1.5, 2.3, 2.4, 2.6, 3.2, 6.2_
 
