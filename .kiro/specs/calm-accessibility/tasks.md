@@ -13,7 +13,7 @@ task 5.2 sweeps whatever routes exist.
 evidence judges can check. Fonts (3) cost the most time for the least judging value: if time runs
 out, ship Atkinson Next and the two Noto fallbacks only and record the cut in DECISIONS.
 
-- [ ] 1. Tokens, modes and scopes
+- [x] 1. Tokens, modes and scopes
   - [x] 1.1 Semantic tokens, contrast and the token check
     - Test first: `contrastRatio` against WCAG reference values; property P50 over `TOKEN_PAIRS`;
       `check-tokens` fails on a hex literal in a fixture `.tsx`. Add the semantic tokens, the
@@ -37,7 +37,7 @@ out, ship Atkinson Next and the two Noto fallbacks only and record the cut in DE
     - Files: `apps/web/src/theme/motion.ts`, `apps/web/src/theme/motion.prop.test.ts`
     - _Requirements: 7.1, 7.2, 7.3_
 
-- [ ] 2. Language, text and announcements
+- [x] 2. Language, text and announcements
   - [x] 2.1 `resolveText`, `T` and `LanguageSwitch`
     - Test first: property P51; `T` adds `lang="en"` only on fallback; options in their own
       scripts with `lang`; locked with `settings.lang.locked` while listening; `<html lang>` updates
@@ -62,7 +62,7 @@ out, ship Atkinson Next and the two Noto fallbacks only and record the cut in DE
     - Files: `apps/web/src/a11y/focus-return.ts`, `apps/web/src/keen/focus-trap.ts` (extend), tests
     - _Requirements: 4.2, 4.3, 4.4, 6.5_
 
-- [ ] 3. Fonts
+- [x] 3. Fonts
   - [x] 3.1 Sources and licences (owner)
     - Download the seven families from their official repositories; record URL, version and
       SHA-256 in `SOURCES.md`; commit each `OFL.txt`. Sources stay out of git
@@ -77,7 +77,7 @@ out, ship Atkinson Next and the two Noto fallbacks only and record the cut in DE
       `apps/web/public/fonts/**/*.woff2`, `apps/web/src/index.css`, `apps/web/vite.config.ts`
     - _Requirements: 2.3, 2.4, 10.2, 10.3, 10.4, 10.5, 10.6_
 
-- [ ] 4. Icons and manifest
+- [x] 4. Icons and manifest
   - [x] 4.1 Icon source and rasteriser
     - Test first: the script writes four PNGs of the right sizes; the maskable art stays inside the
       80% circle (pixel check); the manifest lists them; `index.html` links the apple-touch icon.
@@ -86,7 +86,7 @@ out, ship Atkinson Next and the two Noto fallbacks only and record the cut in DE
       `apps/web/public/icons/*`, `apps/web/vite.config.ts`, `apps/web/index.html`
     - _Requirements: 11.1, 11.2, 11.3, 11.4_
 
-- [ ] 5. E2E
+- [x] 5. E2E
   - [x] 5.1 Playwright config and helpers
     - `playwright.config.ts` (Chromium at 360×740 and 1280×800, WebKit smoke on `/`), web server:
       `pnpm build`, local D1 migrations, `wrangler dev` with a random `LINK_HMAC_KEY` passed as a
