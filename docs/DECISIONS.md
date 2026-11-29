@@ -594,3 +594,15 @@ viewer gets the English ghost with a plain note, and a Hindi or Tamil ghost appe
 speaker marks a train script done and `pnpm build-ghosts` is run. `pnpm check-ghosts` runs in CI and fails
 on a stale file or an id outside train. Rehearsal opens no session, calls no model and sends no taar; its
 only request is the cached `GET /api/graveyard`.
+## D88. `/lab` shows telemetry only, and the E2E suite shares one local Worker
+`GET /api/lab` returns provider counts, outcomes, latencies and the degraded share, and nothing from `docs/eval/dev.json`, so `/lab` shows
+no evaluation figures; none are bundled or typed in (every published number comes from `docs/claims.json`). The page loads once and on
+Refresh and never polls; a hook keeps React's development double mount to one request, so the 60-an-hour limit is not spent twice. Its
+palette follows the reader's calm setting (`useSettings`), so it takes the viewer scope when calm-accessibility wires it.
+Playwright runs spec files in separate processes, so no file can own `wrangler dev`. `tests/e2e/support/worker.ts` registers each process
+as a user in the OS temp folder, one process starts the Worker, and the last user out stops it. E2E never calls a model: the station
+page answers `/api/analyze` with a lexicon-only reply (`page.route`), the room and sessions are the real Worker's, and a demo session
+stands in for a live one by asking the Worker for `mode: "demo"` and handing the station the fields it reads. Held acknowledgements
+(a `routeWebSocket` proxy on the guardian tab) prove that "your family has been alerted" waits for `guardian_notified`.
+A full-page reload from Vite's dev server, triggered by another lane saving a file, can reset a station page mid-test; it looks like a
+station that stopped listening and shows its restored stage. Rerun when a lane is editing `apps/web/src`.
