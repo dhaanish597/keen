@@ -2,7 +2,7 @@ import { useId, useState } from "react";
 import { useI18n } from "../i18n/I18nProvider.tsx";
 import { MAX_SECRET_CHARS, PrivateStoreError, type OpenedStore, type Secret } from "../private/store.ts";
 import { StepFrame } from "./StepFrame.tsx";
-import { checkSecretWord } from "./secret-input.ts";
+import { checkSpellings } from "./secret-input.ts";
 
 export type SecretWordStepProps = Readonly<{ store: OpenedStore; onNext: () => void; onSkip: () => void }>;
 
@@ -26,19 +26,13 @@ function useSave(props: SecretWordStepProps): Save {
   return { problem, setProblem, save };
 }
 
-function SecretForm({ save, setProblem }: Pick<Save, "save" | "setProblem">) {
+type FieldProps = Readonly<{ labelKey: string; value: string; onChange: (value: string) => void }>;
+function SpellingField({ labelKey, value, onChange }: FieldProps) {
   const { t } = useI18n();
-  const [value, setValue] = useState("");
   const id = useId();
-  const saveTyped = (): void => {
-    const checked = checkSecretWord(value);
-    if (!checked.ok) return setProblem(checked.errorKey);
-    setProblem(null);
-    void save({ has: true, word: checked.word });
-  };
   return (
-    <div className="flex flex-col gap-3">
-      <label htmlFor={id}>{t("setup.secret.label")}</label>
+    <>
+      <label htmlFor={id}>{t(labelKey)}</label>
       <input
         id={id}
         type="text"
@@ -47,9 +41,26 @@ function SecretForm({ save, setProblem }: Pick<Save, "save" | "setProblem">) {
         autoComplete="off"
         autoCapitalize="off"
         spellCheck={false}
-        onChange={(event) => setValue(event.target.value)}
+        onChange={(event) => onChange(event.target.value)}
         className="station-input station-secret-input"
       />
+    </>
+  );
+}
+function SecretForm({ save, setProblem }: Pick<Save, "save" | "setProblem">) {
+  const { t } = useI18n();
+  const [typed, setTyped] = useState({ word: "", hindi: "", tamil: "" });
+  const saveTyped = (): void => {
+    const checked = checkSpellings(typed);
+    if (!checked.ok) return setProblem(checked.errorKey);
+    setProblem(null);
+    void save(checked.secret);
+  };
+  return (
+    <div className="flex flex-col gap-3">
+      <SpellingField labelKey="setup.secret.label" value={typed.word} onChange={(word) => setTyped({ ...typed, word })} />
+      <SpellingField labelKey="setup.secret.hindi.label" value={typed.hindi} onChange={(hindi) => setTyped({ ...typed, hindi })} />
+      <SpellingField labelKey="setup.secret.tamil.label" value={typed.tamil} onChange={(tamil) => setTyped({ ...typed, tamil })} />
       <button type="button" onClick={saveTyped} className="station-button">
         {t("setup.secret.save")}
       </button>
@@ -62,7 +73,6 @@ function SecretForm({ save, setProblem }: Pick<Save, "save" | "setProblem">) {
     </div>
   );
 }
-
 /** Setup step: does the family have a secret word? It is kept on this device and never shown again. */
 export function SecretWordStep(props: SecretWordStepProps) {
   const { t } = useI18n();

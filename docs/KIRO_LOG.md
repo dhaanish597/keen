@@ -425,3 +425,41 @@ e2e (chromium): after closing the keen card and a reload, `meter-live` read "Ste
   the old model treated the idle reload as the same call.
 - Fix: `carriedStage` holds the snapshot's stage until a session with that id opens; `StationScreen` draws the stage-5 frame only for an
   open card or a keen fired in a claimed session.
+
+## 2026-11-29 bugfix-secret-word-mask T2 the secret-word mask let the word through when it was written or heard differently (H1)
+Tests first, run on the unfixed mask and runtime (`8c690b0`, with only the store schema widened so a test can store three spellings). The real failures:
+```
+P36 (station-privacy.prop.test.ts, fast-check), run on the unfixed mask and runtime (8c690b0 plus the optional-spelling store schema):
+other script   { seed: -1243097080, path: "0:0:0:...:0", endOnFailure: true }
+               Counterexample: [{"word":"zqaaaaa","hindi":"ज़ककक","tamil":"ஶககக"},"hindi",[{"before":"hello","after":"hello","mode":0,"dt":0}],"000A0000000A"]
+               AssertionError: expected true to be false (a stored spelling is in a captured value)
+one wrong letter { seed: -1270927817, path: "0:0:0:0:0:0:0:0:1:1:1:1:1:1:1:1:1:1:1:1:1:1", endOnFailure: true }
+               Counterexample: ["zqaaaaa",{"kind":"replace","at":0,"letter":"f"},[{"before":"hello","after":"hello","mode":0,"dt":0}],"AAAA0AAA0A00"]
+split finals   { seed: 801500945, path: "0:0:...:0", endOnFailure: true }
+               Counterexample: ["zqaaaaa","zqaaaaa","hello","hello",0,"A0A0000A000A"]
+unreadable     { seed: -866023454, path: "0:0:...:0", endOnFailure: true }
+               Counterexample: ["ஶககக",[{"before":"hello","after":"hello","mode":0,"dt":0}],"0A0AA0A0AA0A"]
+mask.prop.test.ts "P36 H1 · a word with one edit is masked too (5 letters or more)":
+               { seed: -632522026, path: "0:1:0:2:3:4:5:6:0:0:0", endOnFailure: true }
+               Counterexample: ["aaaaa",{"kind":"replace","at":0,"letter":"b"},"hello "]
+```
+Each failure is the audit's leak scenario, and the original P36 ("no captured value holds the secret word or the family clip", the word heard in
+the script it was stored in) kept passing, which is why it never saw the bug.
+- Requirement: the-keen R6.2, R6.3 (the word never reaches the model, the room or a séance); safety-privacy "Never send unredacted text to any
+  provider"; bugfix-secret-word-mask Expected 1 to 6.
+- Decision: the code was wrong, and the test was too narrow (its generator only ever spoke the stored spelling). Nothing in the requirements changed.
+- Test models changed, not weakened (each replaced assertion encoded the old behaviour):
+  - `store.test.ts` "treats a damaged record as absent instead of throwing" put `"junk"` in the secret record and expected "no secret". That is the
+    fail-open the audit names, so the secret half is now "reports a damaged secret record as an error" (the voice half is unchanged).
+  - `SecretWordStep.test.tsx` and `ConsentScreen.test.tsx` asserted the old copy ("never sends it anywhere", "No audio is stored"). Both claims were
+    wrong (audit H1, L7); the tests now assert the corrected copy.
+  - `mask.prop.test.ts` "unmatched text is unchanged" assumed that only an exact occurrence is a match. With one edit allowed from 5 letters, a word one edit
+    away is now a match by design, so the property is split in two: (a) locality: whatever is masked, the text between the `[WORD]` tokens is kept in order
+    and in full; (b) text within one script that has no word within one edit of the secret is unchanged, with the distance computed by an independent
+    optimal-string-alignment table in the test. Cross-script text is outside (b) on purpose: two words with the same consonant skeleton are masked
+    together (bugfix.md Expected 3). Property 1 ("no whole-word occurrence of the stored spelling survives") is unchanged and still runs 600 times.
+- Hold-back limit, stated in the property: a pause of 2 s or more between the halves of a two-word secret releases the first half (the existing
+  `HOLD_MS`), so the split property keeps the gap under 600 ms. The second half is still masked with the released first half as context.
+- Fix: three spellings in one record (`private/store.ts`), `phonetic.ts` (consonant-skeleton key for Latin, Devanagari and Tamil), `mask-match.ts`
+  (folding, one edit from 5 letters, phrases, prefix test), `maskWindow`, a `Guard` in `pipeline/holdback.ts`, four secret states in the runtime
+  (loading, none, ready, unreadable) with a bounded withheld list, `secret-loader.ts` (retry once, then every 15 s), and a calm "could not be loaded" line.

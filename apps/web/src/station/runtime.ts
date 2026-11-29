@@ -1,7 +1,7 @@
 // The station's brain, with no React and no browser globals: it takes finals in and wires the
 // on-device pipeline (mask, local step, hold-back, window), the analyze scheduler, the room and
 // `stationStep` together. The browser adapters (speech, sound, recogniser) arrive as `effects`.
-import { initialState, type CallSummary, type Lang, type SessionState, type StepResult, type Utterance } from "@keen/engine";
+import { initialState, type Lang, type SessionState, type StepResult, type Utterance } from "@keen/engine";
 import { maskSecretWord } from "../private/mask.ts";
 import type { EngineTrace } from "../replay/trace.ts";
 import type { ClientEvent } from "../switchboard/client.ts";
@@ -12,62 +12,19 @@ import { clearSnapshot, loadSnapshot, saveSnapshot } from "./core/persist.ts";
 import { INITIAL_STATION, stationStep, type SpeechJob, type StationEffect, type StationEvent, type StationState } from "./core/station-step.ts";
 import type { Heard, SessionPort } from "./station-controller.ts";
 import { candidateStep, localStep } from "./pipeline/engine-bridge.ts";
-import { EMPTY_HOLD, holdOnFinal, holdOnTimer, type HoldOut, type HoldState, type Raw } from "./pipeline/holdback.ts";
+import { DIGIT_GUARD, EMPTY_HOLD, holdOnFinal, holdOnTimer, secretGuard, type Guard, type HoldOut, type HoldState, type Raw } from "./pipeline/holdback.ts";
 import { pushReleased } from "./pipeline/window.ts";
 import type { ServerMessage } from "@keen/engine/switchboard";
-import type { RoomConnection, RoomOpened } from "./room.ts";
+import type { RoomOpened } from "./room.ts";
 import { alertFor, stationEventsFor, utteranceMessage, verdictMessage } from "./room-sync.ts";
 import { EMPTY_ALERTS, addAlert, dueAlerts, removeAlert, retireDelivered, type AlertQueue } from "./alert-queue.ts";
+import type { CallEnd, RuntimeDeps, SecretState, StationEffects, StationRuntime, StationView } from "./runtime-types.ts";
+export type { CallEnd, RuntimeDeps, SecretState, StationEffects, StationRuntime, StationView };
+/** Finals kept while the secret word is not known. The oldest are dropped (and never sent) past this. */
+const MAX_WITHHELD = 40;
+type Withheld = Heard & Readonly<{ id: string }>;
 
-/** What the browser does for the runtime. */
-export interface StationEffects {
-  /** Plays one job and resolves when it is over. */
-  speak(job: SpeechJob): Promise<void>;
-  pauseRecognition(): void;
-  resumeRecognition(): void;
-}
-/** What a call leaves behind when it ends: keys only, plus the token the tombstone is sent with. */
-export type CallEnd = Readonly<{ summary: CallSummary | null; token: string | null; lang: Lang }>;
-export type RuntimeDeps = Readonly<{
-  now: () => number;
-  lang: () => Lang;
-  room: RoomConnection;
-  fetchFn: typeof fetch;
-  /** sessionStorage: the reload snapshot. Null when the page has none. */
-  sessionStorage: Storage | null;
-  effects: StationEffects;
-  newId: () => string;
-  /** Replay: every step the engine ran and every analyze call, as the objects they returned. */
-  onTrace?: (trace: EngineTrace) => void;
-  /** Called once as a call that opened a session is cleared, before its memory is dropped. */
-  beforeClear?: (end: CallEnd) => void;
-  /** Analyze calls per session. A live station keeps the scheduler's own limit. */
-  maxAnalyze?: number;
-  /** The room ended the session (the 60-minute alarm, a replacement, or this station's own end). */
-  onSessionEnded?: (reason: "station" | "replaced" | "expired") => void;
-}>;
-export type StationView = Readonly<{
-  station: StationState;
-  /** The last three released (redacted) texts, for the transcript panel. */
-  transcript: readonly string[];
-  /** A live session and socket exist: the family can be reached. */
-  sessionOpen: boolean;
-  /** The i18n key of the latest status line for the polite live region. */
-  announce: string | null;
-}>;
-export interface StationRuntime {
-  readonly port: SessionPort;
-  onFinal(heard: Heard): void;
-  /** Drives the hold-back timer, the analyze scheduler and the cut-in wait. Call about every 250 ms. */
-  tick(): void;
-  reset(): void;
-  setSecretWord(word: string | null): void;
-  dispatch(event: StationEvent): void;
-  getView(): StationView;
-  subscribe(listener: () => void): () => void;
-}
-
-const EMPTY_VIEW: StationView = { station: INITIAL_STATION, transcript: [], sessionOpen: false, announce: null };
+const EMPTY_VIEW: StationView = { station: INITIAL_STATION, transcript: [], sessionOpen: false, announce: null, secretUnreadable: false };
 function analyzeTrace(at: number, ids: readonly string[], outcome: AnalyzeOutcome, result: AnalyzeResult): EngineTrace {
   if (result.kind !== "ok") return { kind: "analyze", at, ids, result: outcome, provider: null, model: null, latencyMs: null, degraded: null };
   const { provider, model, latencyMs, degraded } = result.response;
@@ -86,7 +43,8 @@ class Runtime implements StationRuntime {
   private sched: SchedState = INITIAL_SCHED;
   private station: StationState = INITIAL_STATION;
   private session: RoomOpened | null = null;
-  private secret: string | null = null;
+  private secret: SecretState;
+  private withheld: readonly Withheld[] = [];
   private seq = 0;
   private generation = 0;
   private lastVerdict = "";
@@ -97,6 +55,7 @@ class Runtime implements StationRuntime {
 
   constructor(deps: RuntimeDeps) {
     this.deps = deps;
+    this.secret = deps.secret ?? { kind: "none" };
     this.engine = initialState(deps.newId());
     this.port = { open: (lang) => this.open(lang), end: () => deps.room.close() };
     deps.room.subscribe((event) => this.onRoomEvent(event));
@@ -105,7 +64,18 @@ class Runtime implements StationRuntime {
   }
 
   getView = (): StationView => this.view;
-  setSecretWord = (word: string | null): void => void (this.secret = word);
+  setSecretWord = (word: string | null): void => this.setSecret(word === null ? { kind: "none" } : { kind: "ready", spellings: [word] });
+  /** Until the word is known no text is released. When it is, the finals held meanwhile are masked and go through the normal path. */
+  setSecret = (state: SecretState): void => {
+    this.secret = state;
+    const pending = this.holding() ? [] : this.withheld;
+    if (pending.length > 0) this.withheld = [];
+    pending.forEach((item) => this.accept(item, item.id));
+    this.refresh();
+  };
+  private holding = (): boolean => this.secret.kind === "loading" || this.secret.kind === "unreadable";
+  private spellings = (): readonly string[] => (this.secret.kind === "ready" ? this.secret.spellings : []);
+  private guard = (): Guard => (this.spellings().length === 0 ? DIGIT_GUARD : secretGuard(this.spellings()));
   subscribe = (listener: () => void): (() => void) => {
     this.listeners.add(listener);
     return () => void this.listeners.delete(listener);
@@ -121,9 +91,9 @@ class Runtime implements StationRuntime {
   private refresh(): void {
     const recent = this.released.slice(-3).map((item) => item.text);
     const transcript = sameList(recent, this.view.transcript) ? this.view.transcript : recent;
-    const next: StationView = { station: this.station, transcript, sessionOpen: this.session !== null, announce: this.announce };
+    const next: StationView = { station: this.station, transcript, sessionOpen: this.session !== null, announce: this.announce, secretUnreadable: this.secret.kind === "unreadable" };
     const v = this.view;
-    if (next.station === v.station && next.transcript === v.transcript && next.sessionOpen === v.sessionOpen && next.announce === v.announce) return;
+    if (next.station === v.station && next.transcript === v.transcript && next.sessionOpen === v.sessionOpen && next.announce === v.announce && next.secretUnreadable === v.secretUnreadable) return;
     this.view = next;
     this.listeners.forEach((listener) => listener());
   }
@@ -218,6 +188,7 @@ class Runtime implements StationRuntime {
   private release(out: HoldOut): void {
     this.hold = out.state;
     for (const item of out.release) {
+      if (item.text.trim() === "") continue; // masked away entirely: nothing to show or send
       this.released = pushReleased(this.released, [item]);
       this.log = logText(this.log, item.text);
       this.deps.room.send(utteranceMessage(item));
@@ -247,15 +218,28 @@ class Runtime implements StationRuntime {
 
   onFinal(heard: Heard): void {
     this.seq += 1;
-    const raw: Raw = { id: `u${this.seq}`, t: heard.at, text: maskSecretWord(heard.text, this.secret) };
+    const id = `u${this.seq}`;
+    if (this.holding()) this.withhold({ ...heard, id });
+    else this.accept(heard, id);
+  }
+  private accept(heard: Heard, id: string): void {
+    const raw: Raw = { id, t: heard.at, text: maskSecretWord(heard.text, this.spellings()) };
     this.local = [...this.local, raw].slice(-6);
     this.applyStep(localStep(this.engine, this.local, this.deps.now(), this.deps.lang()), "local", this.local.map((item) => item.id));
-    this.release(holdOnFinal(this.hold, raw));
+    this.release(holdOnFinal(this.hold, raw, this.guard()));
   }
-
+  /** The word is not known: the final stays on the device. The on-device engine still reads it, so the warning is not lost. */
+  private withhold(item: Withheld): void {
+    this.withheld = [...this.withheld, item].slice(-MAX_WITHHELD);
+    const window: readonly Raw[] = [...this.local, ...this.withheld.map((w) => ({ id: w.id, t: w.at, text: w.text }))].slice(-6);
+    const result = localStep(this.engine, window, this.deps.now(), this.deps.lang());
+    this.engine = result.state;
+    this.dispatch({ kind: "verdict", verdict: result.verdict, events: result.events });
+    this.sendVerdict(result);
+  }
   tick(): void {
     const now = this.deps.now();
-    this.release(holdOnTimer(this.hold, now));
+    this.release(holdOnTimer(this.hold, now, this.guard()));
     const due = onTick(this.sched, now, this.deps.maxAnalyze);
     this.sched = due.state;
     if (due.send) void this.runAnalyze();
@@ -270,6 +254,7 @@ class Runtime implements StationRuntime {
     this.generation += 1;
     this.engine = initialState(this.deps.newId());
     this.local = [];
+    this.withheld = [];
     this.hold = EMPTY_HOLD;
     this.released = [];
     this.sched = INITIAL_SCHED;

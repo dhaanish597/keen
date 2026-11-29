@@ -3,7 +3,11 @@
 import { z } from "zod";
 
 export type VoiceId = "family.keen";
-export type Secret = Readonly<{ has: boolean; word: string | null }>;
+/**
+ * The family's secret word. `word` is the spelling as typed; `hindi` and `tamil` are optional spellings for a
+ * recogniser that writes the word in Devanagari or Tamil script. An older record with only `word` still reads.
+ */
+export type Secret = Readonly<{ has: boolean; word: string | null; hindi?: string | null; tamil?: string | null }>;
 export type VoiceMeta = Readonly<{ durationMs: number }>;
 
 export interface PrivateStore {
@@ -28,10 +32,11 @@ export class PrivateStoreError extends Error {
 const NO_SECRET: Secret = { has: false, word: null };
 export const MAX_SECRET_CHARS = 32;
 
+const Spelling = z.string().min(1).max(MAX_SECRET_CHARS).nullable().optional();
 const SecretSchema = z
-  .object({ has: z.boolean(), word: z.string().min(1).max(MAX_SECRET_CHARS).nullable() })
+  .object({ has: z.boolean(), word: z.string().min(1).max(MAX_SECRET_CHARS).nullable(), hindi: Spelling, tamil: Spelling })
   .strict()
-  .refine((value) => value.has || value.word === null, { message: "a word needs has: true" });
+  .refine((value) => value.has || (value.word === null && !value.hindi && !value.tamil), { message: "a word needs has: true" });
 const VoiceRecordSchema = z.object({ blob: z.instanceof(Blob), mime: z.string(), durationMs: z.number() });
 
 function checkSecret(value: Secret): Secret {
@@ -127,12 +132,16 @@ export async function openPrivateStore(idb: IDBFactory): Promise<PrivateStore> {
       }),
     deleteVoice: (id) => writeTransaction(db, (store) => void store.delete(voiceKey(id))),
     async getSecret() {
-      const parsed = SecretSchema.safeParse(await readValue(db, SECRET_KEY));
-      return parsed.success ? parsed.data : NO_SECRET;
+      const stored = await readValue(db, SECRET_KEY);
+      if (stored === undefined) return NO_SECRET;
+      // A record that is there but does not parse is an error, never "no secret": the station must not send text unmasked.
+      const parsed = SecretSchema.safeParse(stored);
+      if (!parsed.success) throw new PrivateStoreError("failed", "The secret word could not be read.");
+      return parsed.data;
     },
-    putSecret: (value) => {
+    putSecret: async (value) => {
       const checked = checkSecret(value);
-      return writeTransaction(db, (store) => void store.put(checked, SECRET_KEY));
+      await writeTransaction(db, (store) => void store.put(checked, SECRET_KEY));
     },
   };
 }

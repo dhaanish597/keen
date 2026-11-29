@@ -656,5 +656,11 @@
   "hi.seance.unpair.done",
   "ta.seance.unpair.done",
   "hi.seance.unpair.failed",
-  "ta.seance.unpair.failed"
+  "ta.seance.unpair.failed",
+  "hi.setup.secret.hindi.label",
+  "ta.setup.secret.hindi.label",
+  "hi.setup.secret.tamil.label",
+  "ta.setup.secret.tamil.label",
+  "hi.station.secret.unreadable",
+  "ta.station.secret.unreadable"
 ]

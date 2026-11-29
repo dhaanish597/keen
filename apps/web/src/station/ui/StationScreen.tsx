@@ -11,7 +11,7 @@ import { Meter } from "./Meter.tsx";
 import { RiteCard } from "./RiteCard.tsx";
 import { isPressure } from "./escalation.ts";
 import { StationFrame } from "./StationFrame.tsx";
-import { noteSpecs, stationMessages } from "./station-announce.ts";
+import { SECRET_UNREADABLE_KEY, noteSpecs, stationMessages } from "./station-announce.ts";
 export type StationScreenProps = Readonly<{
   listening: StationViewState;
   view: StationView;
@@ -88,6 +88,7 @@ function ReplayLink() {
   );
 }
 function Panels(props: StationScreenProps): ReactNode {
+  const { t } = useI18n();
   const { listening, view } = props;
   const { station } = view;
   const quiet = isPressure(station.displayedStage);
@@ -100,6 +101,7 @@ function Panels(props: StationScreenProps): ReactNode {
       <FamilyNotes view={view} />
       {quiet ? null : <Transcript lines={view.transcript} />}
       <Notes listening={listening} />
+      {view.secretUnreadable ? <p>{t(SECRET_UNREADABLE_KEY)}</p> : null}
       {props.controls ?? <Controls listening={listening} onStart={props.onStart} onStop={props.onStop} />}
       {props.extra}
       {quiet || props.controls ? null : <SettingsLink />}

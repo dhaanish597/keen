@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { redact } from "@keen/engine";
-import { MASK_TOKEN, maskSecretWord } from "./mask.ts";
+import { MASK_TOKEN, endsWithSecretPrefix, maskSecretWord, maskWindow } from "./mask.ts";
 
 describe("maskSecretWord examples (the-keen 6.3)", () => {
   it("masks a Hindi word inside a Hinglish line", () => {
@@ -71,5 +71,63 @@ describe("maskSecretWord examples (the-keen 6.3)", () => {
   it("is idempotent for a word that cannot match its own token", () => {
     const once = maskSecretWord("it is blue", "blue");
     expect(maskSecretWord(once, "blue")).toBe(once);
+  });
+});
+
+describe("maskSecretWord: H1 (bugfix-secret-word-mask)", () => {
+  it("masks a Devanagari or Tamil spelling of a word typed in Latin letters", () => {
+    expect(maskSecretWord("mera shabd नीलम है", "neelam")).toBe("mera shabd [WORD] है");
+    expect(maskSecretWord("என் சொல் நீலம் ஆகும்", "neelam")).toBe("என் சொல் [WORD] ஆகும்");
+  });
+  it("masks every stored spelling, whichever script is heard", () => {
+    const spellings = ["blue", "नीला", "நீலம்"];
+    expect(maskSecretWord("the word is नीला ok", spellings)).toBe("the word is [WORD] ok");
+    expect(maskSecretWord("the word is நீலம் ok", spellings)).toBe("the word is [WORD] ok");
+    expect(maskSecretWord("the word is BLUE ok", spellings)).toBe("the word is [WORD] ok");
+  });
+  it("masks a word with one wrong letter, from 5 letters up, and nothing shorter", () => {
+    expect(maskSecretWord("it is neelaam today", "neelam")).toBe("it is [WORD] today");
+    expect(maskSecretWord("it is pinapple today", "pineapple")).toBe("it is [WORD] today");
+    expect(maskSecretWord("it is blu today", "blue")).toBe("it is blu today");
+    expect(maskSecretWord("it is blua today", "blue")).toBe("it is blua today");
+  });
+  it("ignores accents on Latin letters but keeps Indic vowel signs", () => {
+    expect(maskSecretWord("un café noir", "cafe")).toBe("un [WORD] noir");
+    expect(maskSecretWord("तमिल", "तमिळ")).toBe("तमिल");
+  });
+  it("keeps the exact, punctuation-literal match for spellings with punctuation", () => {
+    expect(maskSecretWord("a b c++ d", "c++")).toBe("a b [WORD] d");
+    expect(maskSecretWord("a b c d", "c++")).toBe("a b c d");
+  });
+  it("masks a two-word secret across a comma, and in joined form", () => {
+    expect(maskSecretWord("say blue, mango now", "blue mango")).toBe("say [WORD] now");
+    expect(maskSecretWord("say bluemango now", "blue mango")).toBe("say [WORD] now");
+  });
+  it("never matches inside the [WORD] token, so masking twice changes nothing", () => {
+    const once = maskSecretWord("it is blue", ["blue", "words"]);
+    expect(maskSecretWord(once, ["blue", "words", "wordz"])).toBe(once);
+  });
+});
+describe("maskWindow: a secret split across finals", () => {
+  it("masks a two-word secret split across two finals and releases both", () => {
+    expect(maskWindow(["it is blue", "mango please"], ["blue mango"], 0)).toEqual(["it is [WORD]", "please"]);
+  });
+  it("puts the token in the first final that is still held when the first half is already out", () => {
+    expect(maskWindow(["it is blue", "mango please"], ["blue mango"], 1)).toEqual(["it is blue", "[WORD] please"]);
+  });
+  it("leaves every other final as it was, byte for byte", () => {
+    const texts = ["e\u0301cole", "blue mango"];
+    expect(maskWindow(texts, ["blue mango"], 0)).toEqual(["e\u0301cole", "[WORD]"]);
+  });
+  it("changes nothing without spellings", () => {
+    expect(maskWindow(["a", "b"], [], 0)).toEqual(["a", "b"]);
+  });
+});
+describe("endsWithSecretPrefix", () => {
+  it("is true only for a multi-word spelling whose first words end the text", () => {
+    expect(endsWithSecretPrefix("it is blue", ["blue mango"])).toBe(true);
+    expect(endsWithSecretPrefix("it is blue", ["blue"])).toBe(false);
+    expect(endsWithSecretPrefix("it is blue", [])).toBe(false);
+    expect(endsWithSecretPrefix("blue mango", ["blue mango"])).toBe(false);
   });
 });

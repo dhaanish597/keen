@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createStationRuntime, type StationRuntime } from "./runtime.ts";
+import { createStationRuntime, type SecretState, type StationRuntime } from "./runtime.ts";
 import { SESSION_SNAPSHOT_KEY } from "./core/persist.ts";
 import { fakeEffects, fakeRoom, memoryStorage, type FakeEffects, type FakeRoom } from "./test/fakes.ts";
 const ok = { ok: true, signals: [], provider: "groq", model: "m", latencyMs: 5, degraded: false };
 type Harness = { rt: StationRuntime; room: FakeRoom; fx: FakeEffects; store: ReturnType<typeof memoryStorage>; fetchFn: ReturnType<typeof vi.fn>; at: (ms: number) => void };
-function setup(opts: { telegram?: number; reply?: () => Response } = {}): Harness {
+function setup(opts: { telegram?: number; reply?: () => Response; secret?: SecretState } = {}): Harness {
   const room = fakeRoom({ sessionId: "abcdefghijklmnop", token: "tok-1", telegramGuardians: opts.telegram ?? 0 });
   const fx = fakeEffects();
   const store = memoryStorage();
@@ -13,7 +13,7 @@ function setup(opts: { telegram?: number; reply?: () => Response } = {}): Harnes
   const fetchFn = vi.fn(async () => (opts.reply ? opts.reply() : new Response(JSON.stringify(ok))));
   const rt = createStationRuntime({
     now: () => clock, lang: () => "en", room, fetchFn: fetchFn as unknown as typeof fetch, sessionStorage: store, effects: fx,
-    newId: () => `id${(n += 1)}`.padEnd(8, "x"),
+    newId: () => `id${(n += 1)}`.padEnd(8, "x"), ...(opts.secret ? { secret: opts.secret } : {}),
   });
   return { rt, room, fx, store, fetchFn, at: (ms) => void (clock = ms) };
 }
@@ -156,5 +156,57 @@ describe("runtime persistence and reset", () => {
     const rt = createStationRuntime({ now: () => 1, lang: () => "en", room, fetchFn: vi.fn() as never, sessionStorage: null, effects: fakeEffects(), newId: () => "xxxxxxxx" });
     expect(await rt.port.open("en")).toBe(false);
     expect(rt.getView().sessionOpen).toBe(false);
+  });
+});
+
+describe("runtime secret word (bugfix-secret-word-mask)", () => {
+  const sent = (h: Harness) => utterances(h.room).join(" | ");
+  it("masks a spelling in another script, a misspelling and a word split across finals", async () => {
+    const h = setup({ secret: { kind: "ready", spellings: ["neelam", "blue mango"] } });
+    await h.rt.port.open("en");
+    say(h, "mera shabd नीलम है", 2_000);
+    say(h, "it is neelaam", 2_100);
+    say(h, "it is blue", 2_200);
+    say(h, "mango please", 2_300);
+    expect(sent(h)).toBe("mera shabd [WORD] है | it is [WORD] | it is [WORD] | please");
+  });
+  it("releases nothing while the secret is loading, then releases the finals masked, in order", async () => {
+    const h = setup({ secret: { kind: "loading" } });
+    await h.rt.port.open("en");
+    say(h, "first neelam", 2_000);
+    say(h, "second", 2_100);
+    expect(utterances(h.room)).toEqual([]);
+    h.rt.setSecret({ kind: "ready", spellings: ["neelam"] });
+    expect(utterances(h.room)).toEqual(["first [WORD]", "second"]);
+  });
+  it("while the secret is unreadable: sends no text, makes no analyze call, says so, and still warns on the device", async () => {
+    const h = setup({ secret: { kind: "unreadable" } });
+    await h.rt.port.open("en");
+    expect(h.rt.getView().secretUnreadable).toBe(true);
+    say(h, "This is the cyber crime branch you are under arrest, do not tell your family neelam", 2_000);
+    h.at(4_000); h.rt.tick();
+    h.at(6_000); h.rt.tick();
+    expect(utterances(h.room)).toEqual([]);
+    expect(h.fetchFn).not.toHaveBeenCalled();
+    expect(h.rt.getView().station.displayedStage).toBeGreaterThanOrEqual(1);
+    h.rt.setSecret({ kind: "ready", spellings: ["neelam"] });
+    expect(h.rt.getView().secretUnreadable).toBe(false);
+    expect(sent(h)).toContain("[WORD]");
+    expect(sent(h)).not.toContain("neelam");
+  });
+  it("never sends a final that would be empty after masking", async () => {
+    const h = setup({ secret: { kind: "ready", spellings: ["blue mango"] } });
+    await h.rt.port.open("en");
+    say(h, "blue", 2_000);
+    say(h, "mango", 2_100);
+    expect(utterances(h.room).every((text) => text.trim() !== "")).toBe(true);
+    expect(sent(h)).toBe("[WORD]");
+  });
+  it("keeps a bounded list of withheld finals", async () => {
+    const h = setup({ secret: { kind: "unreadable" } });
+    await h.rt.port.open("en");
+    for (let i = 0; i < 60; i += 1) say(h, `line ${"x".repeat(i + 1)}`, 2_000 + i);
+    h.rt.setSecret({ kind: "none" });
+    expect(utterances(h.room)).toHaveLength(40);
   });
 });

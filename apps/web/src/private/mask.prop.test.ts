@@ -74,10 +74,81 @@ describe("P36 · R6.2, R6.3 the mask removes every whole-word occurrence", () =>
       expect(wholeWordOccurrences(withoutTokens(masked), word)).toBe(0);
     }
   });
+  // Locality (R6.3, bugfix-secret-word-mask): whatever counts as a match, the text outside the matches is kept in order.
   test.prop([wordArb.chain((word) => fc.tuple(fc.constant(word), finalArb(word)))], { numRuns: 400 })(
-    "masking never touches text outside the matches: unmatched text is unchanged",
+    "masking only replaces stretches of text: everything between the [WORD] tokens is kept, in order",
     ([word, text]) => {
-      if (wholeWordOccurrences(text, word) === 0) expect(maskSecretWord(text, word)).toBe(text);
+      const masked = maskSecretWord(text, word);
+      if (masked === text) return;
+      const original = text.normalize("NFC");
+      const parts = masked.split(MASK_TOKEN);
+      expect(original.startsWith(parts[0] ?? "")).toBe(true);
+      expect(original.endsWith(parts.at(-1) ?? "")).toBe(true);
+      let from = 0;
+      for (const part of parts) {
+        const at = original.indexOf(part, from);
+        expect(at).toBeGreaterThanOrEqual(from);
+        from = at + part.length;
+      }
+    },
+  );
+  // Within one script, text more than one edit away from the word, or a word under 5 letters that is not it, is unchanged.
+  // Cross-script text is outside this property on purpose: a Latin and a Devanagari word with the same consonant skeleton are
+  // masked together (bugfix.md Expected 3).
+  const alphabetOf = (word: string): string => (/[\u0900-\u097F]/u.test(word) ? DEVANAGARI : /[\u0B80-\u0BFF]/u.test(word) ? TAMIL : LATIN);
+  const fold = (token: string): string => (/[\u0900-\u0BFF]/u.test(token) ? token.normalize("NFC").toLowerCase() : token.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase());
+  /** Optimal string alignment distance, written as a full table, apart from the implementation under test. */
+  function distance(a: string, b: string): number {
+    const x = [...a];
+    const y = [...b];
+    const d: number[][] = Array.from({ length: x.length + 1 }, (_, i) => Array.from({ length: y.length + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0)));
+    for (let i = 1; i <= x.length; i += 1) {
+      for (let j = 1; j <= y.length; j += 1) {
+        const cost = x[i - 1] === y[j - 1] ? 0 : 1;
+        d[i]![j] = Math.min(d[i - 1]![j]! + 1, d[i]![j - 1]! + 1, d[i - 1]![j - 1]! + cost);
+        if (i > 1 && j > 1 && x[i - 1] === y[j - 2] && x[i - 2] === y[j - 1]) d[i]![j] = Math.min(d[i]![j]!, d[i - 2]![j - 2]! + 1);
+      }
+    }
+    return d[x.length]![y.length]!;
+  }
+  const isNear = (token: string, word: string): boolean => {
+    const wanted = fold(word);
+    const allowed = [...wanted].filter((c) => /\p{L}/u.test(c)).length >= 5 ? 1 : 0;
+    return distance(fold(token), wanted) <= allowed;
+  };
+  const plain = (word: string): boolean => !/[^\p{L}\p{M}\p{N}]/u.test(word);
+  test.prop(
+    [
+      wordArb.filter(plain).chain((word) =>
+        fc.tuple(
+          fc.constant(word),
+          fc.array(fc.tuple(piece(alphabetOf(word)), fc.constantFrom(...SEPARATORS)).map(([p, sep]) => p + sep), { minLength: 1, maxLength: 6 }).map((parts) => parts.join("")),
+        ),
+      ),
+    ],
+    { numRuns: 500 },
+  )("text with no word within one edit of the secret (in its own script) is unchanged", ([word, text]) => {
+    const tokens = text.split(/[^\p{L}\p{M}\p{N}]+/u).filter((t) => t !== "");
+    if (tokens.some((token) => isNear(token, word))) return;
+    expect(maskSecretWord(text, word)).toBe(text);
+  });
+  // P36 · H1: one wrong letter in a word of 5 letters or more never lets the word through.
+  const oneEdit = fc.record({ kind: fc.constantFrom("replace", "insert", "delete", "swap"), at: fc.nat({ max: 20 }), letter: fc.constantFrom(...LATIN.slice(0, 26)) });
+  const edited = (word: string, e: { kind: string; at: number; letter: string }): string => {
+    const chars = [...word];
+    const i = e.at % chars.length;
+    if (e.kind === "replace") chars[i] = e.letter;
+    else if (e.kind === "insert") chars.splice(i, 0, e.letter);
+    else if (e.kind === "delete") chars.splice(i, 1);
+    else if (i + 1 < chars.length) [chars[i], chars[i + 1]] = [chars[i + 1] as string, chars[i] as string];
+    return chars.join("");
+  };
+  test.prop([piece(LATIN.slice(0, 26), 12).filter((w) => w.length >= 5), oneEdit, fc.constantFrom("hello ", "the word is ", "")], { numRuns: 500 })(
+    "P36 H1 · a word with one edit is masked too (5 letters or more)",
+    (word, e, before) => {
+      const heard = edited(word, e);
+      const masked = maskSecretWord(`${before}${heard} ok`, word);
+      expect(masked.split(/[^\p{L}\p{M}\p{N}]+/u)).not.toContain(heard);
     },
   );
 });

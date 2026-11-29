@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { AppProviders } from "../AppProviders.tsx";
-import { createMemoryPrivateStore } from "../private/store.ts";
+import { createMemoryPrivateStore, type Secret } from "../private/store.ts";
 import { SecretWordSettings } from "./SecretWordSettings.tsx";
 
-async function mount(secret: { has: boolean; word: string | null }) {
+async function mount(secret: Secret) {
   const store = createMemoryPrivateStore();
   await store.putSecret(secret);
   render(
@@ -23,6 +23,13 @@ afterEach(() => {
 });
 
 describe("SecretWordSettings (the-keen 6.4)", () => {
+  it("shows every stored spelling during the hold, and none before it", async () => {
+    await mount({ has: true, word: "neelam", hindi: "नीलम", tamil: "நீலம்" });
+    expect(screen.queryByText("नीलम")).toBeNull();
+    fireEvent.pointerDown(screen.getByRole("button", { name: /Hold for 2 seconds/ }));
+    await advance(2_100);
+    for (const spelling of ["neelam", "नीलम", "நீலம்"]) expect(screen.getByText(spelling)).toBeDefined();
+  });
   it("hides the word until it is held for 2 seconds, and hides it again on release", async () => {
     await mount({ has: true, word: "Neelam" });
     expect(screen.queryByText("Neelam")).toBeNull();

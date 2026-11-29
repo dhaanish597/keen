@@ -13,7 +13,7 @@ const memory = (): Storage => {
   return { get length() { return data.size; }, clear: () => data.clear(), getItem: (k) => data.get(k) ?? null, key: (i) => [...data.keys()][i] ?? null, removeItem: (k) => void data.delete(k), setItem: (k, v) => void data.set(k, v) };
 };
 const view = (over: Partial<StationState> = {}, extra: Partial<StationView> = {}): StationView => ({
-  station: { ...INITIAL_STATION, ...over }, transcript: [], sessionOpen: true, announce: null, ...extra,
+  station: { ...INITIAL_STATION, ...over }, transcript: [], sessionOpen: true, announce: null, secretUnreadable: false, ...extra,
 });
 function show(props: Partial<StationScreenProps> = {}, settings: { calm?: boolean; lang?: "en" | "hi" } = {}) {
   const store = createSettingsStore(memory());
@@ -257,3 +257,17 @@ describe("listening stopped while a card is open (bugfix-keen-card-self-close)",
     expect(screen.getByText("Listening has stopped. This stays here until you close it.")).toBeDefined();
   });
 });
+describe("secret word could not be loaded (bugfix-secret-word-mask, Expected 5)", () => {
+  const message = "The secret word could not be loaded. Nothing is sent from this device until it is. Keen keeps listening here.";
+  it("says so calmly, in text and through the announcer, and says nothing otherwise", () => {
+    const { update } = show();
+    update({ view: view({}, { secretUnreadable: true }) });
+    expect(screen.getAllByText(message).some((node) => node.tagName === "P" && !node.closest("[data-announcer]"))).toBe(true);
+    act(() => { vi.advanceTimersByTime(10); });
+    expect(announcer().textContent).toContain(message);
+    cleanup();
+    show();
+    expect(screen.queryAllByText(message)).toEqual([]);
+  });
+});
+

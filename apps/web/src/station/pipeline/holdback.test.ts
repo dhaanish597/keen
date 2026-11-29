@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EMPTY_HOLD, HOLD_MS, MAX_CHAIN, holdOnFinal, holdOnTimer, type HoldState, type Raw } from "./holdback.ts";
+import { EMPTY_HOLD, HOLD_MS, MAX_CHAIN, holdOnFinal, holdOnTimer, secretGuard, type HoldState, type Raw } from "./holdback.ts";
 const raw = (n: number, text: string, t = n * 100): Raw => ({ id: `u${n}`, t, text });
 const texts = (items: readonly Raw[]): readonly string[] => items.map((item) => item.text);
 describe("holdOnFinal", () => {
@@ -56,5 +56,31 @@ describe("holdOnTimer", () => {
     expect(texts(out.release)).toEqual(["call 12"]);
     expect(out.state.held).toEqual([]);
     expect(out.timerAt).toBeNull();
+  });
+});
+
+describe("hold-back with a multi-word secret (bugfix-secret-word-mask, Expected 4)", () => {
+  const guard = secretGuard(["blue mango"]);
+  it("holds a final that ends with the first word, then masks the pair before releasing", () => {
+    const first = holdOnFinal(EMPTY_HOLD, raw(1, "it is blue", 1_000), guard);
+    expect(first.release).toEqual([]);
+    expect(first.timerAt).toBe(1_000 + HOLD_MS);
+    const second = holdOnFinal(first.state, raw(2, "mango please", 1_500), guard);
+    expect(texts(second.release)).toEqual(["it is [WORD]", "please"]);
+    expect(second.state.held).toEqual([]);
+  });
+  it("releases the held first half after 2 s, and masks the second half with it as context", () => {
+    const first = holdOnFinal(EMPTY_HOLD, raw(1, "it is blue", 1_000), guard);
+    const timer = holdOnTimer(first.state, 1_000 + HOLD_MS, guard);
+    expect(texts(timer.release)).toEqual(["it is blue"]);
+    const second = holdOnFinal(timer.state, raw(2, "mango please", 4_000), guard);
+    expect(texts(second.release)).toEqual(["[WORD] please"]);
+  });
+  it("still redacts numbers, and does not hold a final that ends with a lone second word", () => {
+    expect(texts(holdOnFinal(EMPTY_HOLD, raw(1, "my pan is ABCDE1234F", 0), guard).release)).toEqual(["my pan is [PAN]"]);
+    expect(holdOnFinal(EMPTY_HOLD, raw(2, "it is mango", 0), guard).release).toHaveLength(1);
+  });
+  it("holds a final that ends in a number the way it did before", () => {
+    expect(holdOnFinal(EMPTY_HOLD, raw(1, "call me on 987", 0), guard).release).toEqual([]);
   });
 });

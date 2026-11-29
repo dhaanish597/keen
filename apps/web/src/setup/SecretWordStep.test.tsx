@@ -20,10 +20,12 @@ const type = (value: string) => fireEvent.change(screen.getByLabelText(/The word
 afterEach(cleanup);
 
 describe("SecretWordStep (the-keen R6)", () => {
-  it("asks about a secret word, says Keen never says or sends it, and can be skipped", () => {
+  it("asks about a secret word, says what is hidden and what is not promised, and can be skipped", () => {
     setup();
     expect(screen.getByRole("heading", { level: 1, name: "A secret word" })).toBeDefined();
-    expect(screen.getByText(/never says it aloud and never sends it anywhere/)).toBeDefined();
+    expect(screen.getByText(/Keen never says it aloud/)).toBeDefined();
+    expect(screen.getByText(/can miss the word/)).toBeDefined();
+    expect(screen.queryByText(/never sends it anywhere/)).toBeNull();
     expect(screen.getByRole("button", { name: "Skip for now" })).toBeDefined();
   });
   it("stores a typed word (1 to 32 characters) in the private store only, then moves on", async () => {
@@ -97,5 +99,28 @@ describe("SecretWordStep (the-keen R6)", () => {
     await click("Save the word");
     expect(screen.getByRole("alert").textContent).toMatch(/no room left/);
     expect(props.onNext).not.toHaveBeenCalled();
+  });
+  it("stores up to three spellings: as typed, in Hindi and in Tamil, in the same record", async () => {
+    const { store } = setup();
+    type("neelam");
+    fireEvent.change(screen.getByLabelText(/written in Hindi/), { target: { value: " नीलम " } });
+    fireEvent.change(screen.getByLabelText(/written in Tamil/), { target: { value: "நீலம்" } });
+    await click("Save the word");
+    expect(await store.getSecret()).toEqual({ has: true, word: "neelam", hindi: "नीलम", tamil: "நீலம்" });
+  });
+  it("leaves the Hindi and Tamil spellings out when they are blank", async () => {
+    const { store } = setup();
+    type("neelam");
+    fireEvent.change(screen.getByLabelText(/written in Hindi/), { target: { value: "   " } });
+    await click("Save the word");
+    expect(await store.getSecret()).toEqual({ has: true, word: "neelam" });
+  });
+  it("rejects a Hindi or Tamil spelling that is too long, and stores nothing", async () => {
+    const { store } = setup();
+    type("neelam");
+    fireEvent.change(screen.getByLabelText(/written in Tamil/), { target: { value: "x".repeat(33) } });
+    await click("Save the word");
+    expect(screen.getByRole("alert").textContent).toBe("Please keep it to 32 characters or fewer.");
+    expect(await store.getSecret()).toEqual({ has: false, word: null });
   });
 });

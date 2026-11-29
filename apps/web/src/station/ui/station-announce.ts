@@ -12,6 +12,8 @@ export function stageSummary(t: TFunction, stage: Stage): string {
 }
 /** Listening stopped on an error and a card or prompt stays open: said even while the card is up (H1). */
 export const STOPPED_KEY = "station.listening.stopped";
+/** The secret word could not be read, so no text is being sent (bugfix-secret-word-mask). */
+export const SECRET_UNREADABLE_KEY = "station.secret.unreadable";
 export type NoteSpec = Readonly<{ key: string; params?: Params }>;
 /** The notes under the meter, one slot each, null when there is nothing to say. */
 export function noteSpecs(listening: StationViewState): readonly (NoteSpec | null)[] {
@@ -38,5 +40,6 @@ export function stationMessages(listening: StationViewState, view: StationView, 
     { id: `stage:${stage}`, quiet: keenOpen, say: (t) => stageSummary(t, stage) },
     announce === null ? null : { id: `family:${announce}`, say: (t) => t(announce) },
     ...noteSpecs(listening).map((spec) => noteMessage(spec, keenOpen && spec?.key !== STOPPED_KEY)),
+    view.secretUnreadable ? noteMessage({ key: SECRET_UNREADABLE_KEY }, keenOpen) : null,
   ];
 }

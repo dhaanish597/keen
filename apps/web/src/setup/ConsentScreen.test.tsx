@@ -60,7 +60,8 @@ describe("consent gate (live-station R1)", () => {
     const text = document.body.textContent ?? "";
     expect(text).toMatch(/browser's own speech service/);
     expect(text).toMatch(/Groq or Workers AI/);
-    expect(text).toMatch(/No audio is stored/);
+    expect(text).toMatch(/does not record or store the call/);
+    expect(text).toMatch(/only audio it keeps is a family message you may record, on this device/);
     expect(text).toMatch(/calls you are part of/);
     expect(text).toMatch(/Laws on monitoring calls/);
     expect(text).toMatch(/not legal advice/);

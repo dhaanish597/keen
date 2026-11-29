@@ -14,6 +14,7 @@ import { createBrowserEffects } from "./effects.ts";
 import { EMPTY_MANIFEST, loadManifest, type VoiceManifest } from "./lines.ts";
 import type { EngineTrace } from "../replay/trace.ts";
 import { createRoom, type RoomConnection } from "./room.ts";
+import { watchSecret } from "./secret-loader.ts";
 import { createStationRuntime, type CallEnd, type StationEffects, type StationRuntime, type StationView } from "./runtime.ts";
 import type { StationEvent } from "./core/station-step.ts";
 import type { StationDeps, StationViewState } from "./station-controller.ts";
@@ -95,14 +96,29 @@ function useManifest(bridge: RefObject<Bridge>, fetchFn: typeof fetch): void {
   }, [bridge, fetchFn]);
 }
 
-/** The secret word is read from the private store and handed to the runtime, which masks with it. */
-function useSecretWord(runtime: StationRuntime, store: PrivateStore | null, phase: string): void {
-  useEffect(() => {
-    if (store === null) return;
-    void store.getSecret().then((secret) => runtime.setSecretWord(secret.word), () => runtime.setSecretWord(null));
-  }, [runtime, store, phase]);
+/**
+ * The secret word is read from the private store and handed to the runtime, which masks with it. Until the store has answered
+ * the runtime releases no text; a store that cannot be read is retried, and the screen says so (bugfix-secret-word-mask).
+ */
+type SecretSource = Readonly<{ kind: "pending" }> | Readonly<{ kind: "none" }> | Readonly<{ kind: "store"; store: PrivateStore }>;
+const PENDING: SecretSource = { kind: "pending" };
+const NO_SECRET_SOURCE: SecretSource = { kind: "none" };
+/** Where the word comes from: no store at all (Replay), a store that is still opening, one that cannot open, or a store to read. */
+function useSecretSource(provided: PrivateStore | null | undefined, opened: OpenedStore | null): SecretSource {
+  return useMemo(() => {
+    if (provided === null) return NO_SECRET_SOURCE;
+    if (provided !== undefined) return { kind: "store", store: provided };
+    if (opened === null) return PENDING;
+    return opened.available ? { kind: "store", store: opened.store } : NO_SECRET_SOURCE;
+  }, [provided, opened]);
 }
-
+function useSecretWord(runtime: StationRuntime, source: SecretSource, phase: string): void {
+  useEffect(() => {
+    if (source.kind === "pending") return;
+    if (source.kind === "none") return runtime.setSecret({ kind: "none" });
+    return watchSecret(runtime, source.store);
+  }, [runtime, source, phase]);
+}
 function useHasSecret(store: PrivateStore | null): boolean {
   const [has, setHas] = useState(false);
   useEffect(() => {
@@ -163,6 +179,8 @@ function useCreated(options: UseStationRuntimeOptions, bridge: RefObject<Bridge>
       // The 60-minute alarm ended the session: a station that is still listening opens a new one (M2).
       onSessionEnded: (reason) => void (reason === "expired" ? bridge.current.reopen() : undefined),
       beforeClear: (end) => latest.current.beforeClear?.(end),
+      // The word is not known yet: no text is released until the store has answered (Replay has no store at all).
+      secret: options.privateStore === null ? { kind: "none" } : { kind: "loading" },
       ...(options.limits ? { maxAnalyze: options.limits.maxAnalyze } : {}),
     });
     // One runtime per screen: its inputs are read through refs.
@@ -197,7 +215,7 @@ export function useStationRuntime(options: UseStationRuntimeOptions = {}): UseSt
     bridge.current = { ...bridge.current, pause: station.pause, resume: station.resume, speech: station.speech, store, reopen: station.reopenSession };
   }, [station.pause, station.resume, station.speech, station.reopenSession, store]);
   useManifest(bridge, options.fetchFn ?? browserFetch);
-  useSecretWord(runtime, store, station.state.phase);
+  useSecretWord(runtime, useSecretSource(options.privateStore, opened), station.state.phase);
   useTicker(runtime, station.state.phase === "listening");
   const hasSecret = useHasSecret(store);
   const view = useSyncExternalStore(runtime.subscribe, runtime.getView, runtime.getView);
