@@ -7,6 +7,7 @@ import { usePrivateStore } from "../private/usePrivateStore.ts";
 import { DoneStep } from "./DoneStep.tsx";
 import { ForWhomStep } from "./ForWhomStep.tsx";
 import { LanguageStep } from "./LanguageStep.tsx";
+import { PairStep } from "./PairStep.tsx";
 import { NicknameStep } from "./NicknameStep.tsx";
 import { RecordStep } from "./RecordStep.tsx";
 import { SecretWordStep } from "./SecretWordStep.tsx";
@@ -69,6 +70,8 @@ export function SetupFlow(props: SetupFlowProps) {
           onRegistered={(station) => (saveStation(storage, station), advance())}
         />
       );
+    case "pair":
+      return <PairStep fetchFn={fetchFn} storage={storage} onNext={advance} onSkip={advance} />;
     case "record":
     case "secret":
       return <PrivateStep step={step} flow={props} advance={advance} />;

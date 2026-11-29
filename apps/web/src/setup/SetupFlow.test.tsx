@@ -137,7 +137,7 @@ describe("nickname step", () => {
     await screen.findByRole("button", { name: "Try again" });
     click("Try again");
     await waitFor(() => expect(storage.getItem(STATION_KEY)).not.toBeNull());
-    expect(fetchFn).toHaveBeenCalledTimes(2);
+    expect(vi.mocked(fetchFn).mock.calls.filter(([url]) => url === "/api/stations")).toHaveLength(2);
   });
   it("Continue without family moves on with no station", async () => {
     const fetchFn = vi.fn<typeof fetch>(async () => new Response("{}", { status: 500 }));
@@ -182,8 +182,8 @@ describe("every step can be skipped and reached again", () => {
 });
 
 describe("the-keen's optional steps", () => {
-  it("offers the family voice line, then the secret word, each skippable, then finishes", () => {
-    setup({ initialStep: "nickname" });
+  it("offers pairing, then the family voice line, then the secret word, each skippable, then finishes", () => {
+    setup({ initialStep: "pair" });
     skip();
     expect(heading()).toBe("Record a message from your family");
     skip();
@@ -191,13 +191,18 @@ describe("the-keen's optional steps", () => {
     skip();
     expect(heading()).toBe("Keen is ready");
   });
+  it("offers pairing right after the nickname, and can open it directly, for Settings", () => {
+    setup({ initialStep: "nickname" });
+    skip();
+    expect(heading()).toBe("Pair with family");
+  });
   it("can open the record or secret step directly, for Settings", () => {
     setup({ initialStep: "secret" });
     expect(heading()).toBe("A secret word");
   });
   it("counts every asking step", () => {
     setup({ initialStep: "secret" });
-    expect(screen.getByText("Step 5 of 5")).toBeDefined();
+    expect(screen.getByText("Step 6 of 6")).toBeDefined();
   });
 });
 

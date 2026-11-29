@@ -1,4 +1,4 @@
-export const SETUP_STEPS = ["language", "for_whom", "nickname", "record", "secret", "done"] as const;
+export const SETUP_STEPS = ["language", "for_whom", "nickname", "pair", "record", "secret", "done"] as const;
 export type SetupStep = (typeof SETUP_STEPS)[number];
 
 /** The number of steps that ask something; "done" is the closing screen. */

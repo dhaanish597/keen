@@ -98,7 +98,7 @@ operator lines (4.3 falls back to `speechSynthesis`) before cutting anything els
       actions, every step skippable and reachable from Settings
     - Files: `apps/web/src/setup/{SetupFlow,LanguageStep,ForWhomStep,NicknameStep}.tsx`, tests
     - _Requirements: 2.1, 2.2, 2.3, 2.5_
-  - [ ] 5.3 Pairing step with QR code
+  - [x] 5.3 Pairing step with QR code
     - Add `uqr@0.1.3` to `@keen/web` (zero dependencies; a QR encoder is real work). Test first:
       QR encodes `pairUrl` (decoded in the test), share and Telegram links, guardian list without
       names, unpair confirmation, new code on expiry
