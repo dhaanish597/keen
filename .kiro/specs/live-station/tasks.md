@@ -19,7 +19,7 @@ operator lines (4.3 falls back to `speechSynthesis`) before cutting anything els
       decisions in docs/DECISIONS.md
     - Files: `.kiro/steering/pbt-honesty.md`, `docs/DECISIONS.md`. Commit scope `docs`
     - _Requirements: 5.3, 7.2, 8.1, 8.2_
-  - [ ] 1.2 i18n module, station locale files and the locale check
+  - [x] 1.2 i18n module, station locale files and the locale check
     - Test first: `t` falls back to English and fills `{name}` placeholders; the check fails on a
       missing key, a placeholder mismatch, and a pending string in a demo build (P21). Add
       `pnpm check-locales` to CI and a locale-save hook in `.kiro/hooks/`

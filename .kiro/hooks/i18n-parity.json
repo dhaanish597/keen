@@ -1,0 +1,13 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Locale parity on save",
+      "description": "Checks that en, hi and ta locale files have identical keys and placeholders (P21) whenever a locale file or pending list is saved.",
+      "trigger": "PostFileSave",
+      "matcher": "(apps/web/src|packages/engine)/locales/.*\\.json$",
+      "action": { "type": "command", "command": "node scripts/check-locales.mjs" },
+      "timeout": 30
+    }
+  ]
+}

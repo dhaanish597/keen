@@ -15,6 +15,7 @@
     "typecheck": "pnpm -r run typecheck",
     "lint": "pnpm run typecheck && pnpm run check-size",
     "check-size": "node scripts/check-size.mjs",
+    "check-locales": "node scripts/check-locales.mjs",
     "secret-scan": "node scripts/secret-scan.mjs",
     "secrets:check": "node scripts/secrets.mjs check",
     "secrets:sync": "node scripts/secrets.mjs sync-dev-vars",

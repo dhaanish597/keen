@@ -28,6 +28,7 @@ jobs:
       - run: pnpm test
       - run: pnpm validate-corpus
       - run: pnpm check-size
+      - run: pnpm check-locales
       - run: pnpm secret-scan
       - name: Build web app and bundle Worker
         run: pnpm build
