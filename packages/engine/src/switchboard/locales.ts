@@ -1,0 +1,16 @@
+// Strings shared by the web app and the Worker (D15): stage labels, taar text, API errors.
+// English is the source of truth. Hindi and Tamil drafts stay in `pending.json` until the
+// owner, a fluent speaker, reviews them.
+import type { Lang } from "../api.ts";
+import en from "../../locales/en.json" with { type: "json" };
+import hi from "../../locales/hi.json" with { type: "json" };
+import pending from "../../locales/pending.json" with { type: "json" };
+import ta from "../../locales/ta.json" with { type: "json" };
+export type LocaleKey = keyof typeof en;
+export type LocaleTable = Readonly<Record<LocaleKey, string>>;
+export const LOCALES: Readonly<Record<Lang, LocaleTable>> = { en, hi, ta };
+export const REQUIRED_KEYS: readonly LocaleKey[] = Object.keys(en) as LocaleKey[];
+export const PENDING_REVIEW: Readonly<{ hi: readonly string[]; ta: readonly string[] }> = {
+  hi: pending.hi,
+  ta: pending.ta,
+};

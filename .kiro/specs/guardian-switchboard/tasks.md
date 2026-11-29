@@ -31,7 +31,7 @@ closed pages.
       `packages/engine/test/switchboard/{nickname,room-messages}.test.ts`
     - Note: engine files are owned by the engine lane; coordinate before editing `src/index.ts`
     - _Requirements: 1.2, 7.1, 7.3, 9.1, 9.2, 9.5_
-  - [ ] 1.3 Shared locale keys
+  - [x] 1.3 Shared locale keys
     - Add `stage.<1..5>.plain`, `taar.telegram.{text,keen,join,hangup,paired,used,expired,full,
       help,unpaired,hangup_sent,station_offline}` and `api.error.*` in English; Hindi and Tamil
       drafts stay pending until the owner reviews them; P21 parity passes

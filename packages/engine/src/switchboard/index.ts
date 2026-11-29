@@ -4,3 +4,4 @@
 export * from "./api.ts";
 export * from "./nickname.ts";
 export * from "./room-messages.ts";
+export * from "./locales.ts";
