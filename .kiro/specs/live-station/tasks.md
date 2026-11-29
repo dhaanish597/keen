@@ -129,7 +129,7 @@ operator lines (4.3 falls back to `speechSynthesis`) before cutting anything els
     - _Requirements: 7.4, 7.5, 7.6, 10.4_
 
 - [ ] 7. End to end and device
-  - [ ] 7.1 Station E2E (Playwright + axe)
+  - [x] 7.1 Station E2E (Playwright + axe)
     - Fake recogniser drives stages 0 → 4, cut-in text, demo guardian joins, family alerted text,
       hang-up prompt; axe clean at stages 0, 3 and 4 in both modes; 360 px viewport
     - Files: `tests/e2e/station.spec.ts`
