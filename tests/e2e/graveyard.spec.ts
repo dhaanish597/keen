@@ -32,7 +32,7 @@ async function replayToTheEnd(page: Page): Promise<void> {
   await holdButton(page, /Hold: I hung up/, 2_400);
   await expect(page.getByRole("alertdialog")).toHaveCount(0);
   await page.getByRole("button", { name: "End" }).click();
-  await expect(page.getByText("The replay has ended.")).toBeVisible();
+  await expect(page.locator("p", { hasText: "The replay has ended." })).toBeVisible();
 }
 
 test("bury a Replay, approve it as the owner, and see its card on /graveyard", async ({ page, request }) => {

@@ -72,7 +72,7 @@ test.describe("Replay on a 360 px phone", () => {
     expect(await turns(page)).toBe(frozen);
     await holdButton(page, /Hold: I hung up/, 2_400);
     await expect(prompt).toHaveCount(0);
-    await expect(page.getByText("In a real call, this is where she hangs up.")).toBeVisible();
+    await expect(page.locator("p", { hasText: "In a real call, this is where she hangs up." })).toBeVisible();
     await page.getByRole("button", { name: "Continue" }).click();
 
     // The keen on both tabs, with the label still on top.
@@ -92,7 +92,7 @@ test.describe("Replay on a 360 px phone", () => {
     await expect(page.getByRole("button", { name: "Play", exact: true })).not.toHaveAttribute("aria-disabled", "true");
     await page.getByRole("button", { name: "2×" }).click();
     await page.getByRole("button", { name: "Play", exact: true }).click();
-    await expect(page.getByText("The replay has ended.")).toBeVisible({ timeout: 100_000 });
+    await expect(page.locator("p", { hasText: "The replay has ended." })).toBeVisible({ timeout: 100_000 });
     await expect(page.getByTestId("family-note")).toHaveCount(0);
     await expect(page.getByRole("alertdialog")).toHaveCount(0);
     await expect(page.getByTestId("bury-offer")).toHaveCount(0);
@@ -106,7 +106,7 @@ test.describe("Replay on a 360 px phone", () => {
     await page.getByRole("button", { name: "Play without family view" }).click();
     await expect(page.getByTestId("meter-live")).toContainText("Step 1 of 5", { timeout: 45_000 });
     await page.getByRole("button", { name: "End" }).click();
-    await expect(page.getByText("The replay has ended.")).toBeVisible();
+    await expect(page.locator("p", { hasText: "The replay has ended." })).toBeVisible();
   });
 
   test("a judge who lands on / reaches the replay from the consent screen", async ({ page }) => {
