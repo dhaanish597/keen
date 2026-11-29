@@ -47,7 +47,7 @@ commit. This spec comes before scam-engine, which depends on `redact`.
     - Implement: `packages/engine/src/redaction/identifiers.ts`
     - _Requirements: 5.1, 5.2, 5.3, 5.4_
 
-- [x] 4. `redact()`
+- [ ] 4. `redact()`
   - [x] 4.1 Compose the stages and export
     - Test first: `packages/engine/test/redaction/redact.test.ts` (every 3.5 string unchanged;
       every 3.6 string replaced; IFSC wins over `[NUM]`; existing typed tokens untouched;
@@ -55,7 +55,7 @@ commit. This spec comes before scam-engine, which depends on `redact`.
     - Implement: `packages/engine/src/redaction/redact.ts`; export `redact` from
       `packages/engine/src/index.ts`
     - _Requirements: 1.1, 1.5, 3.5, 3.6, 5.5, 6.3_
-  - [ ] 4.2 Property P10 (single texts): no run of ≥ 6 digit units survives
+  - [x] 4.2 Property P10 (single texts): no run of ≥ 6 digit units survives
     - `packages/engine/test/redaction/p10-digit-runs.test.ts`, test name `P10 · R3.1 …`, 300 runs
     - _Requirements: 2.1, 2.2, 3.1, 3.3, 6.4_
   - [ ] 4.3 Property P12: EMAIL, UPI, PAN, IFSC and card numbers never survive
