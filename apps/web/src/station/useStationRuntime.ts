@@ -1,0 +1,147 @@
+// The station as the screens use it: the listening controller, the runtime that holds the rules,
+// and the browser adapters, wired once. Tests replace the room, fetch and effects.
+import type { Lang } from "@keen/engine";
+import { useEffect, useMemo, useRef, useSyncExternalStore, type RefObject } from "react";
+import { audioHub } from "../audio/context.ts";
+import { useI18n } from "../i18n/I18nProvider.tsx";
+import type { PrivateStore } from "../private/store.ts";
+import { usePrivateStore } from "../private/usePrivateStore.ts";
+import { useSettings } from "../settings/SettingsProvider.tsx";
+import type { SoundSetting } from "../settings/settings-store.ts";
+import type { TFunction } from "../i18n/t.ts";
+import { createBrowserEffects } from "./effects.ts";
+import { EMPTY_MANIFEST, loadManifest, type VoiceManifest } from "./lines.ts";
+import { createRoom, type RoomConnection } from "./room.ts";
+import { createStationRuntime, type StationEffects, type StationRuntime, type StationView } from "./runtime.ts";
+import type { StationDeps, StationViewState } from "./station-controller.ts";
+import type { SpeechActivity } from "./speech/speech-activity.ts";
+import { useStation } from "./useStation.ts";
+
+const TICK_MS = 250;
+export type UseStationRuntimeOptions = Readonly<{
+  /** Test seams: any of the browser parts can be replaced. */
+  room?: RoomConnection;
+  fetchFn?: typeof fetch;
+  effects?: StationEffects;
+  deps?: Partial<StationDeps>;
+  privateStore?: PrivateStore | null;
+}>;
+export type UseStationRuntime = Readonly<{
+  listening: StationViewState;
+  view: StationView;
+  start: () => Promise<void>;
+  stop: () => Promise<void>;
+  runtime: StationRuntime;
+  /** The prompt was held to dismiss. */
+  dismissHangup: () => void;
+  /** The mourning card was held to close. */
+  closeKeen: () => void;
+}>;
+type Bridge = {
+  pause: () => void;
+  resume: () => void;
+  speech: RefObject<SpeechActivity> | null;
+  store: PrivateStore | null;
+  manifest: VoiceManifest;
+};
+
+const browserFetch: typeof fetch = (...args) => fetch(...args);
+const newId = (): string => crypto.randomUUID().replaceAll("-", "").slice(0, 16);
+
+function useLatest<T>(value: T): RefObject<T> {
+  const ref = useRef(value);
+  useEffect(() => {
+    ref.current = value;
+  });
+  return ref;
+}
+
+function useManifest(bridge: RefObject<Bridge>, fetchFn: typeof fetch): void {
+  useEffect(() => {
+    let cancelled = false;
+    void loadManifest(fetchFn).then((manifest) => {
+      if (!cancelled) bridge.current.manifest = manifest;
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [bridge, fetchFn]);
+}
+
+/** The secret word is read from the private store and handed to the runtime, which masks with it. */
+function useSecretWord(runtime: StationRuntime, store: PrivateStore | null, phase: string): void {
+  useEffect(() => {
+    if (store === null) return;
+    void store.getSecret().then((secret) => runtime.setSecretWord(secret.word), () => runtime.setSecretWord(null));
+  }, [runtime, store, phase]);
+}
+
+function useTicker(runtime: StationRuntime, listening: boolean): void {
+  useEffect(() => {
+    if (!listening) return;
+    const id = setInterval(() => runtime.tick(), TICK_MS);
+    return () => clearInterval(id);
+  }, [runtime, listening]);
+}
+
+function buildEffects(bridge: RefObject<Bridge>, fetchFn: typeof fetch, live: Live): StationEffects {
+  return createBrowserEffects({
+    recognition: { pause: () => bridge.current.pause(), resume: () => bridge.current.resume() },
+    lang: () => live.lang.current,
+    sound: () => live.sound.current,
+    text: (key) => live.t.current(key),
+    manifest: () => bridge.current.manifest,
+    hub: () => audioHub().get(),
+    store: () => bridge.current.store,
+    fetchFn,
+    synth: "speechSynthesis" in window ? window.speechSynthesis : null,
+    now: () => Date.now(),
+    onSpeaking: (activity) => {
+      if (bridge.current.speech) bridge.current.speech.current = activity;
+    },
+    vibrate: typeof navigator.vibrate === "function" ? (ms) => void navigator.vibrate(ms) : null,
+  });
+}
+
+type Live = Readonly<{
+  lang: RefObject<Lang>;
+  sound: RefObject<SoundSetting>;
+  t: RefObject<TFunction>;
+}>;
+
+function useCreated(options: UseStationRuntimeOptions, bridge: RefObject<Bridge>): StationRuntime {
+  const { settings } = useSettings();
+  const { t } = useI18n();
+  const live: Live = { lang: useLatest(settings.lang), sound: useLatest(settings.sound), t: useLatest(t) };
+  return useMemo(() => {
+    const fetchFn = options.fetchFn ?? browserFetch;
+    const room = options.room ?? createRoom({ fetchFn, storage: window.localStorage, location: window.location });
+    const effects = options.effects ?? buildEffects(bridge, fetchFn, live);
+    return createStationRuntime({
+      now: () => Date.now(), lang: () => live.lang.current, room, fetchFn, effects, newId,
+      sessionStorage: window.sessionStorage,
+    });
+    // One runtime per screen: its inputs are read through refs.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+}
+
+export function useStationRuntime(options: UseStationRuntimeOptions = {}): UseStationRuntime {
+  const opened = usePrivateStore();
+  const store = options.privateStore === undefined ? (opened?.available ? opened.store : null) : options.privateStore;
+  const bridge = useRef<Bridge>({ pause: () => undefined, resume: () => undefined, speech: null, store, manifest: EMPTY_MANIFEST });
+  const runtime = useCreated(options, bridge);
+  const station = useStation({ session: runtime.port, onFinal: runtime.onFinal.bind(runtime), onReset: runtime.reset.bind(runtime), ...(options.deps ? { deps: options.deps } : {}) });
+  useEffect(() => {
+    bridge.current = { ...bridge.current, pause: station.pause, resume: station.resume, speech: station.speech, store };
+  }, [station.pause, station.resume, station.speech, store]);
+  useManifest(bridge, options.fetchFn ?? browserFetch);
+  useSecretWord(runtime, store, station.state.phase);
+  useTicker(runtime, station.state.phase === "listening");
+  const view = useSyncExternalStore(runtime.subscribe, runtime.getView, runtime.getView);
+  return {
+    listening: station.state, view, start: station.start, stop: station.stop, runtime,
+    dismissHangup: () => runtime.dispatch({ kind: "hangup_dismissed" }),
+    closeKeen: () => runtime.dispatch({ kind: "keen_closed" }),
+  };
+}

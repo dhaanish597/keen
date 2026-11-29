@@ -232,3 +232,16 @@ describe("stop (R3.5)", () => {
     expect(listener).not.toHaveBeenCalled();
   });
 });
+describe("pausing for the station's own speech (R4.4)", () => {
+  it("pauses and resumes the recogniser, and does nothing when it is not listening", async () => {
+    const { station, recognizer } = setup();
+    station.pauseRecognition();
+    station.resumeRecognition();
+    expect(recognizer.pause).not.toHaveBeenCalled();
+    await station.start();
+    station.pauseRecognition();
+    station.resumeRecognition();
+    expect(recognizer.pause).toHaveBeenCalledTimes(1);
+    expect(recognizer.resume).toHaveBeenCalledTimes(1);
+  });
+});

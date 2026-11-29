@@ -28,6 +28,8 @@ export type UseStation = Readonly<{
   state: StationViewState;
   start: () => Promise<void>;
   stop: () => Promise<void>;
+  pause: () => void;
+  resume: () => void;
   /** What the station's own speaker is doing; the line player updates it for the echo guard. */
   speech: RefObject<SpeechActivity>;
 }>;
@@ -73,5 +75,5 @@ export function useStation(options: UseStationOptions = {}): UseStation {
   );
   useEffect(() => () => void controller.stop(), [controller]);
   const state = useSyncExternalStore(controller.subscribe, controller.getState, controller.getState);
-  return { state, start: controller.start, stop: controller.stop, speech };
+  return { state, start: controller.start, stop: controller.stop, pause: controller.pauseRecognition, resume: controller.resumeRecognition, speech };
 }

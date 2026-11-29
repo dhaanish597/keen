@@ -53,6 +53,9 @@ export interface StationController {
   subscribe(listener: () => void): () => void;
   /** The last 50 finals, raw and in memory only. */
   recentFinals(): readonly Heard[];
+  /** For the station's own speech: stops hearing, then hears again, without counting a restart. */
+  pauseRecognition(): void;
+  resumeRecognition(): void;
 }
 
 const MAX_RAW_FINALS = 50;
@@ -167,5 +170,7 @@ export function createStationController(deps: StationDeps): StationController {
       return () => void core.listeners.delete(listener);
     },
     recentFinals: () => core.finals,
+    pauseRecognition: () => core.recognizer?.pause(),
+    resumeRecognition: () => core.recognizer?.resume(),
   };
 }

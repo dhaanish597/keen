@@ -1,0 +1,240 @@
+// The station's brain, with no React and no browser globals: it takes finals in and wires the
+// on-device pipeline (mask, local step, hold-back, window), the analyze scheduler, the room and
+// `stationStep` together. The browser adapters (speech, sound, recogniser) arrive as `effects`.
+import { initialState, type Lang, type SessionState, type StepResult, type Utterance } from "@keen/engine";
+import { maskSecretWord } from "../private/mask.ts";
+import type { ClientEvent } from "../switchboard/client.ts";
+import { analyze, outcomeOf } from "./analyze/client.ts";
+import { INITIAL_SCHED, onRelease, onResult, onTick, type SchedState } from "./analyze/scheduler.ts";
+import { clearSnapshot, loadSnapshot, saveSnapshot } from "./core/persist.ts";
+import { INITIAL_STATION, stationStep, type SpeechJob, type StationEffect, type StationEvent, type StationState } from "./core/station-step.ts";
+import type { Heard, SessionPort } from "./station-controller.ts";
+import { candidateStep, localStep } from "./pipeline/engine-bridge.ts";
+import { EMPTY_HOLD, holdOnFinal, holdOnTimer, type HoldOut, type HoldState, type Raw } from "./pipeline/holdback.ts";
+import { pushReleased } from "./pipeline/window.ts";
+import type { RoomConnection, RoomOpened } from "./room.ts";
+import { alertFor, stationEventsFor, utteranceMessage, verdictMessage } from "./room-sync.ts";
+import type { ClientMessage } from "@keen/engine/switchboard";
+
+/** What the browser does for the runtime. */
+export interface StationEffects {
+  /** Plays one job and resolves when it is over. */
+  speak(job: SpeechJob): Promise<void>;
+  pauseRecognition(): void;
+  resumeRecognition(): void;
+}
+export type RuntimeDeps = Readonly<{
+  now: () => number;
+  lang: () => Lang;
+  room: RoomConnection;
+  fetchFn: typeof fetch;
+  /** sessionStorage: the reload snapshot. Null when the page has none. */
+  sessionStorage: Storage | null;
+  effects: StationEffects;
+  newId: () => string;
+}>;
+export type StationView = Readonly<{
+  station: StationState;
+  /** The last three released (redacted) texts, for the transcript panel. */
+  transcript: readonly string[];
+  /** A live session and socket exist: the family can be reached. */
+  sessionOpen: boolean;
+  /** The i18n key of the latest status line for the polite live region. */
+  announce: string | null;
+}>;
+export interface StationRuntime {
+  readonly port: SessionPort;
+  onFinal(heard: Heard): void;
+  /** Drives the hold-back timer, the analyze scheduler and the cut-in wait. Call about every 250 ms. */
+  tick(): void;
+  reset(): void;
+  setSecretWord(word: string | null): void;
+  dispatch(event: StationEvent): void;
+  getView(): StationView;
+  subscribe(listener: () => void): () => void;
+}
+
+const EMPTY_VIEW: StationView = { station: INITIAL_STATION, transcript: [], sessionOpen: false, announce: null };
+const sameList = (a: readonly string[], b: readonly string[]): boolean => a.length === b.length && a.every((x, i) => x === b[i]);
+
+class Runtime implements StationRuntime {
+  readonly port: SessionPort;
+  private readonly deps: RuntimeDeps;
+  private readonly listeners = new Set<() => void>();
+  private engine: SessionState;
+  private local: readonly Utterance[] = [];
+  private hold: HoldState = EMPTY_HOLD;
+  private released: readonly Utterance[] = [];
+  private sched: SchedState = INITIAL_SCHED;
+  private station: StationState = INITIAL_STATION;
+  private session: RoomOpened | null = null;
+  private secret: string | null = null;
+  private seq = 0;
+  private generation = 0;
+  private lastVerdict = "";
+  private alerts: ReadonlyMap<string, ClientMessage> = new Map();
+  private announce: string | null = null;
+  private view: StationView = EMPTY_VIEW;
+
+  constructor(deps: RuntimeDeps) {
+    this.deps = deps;
+    this.engine = initialState(deps.newId());
+    this.port = { open: (lang) => this.open(lang), end: () => deps.room.close() };
+    deps.room.subscribe((event) => this.onRoomEvent(event));
+    const restored = deps.sessionStorage ? loadSnapshot(deps.sessionStorage) : null;
+    if (restored !== null) this.dispatch({ kind: "restore", snapshot: restored });
+  }
+
+  getView = (): StationView => this.view;
+  setSecretWord = (word: string | null): void => void (this.secret = word);
+  subscribe = (listener: () => void): (() => void) => {
+    this.listeners.add(listener);
+    return () => void this.listeners.delete(listener);
+  };
+
+  dispatch = (event: StationEvent): void => {
+    const out = stationStep(this.station, event, this.deps.now());
+    this.station = out.state;
+    out.effects.forEach((effect) => this.run(effect));
+    this.refresh();
+  };
+
+  private refresh(): void {
+    const recent = this.released.slice(-3).map((item) => item.text);
+    const transcript = sameList(recent, this.view.transcript) ? this.view.transcript : recent;
+    const next: StationView = { station: this.station, transcript, sessionOpen: this.session !== null, announce: this.announce };
+    const v = this.view;
+    if (next.station === v.station && next.transcript === v.transcript && next.sessionOpen === v.sessionOpen && next.announce === v.announce) return;
+    this.view = next;
+    this.listeners.forEach((listener) => listener());
+  }
+
+  private run(effect: StationEffect): void {
+    const { effects, room, sessionStorage } = this.deps;
+    if (effect.kind === "speak") this.speak(effect.job);
+    else if (effect.kind === "pause_recognition") effects.pauseRecognition();
+    else if (effect.kind === "resume_recognition") effects.resumeRecognition();
+    else if (effect.kind === "send_ack") room.ack(effect.ref);
+    else if (effect.kind === "persist" && sessionStorage) saveSnapshot(sessionStorage, effect.snapshot);
+    else if (effect.kind === "clear_persist" && sessionStorage) clearSnapshot(sessionStorage);
+    else if (effect.kind === "announce") this.announce = effect.key;
+  }
+
+  private speak(job: SpeechJob): void {
+    const generation = this.generation;
+    const done = (): void => {
+      if (generation === this.generation) this.dispatch({ kind: "speech_done" });
+    };
+    void this.deps.effects.speak(job).then(done, done);
+  }
+
+  private async open(lang: Lang): Promise<boolean> {
+    const opened = await this.deps.room.open(lang);
+    if (opened === null) return false;
+    this.session = opened;
+    this.sched = INITIAL_SCHED;
+    this.dispatch({ kind: "session", sessionId: opened.sessionId, guardians: opened.telegramGuardians });
+    return true;
+  }
+
+  private onRoomEvent(event: ClientEvent): void {
+    if (event.type === "status" && event.status === "open") this.resend();
+    if (event.type === "message" && event.message.type === "ack") {
+      const next = new Map(this.alerts);
+      next.delete(event.message.ref);
+      this.alerts = next;
+    }
+    const telegram = this.session?.telegramGuardians ?? 0;
+    stationEventsFor(event, telegram, this.deps.room.anyReachable()).forEach(this.dispatch);
+  }
+
+  /** After a reconnect the room gets the latest verdict and every alert it has not acknowledged. */
+  private resend(): void {
+    const { room, newId } = this.deps;
+    if (this.lastVerdict !== "") room.send({ type: "verdict", id: newId(), verdict: JSON.parse(this.lastVerdict) });
+    for (const alert of this.alerts.values()) room.send(alert);
+  }
+
+  private sendVerdict(result: StepResult): void {
+    const { room, newId } = this.deps;
+    const message = verdictMessage(newId(), result.verdict);
+    const json = JSON.stringify(message.type === "verdict" ? message.verdict : null);
+    if (json !== this.lastVerdict) {
+      this.lastVerdict = json;
+      room.send(message);
+    }
+    for (const event of result.events) {
+      const alert = alertFor(newId(), event);
+      if (alert === null || alert.type !== "alert") continue;
+      this.alerts = new Map(this.alerts).set(alert.id, alert);
+      room.send(alert);
+    }
+  }
+
+  private applyStep(result: StepResult): void {
+    this.engine = result.state;
+    this.dispatch({ kind: "verdict", verdict: result.verdict, events: result.events });
+    this.sendVerdict(result);
+  }
+
+  private release(out: HoldOut): void {
+    this.hold = out.state;
+    for (const item of out.release) {
+      this.released = pushReleased(this.released, [item]);
+      this.deps.room.send(utteranceMessage(item));
+      if (this.session !== null) this.sched = onRelease(this.sched, this.deps.now());
+    }
+    if (out.release.length > 0) this.refresh();
+  }
+
+  private async runAnalyze(): Promise<void> {
+    const { generation, session } = this;
+    const { room, fetchFn, lang, now } = this.deps;
+    const token = room.token();
+    const sent = this.released.filter((item) => item.text !== "");
+    if (session === null || token === null || sent.length === 0) {
+      this.sched = onResult(this.sched, "failed", now());
+      return;
+    }
+    const result = await analyze({ fetch: fetchFn, token }, { sessionId: session.sessionId, lang: lang(), window: [...sent] });
+    if (generation !== this.generation) return;
+    const outcome = outcomeOf(result);
+    this.sched = onResult(this.sched, outcome, now());
+    this.dispatch({ kind: "analyze", degraded: outcome !== "ok" });
+    if (result.kind === "ok") this.applyStep(candidateStep(this.engine, sent, result.response.signals, now(), lang()));
+  }
+
+  onFinal(heard: Heard): void {
+    this.seq += 1;
+    const raw: Raw = { id: `u${this.seq}`, t: heard.at, text: maskSecretWord(heard.text, this.secret) };
+    this.local = [...this.local, raw].slice(-6);
+    this.applyStep(localStep(this.engine, this.local, this.deps.now(), this.deps.lang()));
+    this.release(holdOnFinal(this.hold, raw));
+  }
+
+  tick(): void {
+    const now = this.deps.now();
+    this.release(holdOnTimer(this.hold, now));
+    const due = onTick(this.sched, now);
+    this.sched = due.state;
+    if (due.send) void this.runAnalyze();
+    this.dispatch({ kind: "tick" });
+  }
+
+  reset(): void {
+    this.generation += 1;
+    this.engine = initialState(this.deps.newId());
+    this.local = [];
+    this.hold = EMPTY_HOLD;
+    this.released = [];
+    this.sched = INITIAL_SCHED;
+    this.session = null;
+    this.seq = 0;
+    this.lastVerdict = "";
+    this.alerts = new Map();
+    this.announce = null;
+    this.dispatch({ kind: "end" });
+  }
+}
+
+export const createStationRuntime = (deps: RuntimeDeps): StationRuntime => new Runtime(deps);
