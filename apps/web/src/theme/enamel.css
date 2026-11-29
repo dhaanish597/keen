@@ -232,3 +232,9 @@
 :lang(ta) .rite-line {
   font-size: calc(36px * var(--station-scale, 1));
 }
+/* The keen card's hold button: its rim fills clockwise as it is held (--hold, 0% to 100%). No numbers. */
+.keen-rim {
+  padding: 6px;
+  border-radius: 14px;
+  background: conic-gradient(from 0deg, var(--color-ink) var(--hold, 0%), var(--color-line) 0);
+}

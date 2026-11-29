@@ -361,5 +361,6 @@
   "lab.value.ms": "{value} ms",
   "lab.ladder.label": "Keen सहायकों से इस क्रम में पूछता है",
   "lab.table.open": "तालिका देखिए",
-  "lab.more": "और"
+  "lab.more": "और",
+  "keen.station.speaking": "Keen बोल रहा है"
 }

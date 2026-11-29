@@ -268,3 +268,26 @@ describe("KeenCard séance options (seance-view R7.4, D52)", () => {
     expect(document.getElementById(dialog().getAttribute("aria-describedby")?.split(" ")[1] ?? "")?.getAttribute("aria-live")).toBeNull();
   });
 });
+describe("KeenCard, enamel (S4)", () => {
+  it("shows the stage-5 pictogram above the headline in ink, not in the danger red", () => {
+    render(ui(card()));
+    const glyph = screen.getByTestId("keen-glyph");
+    expect(glyph.compareDocumentPosition(screen.getByRole("heading")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(glyph.querySelector("[data-stage='5']")).not.toBeNull();
+    expect(glyph.innerHTML).toContain("var(--color-ink)");
+    expect(glyph.innerHTML).not.toContain("var(--color-danger)");
+    expect(glyph.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
+  });
+  it("fills the rim of the hold button as it is held, with no countdown number", () => {
+    render(ui(card()));
+    const rim = screen.getByTestId("keen-hold-rim");
+    expect(rim.classList.contains("keen-rim")).toBe(true);
+    expect(rim.style.getPropertyValue("--hold")).toBe("0%");
+    fireEvent.pointerDown(action());
+    advance(1_000);
+    expect(rim.style.getPropertyValue("--hold")).toBe("50%");
+    expect(document.body.textContent).not.toMatch(/\b[12]\s*s\b|second/i);
+    fireEvent.pointerUp(action());
+    expect(rim.style.getPropertyValue("--hold")).toBe("0%");
+  });
+});

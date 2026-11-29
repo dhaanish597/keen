@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from "re
 import { returnFocus } from "../a11y/focus-return.ts";
 import { useI18n } from "../i18n/I18nProvider.tsx";
 import { useReducedMotion } from "../hooks/useReducedMotion.ts";
+import { KeenGlyph } from "../art/station-keen-glyph.tsx";
 import { HoldAction, KEEN_ACTION_MIN_PX } from "./HoldAction.tsx";
 import { trapTab } from "./focus-trap.ts";
 
@@ -51,6 +52,7 @@ function CardText(props: Pick<KeenCardProps, "headlineKey" | "lineKeys" | "param
   const { t } = useI18n();
   return (
     <div className="flex flex-col gap-4">
+      <span data-testid="keen-glyph" className="self-start"><KeenGlyph /></span>
       <h2 id={`${id}-head`} className="font-bold leading-tight" style={{ fontSize: 44 }}>
         {t(headlineKey, params)}
       </h2>

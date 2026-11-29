@@ -85,7 +85,7 @@ export function StationScreen(props: StationScreenProps) {
   return (
     <StationFrame footer={!keenOpen} stage={keenOpen || (station.keen.fired && !station.restored) ? 5 : station.displayedStage}>
       {keenOpen ? (
-        <StationKeen hasSecret={props.hasSecret} hangupRequested={station.keenHangup} stopped={props.listening.stoppedOpen} onClose={props.onCloseKeen} />
+        <StationKeen hasSecret={props.hasSecret} hangupRequested={station.keenHangup} stopped={props.listening.stoppedOpen} voicePlaying={station.speaking?.kind === "keen"} onClose={props.onCloseKeen} />
       ) : (
         <>
           <h1 className="sr-only">

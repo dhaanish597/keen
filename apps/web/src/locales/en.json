@@ -361,5 +361,6 @@
   "lab.value.ms": "{value} ms",
   "lab.ladder.label": "The order Keen asks the helpers",
   "lab.table.open": "See the table",
-  "lab.more": "More"
+  "lab.more": "More",
+  "keen.station.speaking": "Keen is speaking"
 }

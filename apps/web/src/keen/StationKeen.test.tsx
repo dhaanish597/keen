@@ -60,3 +60,15 @@ describe("StationKeen (the-keen R2)", () => {
     expect(calm.onClose).toHaveBeenCalledTimes(1);
   });
 });
+describe("StationKeen, enamel (S4)", () => {
+  it("shows a small speaker plate only while Keen is speaking", () => {
+    show();
+    expect(screen.queryByTestId("keen-speaking")).toBeNull();
+    cleanup();
+    show({ voicePlaying: true });
+    const plate = screen.getByTestId("keen-speaking");
+    expect(plate.textContent).toBe("Keen is speaking");
+    expect(plate.querySelector("svg")).not.toBeNull();
+    expect(plate.classList.contains("plate")).toBe(true);
+  });
+});
