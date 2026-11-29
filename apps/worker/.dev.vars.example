@@ -14,3 +14,5 @@ TELEGRAM_WEBHOOK_SECRET=
 
 # Random 32-byte hex. Signs short-lived guardian and station links (HMAC).
 LINK_HMAC_KEY=
+# Random 32-byte hex. Bearer token for the owner-only Graveyard admin routes and CLI.
+GRAVEYARD_ADMIN_TOKEN=

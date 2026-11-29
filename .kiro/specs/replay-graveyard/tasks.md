@@ -136,7 +136,7 @@ if time runs out. Task 8 is blocked. Group 10 is optional.
       bad rows skipped by id; `indiaDay` around 18:30 UTC
     - Files: `apps/worker/src/graveyard/{repo,day}.ts`, `apps/worker/test/graveyard/repo.test.ts`
     - _Requirements: 8.1, 8.4, 10.1_
-  - [ ] 6.3 Admin secret and check
+  - [x] 6.3 Admin secret and check
     - Test first: `checkAdmin` ok, unauthorized, unconfigured; add `GRAVEYARD_ADMIN_TOKEN` to
       `SECRET_NAMES`, `.dev.vars.example` and `Env`; run `pnpm --filter @keen/worker run types` and
       commit `worker-configuration.d.ts`; add it to the tech steering secrets list (owner approves)

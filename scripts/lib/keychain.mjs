@@ -8,6 +8,7 @@ export const SECRET_NAMES = Object.freeze([
   "TELEGRAM_BOT_TOKEN",
   "TELEGRAM_WEBHOOK_SECRET",
   "LINK_HMAC_KEY",
+  "GRAVEYARD_ADMIN_TOKEN",
 ]);
 
 export const serviceName = (name) => `keen.${name}`;

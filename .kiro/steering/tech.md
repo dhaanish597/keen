@@ -42,7 +42,7 @@ limits with 429 on overrun; Workers AI 10,000 neurons/day; Durable Objects 100,0
 - `compatibility_date` must not be newer than the bundled workerd runtime supports.
 
 ## Secrets
-`GROQ_API_KEY`, `LINK_HMAC_KEY`, `TELEGRAM_BOT_TOKEN` and `TELEGRAM_WEBHOOK_SECRET` (D12).
+`GROQ_API_KEY`, `LINK_HMAC_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` (D12) and `GRAVEYARD_ADMIN_TOKEN`.
 They live in the macOS Keychain as `keen.<NAME>` and move with
 `pnpm secrets:check`, `pnpm secrets:sync` (writes `apps/worker/.dev.vars`) and
 `pnpm secrets:push` (`wrangler secret put`). Never print, log, echo or paste a secret value, or
