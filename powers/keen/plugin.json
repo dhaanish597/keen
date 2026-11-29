@@ -1,0 +1,10 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "keen-scam-engine",
+  "version": "0.1.0",
+  "description": "The Keen scam-call engine as MCP tools for Kiro: replay a call script through the stage engine, check text for PII, read the signal lexicon, and propose reviewed lexicon phrases. Includes a skill for adding a scam family safely.",
+  "author": { "name": "Dhaanish" },
+  "keywords": ["keen", "scam call", "scam script", "fraud call detection", "digital arrest", "redaction", "india"],
+  "license": "MIT",
+  "repository": "https://github.com/dhaanish597/keen"
+}

@@ -121,8 +121,8 @@ the red-team run. Budget: about 1.5 days for one builder.
     - Files: `.kiro/settings/mcp.json`, `docs/KIRO_LOG.md`
     - _Requirements: 7.1, 7.2, 7.3_
 
-- [ ] 6. Kiro Power
-  - [ ] 6.1 `powers/keen/`
+- [x] 6. Kiro Power
+  - [x] 6.1 `powers/keen/`
     - Test first: a script test parses `plugin.json` (required fields, `$schema`, name) and
       `mcp.json` (no `env`, no key-like values). Write the SKILL.md. Install with
       `kiro-cli powers install ./powers/keen`; screenshot keyword activation in the IDE; log both

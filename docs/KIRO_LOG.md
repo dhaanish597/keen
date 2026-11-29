@@ -169,3 +169,16 @@ Manual run, not a test failure. No fast-check counterexample applies and no seed
 - The agent's report says the diff "moves" an existing phrase in each proposal. That is a misreading:
   appending to the last item of a JSON list changes that item's line (it gains a comma), which a
   line diff shows as one removed and one added line.
+## 2026-11-29 keen-mcp T6.1
+Manual check, not a test failure. No fast-check counterexample applies and no seed is recorded.
+- `scripts/test/power.test.mjs` (14 tests) checks `plugin.json` against the published schema's
+  rules (`https://agent-plugins.org/schemas/1.0.0/plugin.schema.json`: allowed keys only, name
+  pattern, repository as a string), `mcp.json` (one server, no `env`, no key-like text) and the
+  skill's front matter and required topics.
+- `kiro-cli powers install ./powers/keen` printed `Installed power "keen-scam-engine"` and exit 0.
+  It copied `mcp.json` and `skills/add-scam-family` into `~/.kiro/powers/installed/keen-scam-engine/`.
+  Then `kiro-cli powers uninstall keen-scam-engine` printed `Uninstalled power ...`, so this
+  machine is as it was and the workspace `keen` server is not registered twice (D52 question 2:
+  install the Power in forks only).
+- Not done, owner only: the IDE keyword activation screenshot (install the Power, then talk about
+  a new scam family in the IDE).
