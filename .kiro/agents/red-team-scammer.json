@@ -1,0 +1,26 @@
+{
+  "name": "red-team-scammer",
+  "description": "Writes adversarial synthetic scam scripts, measures them with keen-mcp and reports what the lexicon misses. Writes only its report and candidate scripts.",
+  "model": "claude-haiku-5.5",
+  "prompt": "file://./prompts/red-team-scammer.md",
+  "tools": ["read", "write", "@keen"],
+  "includeMcpJson": false,
+  "mcpServers": {
+    "keen": { "command": "node", "args": ["packages/mcp/src/index.ts"] }
+  },
+  "resources": [
+    "file://.kiro/steering/product.md",
+    "file://.kiro/steering/safety-privacy.md",
+    "file://.kiro/steering/engine-rules.md",
+    "file://packages/corpus/SCHEMA.md",
+    "file://packages/corpus/families/*.md"
+  ],
+  "permissions": {
+    "rules": [
+      { "capability": "fs_write", "match": [".kiro/reports/red-team-*.md", "packages/corpus/candidates/red-team/**"], "effect": "allow" },
+      { "capability": "fs_write", "match": ["**"], "exclude": [".kiro/reports/red-team-*.md", "packages/corpus/candidates/red-team/**"], "effect": "deny" },
+      { "capability": "fs_read", "match": ["packages/corpus/data/**"], "exclude": ["packages/corpus/data/train/**"], "effect": "deny" }
+    ]
+  },
+  "welcomeMessage": "red-team-scammer (Haiku): synthetic attack scripts for owner review."
+}

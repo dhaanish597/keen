@@ -97,7 +97,7 @@ the red-team run. Budget: about 1.5 days for one builder.
     - Files: `scripts/validate-candidates.mjs`, `scripts/lib/candidate-schema.mjs`,
       `scripts/test/validate-candidates.test.mjs`, `packages/corpus/candidates/README.md`
     - _Requirements: 10.6, 10.7, 10.8_
-  - [ ] 4.2 Agent config, prompt and family descriptions
+  - [x] 4.2 Agent config, prompt and family descriptions
     - Write `packages/corpus/families/<family>.md` for the 8 families first (before task 7.1, so
       the hook does not fire on them). Then the agent JSON and prompt from the design; run
       `kiro-cli agent validate --path .kiro/agents/red-team-scammer.json` and
