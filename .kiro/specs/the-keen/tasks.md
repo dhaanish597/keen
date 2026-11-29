@@ -19,7 +19,7 @@ line then plays instead.
     - _Requirements: 1.2, 3.1, 6.2, 8.2_
 
 - [ ] 2. The card
-  - [ ] 2.1 Hold reducer
+  - [x] 2.1 Hold reducer
     - Test first: examples at 1,999 / 2,000 / 2,001 ms, key repeat ignored, blur and pointer leave
       cancel, `done` never reverts; property P34 with generated event streams
     - Files: `apps/web/src/keen/hold.ts`, `apps/web/src/keen/hold.prop.test.ts`
