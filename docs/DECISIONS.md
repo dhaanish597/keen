@@ -366,3 +366,25 @@ The validator, splitter, evaluator and claims writer are plain Node scripts test
 `zod` 4.6.7 and `vitest` 4.1.12 are root devDependencies at the engine's pinned versions. The
 evaluator imports the engine source directly.
 Rejected: a corpus schema inside `@keen/engine`, which mixes tooling into the pure package.
+## D52. Answers to the open spec questions (29 Nov 2026)
+- Replay defaults to 1× speed with 2× available. When the free model quota runs out, Replay
+  shows the degraded badge and the lexicon path still reaches every expected stage.
+- No Telegram taar from Replay. Demo rooms reach only the demo séance tab, so a practice call
+  never alarms a real family.
+- The guardian voice note (push-to-talk) is dropped: it would send audio through Keen, which
+  safety rule 2 forbids.
+- Séance copy uses the station nickname, not a pronoun: "Sent. Keen is asking {nickname} to
+  hang up."
+- The keen card's one action reads "Hold: I hung up". The séance keen card may also offer a
+  hold area to close a false alarm.
+- The consent screen defaults to the browser's language and offers en, hi and ta before consent.
+- Setup shows a gentle note when no paired guardian uses Telegram, because a closed séance page
+  receives nothing.
+- The listening language stays separate from the screen language; Tamil listens in `en-IN`
+  until it passes the device check.
+- keen-mcp's Power: author Dhaanish, repository https://github.com/dhaanish597/keen. The ninth
+  family for the summon-a-ghost demo is `sim_upgrade`, on a branch that is never merged.
+  Promoting candidate scripts into the corpus waits until after submission, because it needs a
+  new split version.
+- Fonts: up to 400 KB total after subsetting. The security reviewer is the project agent
+  `keen-security-reviewer` on Opus. `/lab` is linked from the README, not part of the judge path.
