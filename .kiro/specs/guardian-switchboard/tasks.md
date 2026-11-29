@@ -177,11 +177,12 @@ closed pages.
       gets `guardian_notified`, Hang up now reaches the station, `end_session` closes both
     - Files: `tests/e2e/demo-guardian.spec.ts`
     - _Requirements: 8.1, 13.1, 14.1, 16.1_
-  - [ ] 8.2 Webhook registration script
+  - [x] 8.2 Webhook registration script
     - Test first with injected `fetch`, `readSecret` and output; add `"telegram:webhook"` to root
       `package.json`
     - Files: `scripts/telegram-webhook.mjs`, `scripts/lib/telegram-webhook.mjs`,
-      `apps/worker/test/scripts/telegram-webhook.test.ts`, `package.json`
+      `scripts/test/telegram-webhook.test.mjs` (root script tests run there), `package.json`.
+      Done: `--info` reads getWebhookInfo only; run once for real on 29 Nov 2026 (url set, 0 pending)
     - _Requirements: 17.1, 17.2_
   - [ ] 8.3 Daily cleanup
     - Extend ai-signal-layer's cron handler to call `deleteExpiredCodes`
