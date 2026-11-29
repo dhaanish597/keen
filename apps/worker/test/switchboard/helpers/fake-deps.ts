@@ -15,7 +15,7 @@ export type SentMessage = Readonly<{ chatId: number; text: string; markup?: Inli
 export class FakeRooms implements RoomClient {
   states = new Map<string, RoomState>();
   calls: string[] = [];
-  upgrades: { room: string; url: string }[] = [];
+  upgrades: { room: string; url: string; headers: Record<string, string> }[] = [];
   private n = 0;
   private step(room: string, event: Parameters<typeof roomStep>[1], now: number, sockets: readonly SocketRef[] = []) {
     const out = roomStep(this.states.get(room) ?? null, event, { now, newId: () => `fake${this.n++}`, sockets });
@@ -44,9 +44,14 @@ export class FakeRooms implements RoomClient {
     const out = this.step(room, { kind: "telegram_hangup", ...input }, this.clock());
     return out.reply?.kind === "hangup" ? out.reply.result : "expired";
   }
+  /** Mirrors the Durable Object's fetch: 410 when the room holds no matching session, else accepts. */
   async connect(room: string, request: Request): Promise<Response> {
-    this.upgrades.push({ room, url: request.url });
-    return new Response(null, { status: 200, headers: { "x-room": room } });
+    this.upgrades.push({ room, url: request.url, headers: Object.fromEntries(request.headers) });
+    const state = this.states.get(room) ?? null;
+    if (state === null || state.meta.sessionId !== request.headers.get("x-keen-session")) return new Response(null, { status: 410 });
+    const protocols = request.headers.get("sec-websocket-protocol") ?? "";
+    const echo: Record<string, string> = protocols.split(",").map((p) => p.trim()).includes("keen.v1") ? { "sec-websocket-protocol": "keen.v1" } : {};
+    return new Response(null, { status: 200, headers: { "x-room": room, ...echo } });
   }
 }
 export type Fixture = Readonly<{ deps: Deps; app: Hono<AppEnv>; rooms: FakeRooms; sent: SentMessage[]; clock: { now: number }; raw: Awaited<ReturnType<typeof migratedD1>>["raw"] }>;
