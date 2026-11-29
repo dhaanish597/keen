@@ -10,7 +10,10 @@ export type LocaleKey = keyof typeof en;
 export type LocaleTable = Readonly<Record<LocaleKey, string>>;
 export const LOCALES: Readonly<Record<Lang, LocaleTable>> = { en, hi, ta };
 export const REQUIRED_KEYS: readonly LocaleKey[] = Object.keys(en) as LocaleKey[];
+const forLang = (lang: "hi" | "ta"): readonly string[] =>
+  pending.filter((entry) => entry.startsWith(`${lang}.`)).map((entry) => entry.slice(lang.length + 1));
+/** Keys whose Hindi or Tamil text is still a model draft. `pending.json` holds "<lang>.<key>". */
 export const PENDING_REVIEW: Readonly<{ hi: readonly string[]; ta: readonly string[] }> = {
-  hi: pending.hi,
-  ta: pending.ta,
+  hi: forLang("hi"),
+  ta: forLang("ta"),
 };
