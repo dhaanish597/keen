@@ -680,5 +680,11 @@
   "hi.consent.short.not_legal",
   "ta.consent.short.not_legal",
   "hi.consent.more",
-  "ta.consent.more"
+  "ta.consent.more",
+  "hi.replay.hero.line1",
+  "hi.replay.hero.line2",
+  "hi.replay.privacy.more",
+  "ta.replay.hero.line1",
+  "ta.replay.hero.line2",
+  "ta.replay.privacy.more"
 ]

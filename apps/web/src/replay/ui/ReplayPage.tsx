@@ -3,6 +3,7 @@
 // demo session token, and a real room that the demo family view follows in a second tab.
 import type { DemoScript } from "@keen/engine";
 import { useEffect, useState } from "react";
+import { Board, Plate, lampsForStage } from "../../art/index.ts";
 import { useI18n } from "../../i18n/I18nProvider.tsx";
 import { listScripts } from "../scripts.ts";
 import type { UseReplayOptions } from "../useReplay.ts";
@@ -15,17 +16,23 @@ export type ReplayPageProps = Readonly<{ scripts?: readonly DemoScript[]; option
 function Intro({ scripts, onPick }: Readonly<{ scripts: readonly DemoScript[]; onPick: (script: DemoScript) => void }>) {
   const { t } = useI18n();
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col gap-5 p-4 pb-10 text-bone">
-      <header className="flex flex-col gap-2 pt-4">
-        <h1 className="font-heading text-3xl font-bold leading-tight">{t("replay.title")}</h1>
-        <p className="text-lg text-cloak">{t("replay.intro")}</p>
-        <p className="text-lg text-cloak">{t("replay.model_notice")}</p>
+    <main className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col gap-6 p-4 pb-10">
+      <header className="flex flex-col gap-3">
+        <Plate className="flex flex-col items-center gap-4 !px-6 py-5">
+          <Board lamps={lampsForStage(3, true)} cords={[3]} className="w-full max-w-md" />
+          <h1 className="text-center font-heading text-[40px] font-bold leading-tight">{t("replay.title")}</h1>
+        </Plate>
+        <p className="text-xl">{t("replay.hero.line1")}</p>
+        <p className="text-xl font-bold">{t("replay.hero.line2")}</p>
+        <details className="plate !p-0">
+          <summary className="cursor-pointer px-4 py-3 text-xl font-bold" style={{ minHeight: 56 }}>{t("replay.privacy.more")}</summary>
+          <p className="px-4 pb-4 text-lg">{t("replay.model_notice")}</p>
+        </details>
       </header>
       <ScriptPicker scripts={scripts} onPick={onPick} />
     </main>
   );
 }
-
 export default function ReplayPage({ scripts = listScripts(), options }: ReplayPageProps) {
   const { t } = useI18n();
   const [chosen, setChosen] = useState<DemoScript | null>(null);
@@ -34,7 +41,7 @@ export default function ReplayPage({ scripts = listScripts(), options }: ReplayP
   }, [t]);
   return (
     <div className="min-h-dvh">
-      <ReplayLabel />
+      <ReplayLabel compact={chosen !== null} />
       {chosen === null ? (
         <Intro scripts={scripts} onPick={setChosen} />
       ) : (
