@@ -30,6 +30,8 @@
   ],
 
   "ai": { "binding": "AI" },
+  // Free plan cron: clear expired rate_limits rows once a day (03:17 UTC).
+  "triggers": { "crons": ["17 3 * * *"] },
 
   // Non-secret configuration. Secrets are listed in .dev.vars.example.
   "vars": {

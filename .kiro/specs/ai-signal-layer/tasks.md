@@ -104,7 +104,7 @@ guardian-switchboard depends on tasks 4.3 and 4.4 here.
     - Files: `apps/worker/src/routes/analyze.ts`, `apps/worker/src/app.ts`,
       `apps/worker/test/routes/analyze.test.ts`
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 5.1, 6.1, 6.2, 6.3, 6.6, 11.1_
-  - [ ] 4.7 Daily cleanup of `rate_limits`
+  - [x] 4.7 Daily cleanup of `rate_limits`
     - Test first: handler deletes only rows whose `expires_at` has passed. Add the cron to `wrangler.jsonc`,
       run `pnpm --filter @keen/worker run types`, commit `worker-configuration.d.ts`
     - Files: `apps/worker/src/limits/cleanup.ts`, `apps/worker/src/index.ts`,
