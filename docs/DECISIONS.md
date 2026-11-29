@@ -471,10 +471,12 @@ lines and one action.
 `holdOnFinal` holds a text that ends in a digit unit and, while each next text also ends in one,
 keeps the chain (at most 4) to redact together. `tail` remembers the last released texts that end
 in a digit unit; the next final is redacted with them as context and only its own part leaves. The
-design's rule (hold one text, release both) let `98765 | 43210 12 | 345` through in pieces, and a
-timer release let a later final finish a number. P32 covers consecutive pairs; the chain and tail
-also keep three-way splits from forming a run.
-Rejected: the design's single held text, which fails P32 on a second digit-ending final.
+design's rule (hold one text, release both even if the second also ends in digits) would release
+`12`, `34` and `56` as three separate texts, which no pair check catches but which rebuilds a
+six-digit number, and a timer release would let a later final finish a number. The chain and the
+tail close both. P32 checks consecutive pairs and was mutation-checked against a version with no
+tail; the design's version was reasoned about, not run.
+Rejected: the design's single held text.
 ## D72. `endsInDigitUnit` asks the engine's redaction
 It redacts the text with six digits appended and compares with the text redacted alone, so the
 digit-word lists stay in the engine (answers open question 1 of live-station). It costs two
