@@ -65,7 +65,7 @@ guardian-switchboard depends on tasks 4.3 and 4.4 here.
     - Files: `apps/worker/src/ai/workers-ai.ts`, `apps/worker/test/ai/workers-ai.test.ts`
     - _Requirements: 4.2, 4.5_
 
-- [ ] 4. Router, limits, telemetry and the analyze route
+- [x] 4. Router, limits, telemetry and the analyze route
   - [x] 4.1 Router
     - Test first with scripted fake providers and a fake budget: order, shared 2.5 s budget,
       one repair, 429 cooldown, missing key, budget spent, grounding applied, no confidence filter
@@ -94,7 +94,7 @@ guardian-switchboard depends on tasks 4.3 and 4.4 here.
       attempt's outcome or `rate_limited`, failure logged as `telemetry_failed` without throwing
     - Files: `apps/worker/src/telemetry.ts`, `apps/worker/test/telemetry.test.ts`
     - _Requirements: 7.2, 7.3, 7.4_
-  - [ ] 4.6 `POST /api/analyze`
+  - [x] 4.6 `POST /api/analyze`
     - Test first via `createApp(deps).request`: 401 for a missing, tampered, guardian-role and
       expired token before the body is read (no limit counted, fake providers never called);
       415, 413, 400 (7 utterances, `sessionId` mismatch); `redactWindow` re-redaction including
