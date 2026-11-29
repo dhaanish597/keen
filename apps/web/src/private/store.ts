@@ -68,7 +68,7 @@ export function createUnavailablePrivateStore(): PrivateStore {
   };
 }
 
-const DB_NAME = "keen-station";
+export const DB_NAME = "keen-station";
 const STORE = "private";
 const voiceKey = (id: VoiceId): string => `voice/${id}`;
 const SECRET_KEY = "secret";

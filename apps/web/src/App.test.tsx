@@ -57,6 +57,14 @@ describe("App shell", () => {
     render(<App store={store} />);
     expect(await screen.findByRole("button", { name: "Start listening" })).toBeDefined();
   });
+  it("shows Settings at /settings with no consent screen, and without the duplicate language and display tools", async () => {
+    window.history.pushState({}, "", "/settings");
+    render(<App store={freshStore(false)} />);
+    expect(await screen.findByRole("heading", { level: 1, name: "Settings" })).toBeDefined();
+    expect(screen.queryByRole("heading", { name: "Before Keen listens" })).toBeNull();
+    expect(document.querySelectorAll("aside.screen-tools")).toHaveLength(0);
+    expect(screen.getAllByRole("radiogroup", { name: "Language" })).toHaveLength(1);
+  });
   it("shows the hidden spike page only at /spike", async () => {
     window.history.pushState({}, "", "/spike");
     render(<App />);

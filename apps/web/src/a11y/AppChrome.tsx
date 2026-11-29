@@ -6,9 +6,9 @@ import { useFallbackLangMarks } from "./fallback-lang.ts";
 import { useFooterClearance } from "./focus-return.ts";
 import { ScreenTools } from "./ScreenTools.tsx";
 import { SkipLink } from "./SkipLink.tsx";
-/** The séance has its own menu with the same two switches; the consent screen has its own language choice. */
+/** The séance has its own menu with the same two switches, and Settings has its own; the consent screen has its own language choice. */
 function showTools(route: ReturnType<typeof resolveRoute>, consented: boolean): boolean {
-  if (route === "seance" || route === "spike") return false;
+  if (route === "seance" || route === "spike" || route === "settings") return false;
   if (route === "station" || route === "setup") return consented;
   return true;
 }

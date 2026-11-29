@@ -74,7 +74,7 @@ function Controls(props: Readonly<Pick<StationScreenProps, "listening" | "onStar
 function SettingsLink() {
   const { t } = useI18n();
   return (
-    <a href="/setup" className="station-secondary inline-flex items-center self-start">
+    <a href="/settings" className="station-secondary inline-flex items-center self-start">
       {t("station.settings.link")}
     </a>
   );

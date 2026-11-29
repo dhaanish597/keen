@@ -10,6 +10,7 @@ import { StationRoute } from "./station/StationRoute.tsx";
 import { setupStepFromSearch } from "./setup/steps.ts";
 
 const SpikePage = lazy(() => import("./spike/SpikePage.tsx"));
+const SettingsPage = lazy(() => import("./settings/SettingsPage.tsx"));
 const SeanceRoute = lazy(() => import("./seance/SeanceRoute.tsx"));
 const GraveyardPage = lazy(() => import("./graveyard/ui/GraveyardPage.tsx"));
 const RehearsalPage = lazy(() => import("./rehearsal/RehearsalPage.tsx"));
@@ -33,6 +34,10 @@ function Screens() {
         <SpikePage />
       </Suspense>
     );
+  }
+  if (route === "settings") {
+    // Deleting things must always be reachable, so it sits outside the consent gate: nothing is listened to here.
+    return <Suspense fallback={null}><SettingsPage /></Suspense>;
   }
   if (route === "graveyard") {
     // Public page: no microphone and nothing is listened to, so it sits outside the consent gate.

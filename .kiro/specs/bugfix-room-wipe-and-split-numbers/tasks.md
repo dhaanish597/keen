@@ -28,8 +28,8 @@ Requirements: `bugfix.md` in this folder.
   - [x] 3.2 L6: owned `console.*` calls move to `log()`; remove their allowlist entries
   - [x] 3.3 L3, L4: `notified` from a snapshot; delete the unused cut-in helpers
     (`apps/web/src/switchboard/**`)
-- [ ] 4. Related work from the same round (own specs, listed here so the round is traceable)
-  - [ ] 4.1 Delete controls for the station and the séance, PRIVACY.md updated [redaction-privacy]
+- [x] 4. Related work from the same round (own specs, listed here so the round is traceable)
+  - [x] 4.1 Delete controls for the station and the séance, PRIVACY.md updated [redaction-privacy]
   - [x] 4.2 R6.1 leftovers: shared Announcer on the remaining screens, test leak fixed
     [calm-accessibility]
 - [ ] 5. Owner-only

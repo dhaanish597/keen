@@ -223,7 +223,7 @@ describe("escalation layout (R7.4, R7.5, R7.6)", () => {
   it("shows the transcript and the settings entry below stage 4, at normal size", () => {
     show({ view: view({ displayedStage: 3 }, { transcript: ["hello caller"] }) });
     expect(screen.getByText("hello caller")).toBeDefined();
-    expect(screen.getByRole("link", { name: "Change settings" }).getAttribute("href")).toBe("/setup");
+    expect(screen.getByRole("link", { name: "Change settings" }).getAttribute("href")).toBe("/settings");
     expect(frame().style.getPropertyValue("--station-scale")).toBe("1");
   });
   it("animates only the border, and nothing in calm mode or under reduced motion", () => {

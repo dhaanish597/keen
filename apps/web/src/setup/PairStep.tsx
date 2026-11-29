@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { GuardianSummary } from "@keen/engine/switchboard";
 import { useAnnounceMessages } from "../a11y/Announcer.tsx";
 import { useI18n } from "../i18n/I18nProvider.tsx";
+import { GuardianRow } from "./GuardianRow.tsx";
 import { QrCode } from "./QrCode.tsx";
 import { StepFrame } from "./StepFrame.tsx";
 import { loadStation } from "./stations-client.ts";
@@ -21,37 +22,6 @@ export type PairStepProps = Readonly<{
 const browserShare = (): ((data: SharePayload) => Promise<void>) | null =>
   typeof navigator.share === "function" ? (data) => navigator.share(data) : null;
 const browserCopy = (text: string): Promise<void> => navigator.clipboard.writeText(text);
-const TAGS = { en: "en-IN", hi: "hi-IN", ta: "ta-IN" } as const;
-
-function GuardianRow(props: Readonly<{ guardian: GuardianSummary; onUnpair: (gid: string) => Promise<void> }>) {
-  const { t, lang } = useI18n();
-  const [asking, setAsking] = useState(false);
-  const { guardian } = props;
-  const date = new Date(guardian.createdAt).toLocaleDateString(TAGS[lang], { day: "numeric", month: "short", year: "numeric" });
-  const text = t("setup.pair.guardian", { channel: t(`setup.pair.channel.${guardian.channel}`), date });
-  if (!asking) {
-    return (
-      <li className="flex flex-col gap-2">
-        <span>{text}</span>
-        <button type="button" onClick={() => setAsking(true)} className="station-secondary self-start">
-          {t("setup.pair.unpair")}
-        </button>
-      </li>
-    );
-  }
-  return (
-    <li className="flex flex-col gap-2">
-      <span>{text}</span>
-      <p role="alert">{t("setup.pair.unpair_confirm")}</p>
-      <button type="button" onClick={() => void props.onUnpair(guardian.gid).then(() => setAsking(false))} className="station-button">
-        {t("setup.pair.unpair_yes")}
-      </button>
-      <button type="button" onClick={() => setAsking(false)} className="station-secondary self-start">
-        {t("setup.pair.unpair_no")}
-      </button>
-    </li>
-  );
-}
 function Guardians(props: Readonly<{ guardians: readonly GuardianSummary[]; onUnpair: (gid: string) => Promise<void> }>) {
   const { t } = useI18n();
   const hasTelegram = props.guardians.some((g) => g.channel === "telegram");
