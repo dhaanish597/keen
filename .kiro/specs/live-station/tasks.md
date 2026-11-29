@@ -74,7 +74,7 @@ operator lines (4.3 falls back to `speechSynthesis`) before cutting anything els
       `apps/web/src/station/core/station-step.prop.test.ts`; create `apps/web/src/keen/keen-flags.ts`
       (`KeenFlagsSchema` only) if the-keen task 5.1 has not, so `PersistSnapshot` can include it
     - _Requirements: 7.2, 8.1, 8.2, 9.1_
-  - [ ] 4.2 Intrusion tone
+  - [x] 4.2 Intrusion tone
     - Test first: the tone schedule (0.15 s on, 4.85 s off, ≤ 3 repeats) passes `checkSound`
       under `STATION_CUE_LIMITS`; nothing plays when Sound is Off. Needs the-keen task 3.1
       (shared `apps/web/src/audio/`, which also creates the context only from a user gesture)
