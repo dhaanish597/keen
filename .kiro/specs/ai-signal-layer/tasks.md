@@ -28,7 +28,7 @@ guardian-switchboard depends on tasks 4.3 and 4.4 here.
     - _Requirements: 10.2_
 
 - [ ] 2. Engine: prompt builder, output parser, shared ops schemas
-  - [ ] 2.1 Prompt builder with escaping
+  - [x] 2.1 Prompt builder with escaping
     - Test first: examples for line format and lang attribute; property P16 with hostile ids and
       texts (`</transcript>` in any case, with spaces, split across utterances, Devanagari,
       Tamil, empty and 6 × 500-character windows)
