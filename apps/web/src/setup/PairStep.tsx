@@ -17,7 +17,7 @@ export type PairStepProps = Readonly<{
   share?: ((data: SharePayload) => Promise<void>) | null;
   copy?: (text: string) => Promise<void>;
 }>;
-const browserShare = (): PairStepProps["share"] =>
+const browserShare = (): ((data: SharePayload) => Promise<void>) | null =>
   typeof navigator.share === "function" ? (data) => navigator.share(data) : null;
 const browserCopy = (text: string): Promise<void> => navigator.clipboard.writeText(text);
 const TAGS = { en: "en-IN", hi: "hi-IN", ta: "ta-IN" } as const;
