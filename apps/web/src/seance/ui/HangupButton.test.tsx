@@ -9,9 +9,12 @@ const show = (over: Partial<HangupButtonProps> = {}) =>
   render(<I18nProvider lang="en" showPending><HangupButton {...props(over)} /></I18nProvider>);
 const button = () => screen.getByRole("button", { name: "Hang up now" });
 describe("HangupButton (seance-view R7.1 to R7.5)", () => {
-  it("is a button at least 56 px high, labelled Hang up now", () => {
+  it("is a danger plate button at least 64 px high with the handset pictogram, labelled Hang up now", () => {
     show();
-    expect(button().style.minHeight).toBe("56px");
+    expect(button().style.minHeight).toBe("64px");
+    expect(button().className).toContain("btn-plate");
+    expect(button().className).toContain("plate-danger");
+    expect(button().querySelector("svg[aria-hidden='true']")).not.toBeNull();
     expect(button().getAttribute("aria-disabled")).toBeNull();
   });
   it("presses once per click", () => {
