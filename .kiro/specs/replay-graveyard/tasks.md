@@ -199,7 +199,7 @@ if time runs out. Task 8 is blocked. Group 10 is optional.
     `apps/worker/src/graveyard` and `packages/engine/src/{demo,graveyard}`.
 
 - [ ] 10. (Optional, Should) Rehearsal-lite
-  - [ ] 10.1 Score
+  - [x] 10.1 Score
     - Test first: examples; property P20 (range, appending safe, replacing risky with safe)
     - Files: `apps/web/src/rehearsal/{score.ts,rehearsal-weights.json}`, `apps/web/src/rehearsal/score.prop.test.ts`
     - _Requirements: 11.3_

@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "weights": { "rite": 2, "hang_up": 3, "risky": 3 },
+  "bands": { "steady": 70, "learning": 40 }
+}
