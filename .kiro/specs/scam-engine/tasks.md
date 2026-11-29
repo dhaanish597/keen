@@ -50,7 +50,7 @@ task 11.6 waits for it.
     - _Requirements: 3.1, 3.2_
 
 - [ ] 4. Lexicon matcher
-  - [ ] 4.1 Phrase matching and evidence
+  - [x] 4.1 Phrase matching and evidence
     - Test first: `packages/engine/test/engine/matcher.test.ts` with
       `packages/engine/test/engine/fixtures/lexicon.ts` (match in every language list whatever
       `lang`; earliest then longest; evidence is a verbatim slice; 200-character cut)
