@@ -8,9 +8,11 @@ import { clearFallbacks, fallbackTexts } from "../i18n/fallbacks.ts";
 const MARK = "data-fallback-lang";
 export { clearFallbacks };
 const EDGE = /^[\s·•|,;:–—-]+|[\s·•|,;:–—-]+$/g;
-/** True when the element holds only text, and every piece of it that has letters is a recorded fallback. */
+/** A child that is not text but says nothing in words: the pictogram drawn beside a button or link label. */
+const isLetterlessElement = (n: Node): boolean => n.nodeType === Node.ELEMENT_NODE && !/\p{L}/u.test(n.textContent ?? "");
+/** True when the element holds only text (and letterless pictograms), and every piece of it that has letters is a recorded fallback. */
 function madeOfFallbacks(el: Element, texts: ReadonlySet<string>): boolean {
-  if (el.childNodes.length === 0 || [...el.childNodes].some((n) => n.nodeType !== Node.TEXT_NODE)) return false;
+  if (el.childNodes.length === 0 || [...el.childNodes].some((n) => n.nodeType !== Node.TEXT_NODE && !isLetterlessElement(n))) return false;
   const pieces = [...el.childNodes].map((n) => (n.textContent ?? "").replace(EDGE, "")).filter((piece) => /\p{L}/u.test(piece));
   return pieces.length > 0 && pieces.every((piece) => texts.has(piece));
 }

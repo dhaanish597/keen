@@ -78,6 +78,23 @@ describe("fallback English marks", () => {
     markFallbackLang(root, new Set(["Digital arrest"]));
     expect(other.getAttribute("lang")).toBeNull();
   });
+  // E2E (a11y.spec.ts "station: <html lang> follows en, hi and ta") found `button lang="hi": "Start listening"`:
+  // after the Enamel Exchange redesign every button and link draws a pictogram beside its text.
+  it("marks a button or link whose text sits beside a pictogram that has no letters", () => {
+    const root = document.createElement("div");
+    root.innerHTML = '<button><svg aria-hidden="true"><path d="M0 0"/></svg></button><a href="/x"><svg aria-hidden="true"></svg></a>';
+    for (const el of root.querySelectorAll("button, a")) el.appendChild(document.createTextNode("Start listening"));
+    markFallbackLang(root, new Set(["Start listening"]));
+    expect(root.querySelector("button")?.getAttribute("lang")).toBe("en");
+    expect(root.querySelector("a")?.getAttribute("lang")).toBe("en");
+  });
+  it("leaves an element alone when a sibling element carries text of its own", () => {
+    const root = document.createElement("div");
+    root.innerHTML = "<button><span>समीक्षित पंक्ति</span></button>";
+    root.querySelector("button")?.appendChild(document.createTextNode("Start listening"));
+    markFallbackLang(root, new Set(["Start listening"]));
+    expect(root.querySelector("button")?.getAttribute("lang")).toBeNull();
+  });
 });
 function Loads() {
   const { t } = useI18n();
