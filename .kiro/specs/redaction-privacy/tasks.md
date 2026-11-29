@@ -47,8 +47,8 @@ commit. This spec comes before scam-engine, which depends on `redact`.
     - Implement: `packages/engine/src/redaction/identifiers.ts`
     - _Requirements: 5.1, 5.2, 5.3, 5.4_
 
-- [ ] 4. `redact()`
-  - [ ] 4.1 Compose the stages and export
+- [x] 4. `redact()`
+  - [x] 4.1 Compose the stages and export
     - Test first: `packages/engine/test/redaction/redact.test.ts` (every 3.5 string unchanged;
       every 3.6 string replaced; IFSC wins over `[NUM]`; existing typed tokens untouched;
       characters outside spans byte-identical, including non-NFC input)

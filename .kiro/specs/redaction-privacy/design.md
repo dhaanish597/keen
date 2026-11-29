@@ -8,6 +8,9 @@ UPI, PAN, IFSC). Stage 2 scans for digit units, groups them into runs and replac
 length ≥ 6 with `[CARD]` or `[NUM]`. Characters outside replaced spans are copied unchanged, so
 text without PII comes back identical (P13) and a second pass finds nothing new (P11).
 
+A pass can expose a new identifier (`1234567ABCDE1234F` becomes `[NUM]ABCDE1234F`, where the PAN
+is now a whole word), so both stages repeat until the text stops changing. This keeps P11 and
+R6.4 true; R5.5 still holds because the first pass runs the stages in the stated order.
 Digit words never change in the output. They only count towards a run, which is how
 "one minute" stays "one minute" while "nine eight seven six five four" becomes `[NUM]`.
 
