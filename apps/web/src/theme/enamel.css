@@ -12,15 +12,17 @@
     box-shadow: var(--plate-shadow);
     padding: 1rem 1.25rem;
   }
+  /* Flat colour plates set --plate-bg, so a .btn-plate carrying one of them takes the colour too. */
   .plate-exchange, .plate-teal, .plate-amber, .plate-rust, .plate-danger, .plate-safe {
+    background: var(--plate-bg);
     color: var(--color-plate);
   }
-  .plate-exchange { background: var(--color-exchange); }
-  .plate-teal { background: var(--color-teal); }
-  .plate-amber { background: var(--color-amber); }
-  .plate-rust { background: var(--color-rust); }
-  .plate-danger { background: var(--color-danger); }
-  .plate-safe { background: var(--color-safe); }
+  .plate-exchange { --plate-bg: var(--color-exchange); }
+  .plate-teal { --plate-bg: var(--color-teal); }
+  .plate-amber { --plate-bg: var(--color-amber); }
+  .plate-rust { --plate-bg: var(--color-rust); }
+  .plate-danger { --plate-bg: var(--color-danger); }
+  .plate-safe { --plate-bg: var(--color-safe); }
   .plate-signal { background: var(--color-signal); color: var(--color-ink); }
   /* The primary action: a flat plate at least 64 px tall with 24 to 28 px bold lettering. */
   .btn-plate {
@@ -31,7 +33,7 @@
     gap: 0.75rem;
     min-height: 64px;
     padding: 0.75rem 1.5rem;
-    background: var(--color-exchange);
+    background: var(--plate-bg, var(--color-exchange));
     color: var(--color-plate);
     border: 3px solid var(--color-ink);
     border-radius: 12px;
@@ -132,3 +134,13 @@
 }
 [data-mode="day"] .jack-ringing .jack-glow { animation: none; opacity: 0.6; }
 [data-mode="day"] .cord-plug { transition: none; }
+/* Rivets of a Plate: four small flat discs with an ink rim, never under text (the plate pads for them). */
+.rivet {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--color-ink);
+  border-radius: 50%;
+  background: var(--color-line);
+  pointer-events: none;
+}
