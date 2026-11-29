@@ -62,7 +62,7 @@ thing to cut; Telegram covers closed pages. Task group 7 is optional and blocked
     - Test first: the table per stage; calm and reduced motion give none; property P40
     - Files: `apps/web/src/seance/core/atmosphere.ts`, `apps/web/src/seance/core/atmosphere.prop.test.ts`
     - _Requirements: 8.1, 8.2, 8.3_
-  - [ ] 2.6 Risk band and pressure spans
+  - [x] 2.6 Risk band and pressure spans
     - Test first: bands at the cut-in and keen risk thresholds read from `ENGINE_CONFIG`; spans for
       lexicon `URGENCY_THREAT` phrases in en, Hinglish and Tanglish; spans never change the reducer
     - Files: `apps/web/src/seance/core/{risk-band,pressure-spans}.ts`, tests next to them
