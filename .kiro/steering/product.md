@@ -65,7 +65,7 @@ sirens, shaking or "!!!". Any alert has at most three short lines and one action
 
 ## Honest limits (say them in README and PRIVACY)
 - Keen hears the call only through the speaker, on a second device.
-- On Chrome, live speech recognition runs through Google's speech service. Keen stores no audio.
+- On Chrome, live speech recognition runs through Google's speech service. Keen stores no call audio; the only audio it keeps is the family message, on the station.
 - It warns and can be wrong. It never hangs up for the user.
 - It is not legal advice and does not replace reporting to 1930 or cybercrime.gov.in.
 
