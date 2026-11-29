@@ -14,6 +14,8 @@ export function stageSummary(t: TFunction, stage: Stage): string {
 export const STOPPED_KEY = "station.listening.stopped";
 /** The secret word could not be read, so no text is being sent (bugfix-secret-word-mask). */
 export const SECRET_UNREADABLE_KEY = "station.secret.unreadable";
+/** The screen may sleep: said below Stop in one small line (the other notes sit under the meter). */
+export const WAKE_LOCK_KEY = "station.wakelock.failed";
 export type NoteSpec = Readonly<{ key: string; params?: Params }>;
 /** The notes under the meter, one slot each, null when there is nothing to say. */
 export function noteSpecs(listening: StationViewState): readonly (NoteSpec | null)[] {
@@ -24,7 +26,7 @@ export function noteSpecs(listening: StationViewState): readonly (NoteSpec | nul
     listening.stoppedOpen ? { key: STOPPED_KEY } : null,
     listening.speechNoteKey ? { key: listening.speechNoteKey } : null,
     listening.offlineSpeech ? { key: "station.offline.speech" } : null,
-    listening.wakeLock === "failed" || listening.wakeLock === "unsupported" ? { key: "station.wakelock.failed" } : null,
+    listening.wakeLock === "failed" || listening.wakeLock === "unsupported" ? { key: WAKE_LOCK_KEY } : null,
   ];
 }
 const noteMessage = (spec: NoteSpec | null, quiet: boolean): Message | null =>

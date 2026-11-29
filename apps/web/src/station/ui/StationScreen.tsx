@@ -13,7 +13,7 @@ import { RiteCard } from "./RiteCard.tsx";
 import { ReplayLink, SettingsLink, StationControls, StationHero, ListeningStatus } from "./StationControls.tsx";
 import { isPressure } from "./escalation.ts";
 import { StationFrame } from "./StationFrame.tsx";
-import { SECRET_UNREADABLE_KEY, noteSpecs, stationMessages } from "./station-announce.ts";
+import { SECRET_UNREADABLE_KEY, WAKE_LOCK_KEY, noteSpecs, stationMessages } from "./station-announce.ts";
 export type StationScreenProps = Readonly<{
   listening: StationViewState;
   view: StationView;
@@ -30,10 +30,17 @@ export type StationScreenProps = Readonly<{
   /** More things for the screen's one Announcer to say (Replay's notes), after the station's own slots. */
   announce?: readonly (Message | null)[];
 }>;
-/** Plain text: the screen's Announcer says each note once when it appears. */
+/** Plain text: the screen's Announcer says each note once when it appears. The wake-lock note is KeepAwake, below Stop. */
 function Notes({ listening }: Readonly<{ listening: StationViewState }>) {
   const { t } = useI18n();
-  return <>{noteSpecs(listening).flatMap((spec) => (spec === null ? [] : [<p key={spec.key} className="plate" style={{ padding: "0.75rem 1rem" }}>{t(spec.key, spec.params)}</p>]))}</>;
+  const specs = noteSpecs(listening).filter((spec) => spec?.key !== WAKE_LOCK_KEY);
+  return <>{specs.flatMap((spec) => (spec === null ? [] : [<p key={spec.key} className="plate" style={{ padding: "0.75rem 1rem" }}>{t(spec.key, spec.params)}</p>]))}</>;
+}
+/** "Please keep the screen on": one small line under the action, so it does not push the call content down. */
+function KeepAwake({ listening }: Readonly<{ listening: StationViewState }>) {
+  const { t } = useI18n();
+  if (!noteSpecs(listening).some((spec) => spec?.key === WAKE_LOCK_KEY)) return null;
+  return <p className="plate fs-18 text-center" style={{ padding: "0.5rem 1rem" }}>{t(WAKE_LOCK_KEY)}</p>;
 }
 function Transcript({ lines }: Readonly<{ lines: readonly string[] }>) {
   const { t } = useI18n();
@@ -62,13 +69,14 @@ function Panels(props: StationScreenProps): ReactNode {
       {breathing ? <ListeningStatus breathing /> : null}
       <RiteCard stage={stage} />
       {badge ? <DegradedBadge /> : null}
-      <FamilyPlates view={view} />
+      <FamilyPlates view={view} quiet={quiet} />
       {quiet ? null : <Transcript lines={view.transcript} />}
       <Notes listening={listening} />
       {view.secretUnreadable ? <p className="plate" style={{ padding: "0.75rem 1rem" }}>{t(SECRET_UNREADABLE_KEY)}</p> : null}
       {props.controls ?? (
         <StationControls listening={listening} onStart={props.onStart} onStop={props.onStop} status={breathing || stage >= 3 ? null : <ListeningStatus breathing={false} />} />
       )}
+      <KeepAwake listening={listening} />
       {props.extra}
       {quiet || props.controls ? null : <SettingsLink />}
       {quiet || props.controls || live ? null : <ReplayLink />}

@@ -122,3 +122,27 @@ describe("from stage 4 (S3)", () => {
     expect(screen.getAllByRole("button")).toHaveLength(1);
   });
 });
+
+describe("density at stage 3 and 4 (P6)", () => {
+  const cutIn = { status: "shown", waitUntil: null, line: "cutin.alerted" } as const;
+  const keepAwake = "Please keep the screen on while Keen listens.";
+  const listeningNoWake = { ...INITIAL_STATE, phase: "listening", localOnly: false, wakeLock: "failed" } as const;
+  it("puts the keep-the-screen-on note in one small line below Stop, not above it", () => {
+    show({ view: at(3), listening: listeningNoWake });
+    const note = screen.getByText(keepAwake);
+    const stop = screen.getByRole("button", { name: "Stop listening" });
+    expect(stop.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(note.className).toContain("fs-18");
+    expect(note.closest(".plate")).not.toBeNull();
+  });
+  it("from stage 4 drops the 'Keen spoke' history plate but keeps the true family news", () => {
+    show({ view: view({ displayedStage: 4, notified: true, cutIn: { ...cutIn, line: "cutin.alerted" } }) });
+    expect(screen.queryByTestId("cutin-plate")).toBeNull();
+    expect(screen.getByText("Your family has been alerted.")).toBeDefined();
+    expect(screen.queryByRole("link", { name: "Change settings" })).toBeNull();
+  });
+  it("shows the 'Keen spoke' plate at stage 3", () => {
+    show({ view: view({ displayedStage: 3, notified: true, cutIn }) });
+    expect(screen.getByTestId("cutin-plate")).toBeDefined();
+  });
+});

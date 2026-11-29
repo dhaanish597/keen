@@ -36,15 +36,18 @@ function AlertedPlate() {
     </div>
   );
 }
-/** What Keen said and which family news is true. Nothing is claimed that has not happened. */
-export function FamilyPlates({ view }: Readonly<{ view: StationView }>) {
+/**
+ * What Keen said and which family news is true. Nothing is claimed that has not happened. From stage 4
+ * (`quiet`) the "Keen spoke" history plate hides; the family news stays, because it is still true and useful.
+ */
+export function FamilyPlates({ view, quiet = false }: Readonly<{ view: StationView; quiet?: boolean }>) {
   const { station } = view;
   const spoken = station.cutIn.status === "spoken" || station.cutIn.status === "shown";
   const alerted = station.notified && (station.cutIn.status === "shown" || station.cutIn.line === "cutin.alerted");
-  if (!spoken && !alerted && !station.joined) return null;
+  if (!(spoken && !quiet) && !alerted && !station.joined) return null;
   return (
     <section data-testid="family-note" className="flex flex-col gap-3">
-      <CutInPlate view={view} />
+      {quiet ? null : <CutInPlate view={view} />}
       {alerted ? <AlertedPlate /> : null}
       {station.joined ? <JoinedPlate /> : null}
     </section>
