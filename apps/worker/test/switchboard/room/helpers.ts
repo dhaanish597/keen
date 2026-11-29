@@ -25,6 +25,8 @@ export class Harness {
   effects: Effect[] = [];
   last: readonly Effect[] = [];
   reply: Reply | undefined;
+  alarmAt: number | null = null;
+  alertLog: { gid: string; alertId: string; stage: number; at: number }[] = [];
   private n = 0;
   readonly meta: RoomMeta;
   constructor(meta: RoomMeta = META) {
@@ -37,6 +39,15 @@ export class Harness {
     this.last = out.effects;
     this.reply = out.reply;
     this.effects.push(...out.effects);
+    for (const e of out.effects) {
+      if (e.kind === "set_alarm") this.alarmAt = e.at;
+      if (e.kind === "delete_all") this.alarmAt = null;
+      // One alert is one alertId, however many channels carry it.
+      const entry = e.kind === "telegram_taar" ? { gid: e.gid, alertId: e.alertId, stage: e.stage }
+        : e.kind === "send" && e.message.type === "alert" && typeof e.to === "object" && "gid" in e.to
+          ? { gid: e.to.gid, alertId: e.message.alertId, stage: e.message.stage } : null;
+      if (entry !== null && !this.alertLog.some((a) => a.alertId === entry.alertId)) this.alertLog.push({ ...entry, at: this.now });
+    }
     for (const e of out.effects) if (e.kind === "socket_stats") this.sockets = this.sockets.map((s) => (s.id === e.socket ? { ...s, stats: e.stats } : s));
     return out.effects;
   }
@@ -57,6 +68,13 @@ export class Harness {
     return this.step({ kind: "message", socket, raw: typeof message === "string" ? message : json(message) });
   }
   at(ms: number): this { this.now = T0 + ms; return this; }
+  alert(stage: 3 | 4 | 5 = 3, id = "al"): readonly Effect[] {
+    return this.send("st1", { type: "alert", id: `${id}${this.n}`, event: stage === 5 ? "keen" : "taar", stage });
+  }
+  alarm(): readonly Effect[] { return this.step({ kind: "alarm" }); }
+  alertsFor(gid: string): { gid: string; alertId: string; stage: number; at: number }[] {
+    return this.alertLog.filter((a) => a.gid === gid);
+  }
 }
 export const sends = (effects: readonly Effect[], to: unknown): unknown[] =>
   effects.flatMap((e) => (e.kind === "send" && JSON.stringify(e.to) === JSON.stringify(to) ? [e.message] : []));

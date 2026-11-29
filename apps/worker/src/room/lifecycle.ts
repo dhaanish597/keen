@@ -1,5 +1,6 @@
 // Room lifecycle events: init, guardians added and removed, sockets connecting and leaving.
 import type { ServerMessage } from "@keen/engine/switchboard";
+import { crossing } from "./alerts.ts";
 import {
   CLOSE, MAX_GUARDIANS, channelOf, hasSocket, isReachable, seedToGuardian,
   type Effect, type GuardianSeed, type RoomGuardian, type RoomMeta, type Session, type SocketRef, type StepEnv,
@@ -15,12 +16,19 @@ export function newSession(meta: RoomMeta, seeds: readonly GuardianSeed[]): Sess
     notified: false, transcript: [], hangups: [],
   };
 }
-export function addGuardian(session: Session, seed: GuardianSeed): { session: Session; effects: Effect[] } {
+// R10.5: a late join or a mid-call pairing counts as a crossing at the highest stage so far.
+function afterCrossing(session: Session, gid: string, effects: readonly Effect[], env: StepEnv): Connected {
+  if (session.highestCrossedStage < 3) return { session, effects, guardian: null };
+  const out = crossing(session, session.highestCrossedStage, env, gid);
+  return { session: out.session, effects: [...effects, ...out.effects], guardian: null };
+}
+export function addGuardian(session: Session, seed: GuardianSeed, env: StepEnv): { session: Session; effects: readonly Effect[] } {
   if (session.guardians.length >= MAX_GUARDIANS || session.guardians.some((g) => g.gid === seed.gid)) {
     return { session, effects: [] };
   }
   const next = { ...session, guardians: [...session.guardians, seedToGuardian(seed)] };
-  return { session: next, effects: [presence(seed, "paired")] };
+  const out = afterCrossing(next, seed.gid, [presence(seed, "paired")], env);
+  return { session: out.session, effects: out.effects };
 }
 export function removeGuardian(session: Session, gid: string): { session: Session; effects: Effect[] } {
   const gone = session.guardians.find((g) => g.gid === gid);
@@ -58,7 +66,7 @@ export function connectSocket(session: Session, socket: SocketRef, env: StepEnv)
   const guardian = session.guardians.find((g) => g.gid === socket.gid) ?? null;
   if (guardian === null) return reject(CLOSE.unpaired);
   effects.push(toSocket(socket.id, snapshotFor(session, socket, env)), presence(guardian, "joined"));
-  return { session, effects, guardian };
+  return afterCrossing(session, guardian.gid, effects, env);
 }
 export function disconnectSocket(session: Session, socket: SocketRef, env: StepEnv): Effect[] {
   if (socket.role !== "guardian" || socket.gid === null) return [];

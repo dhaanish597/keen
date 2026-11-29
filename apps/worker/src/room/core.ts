@@ -1,11 +1,13 @@
 // The room reducer. Pure: no I/O, no clock, no randomness. The Durable Object class loads state,
 // calls `roomStep`, saves the new state and performs the effects (D23, design).
+import { confirm, nextAlarmAt, windowEnd } from "./alerts.ts";
+import { addGuardian, connectSocket, disconnectSocket, newSession, removeGuardian } from "./lifecycle.ts";
 import { handleMessage } from "./messages.ts";
 import {
-  addGuardian, connectSocket, disconnectSocket, newSession, removeGuardian,
-} from "./lifecycle.ts";
-import { CLOSE, type RoomEvent, type RoomState, type Session, type SocketRef, type StepEnv, type StepOut } from "./state.ts";
+  CLOSE, type Effect, type RoomEvent, type RoomState, type Session, type SocketRef, type StepEnv, type StepOut,
+} from "./state.ts";
 const none = (state: RoomState): StepOut => ({ state, effects: [] });
+const out = (s: Session, effects: readonly Effect[]): StepOut => ({ state: s, effects });
 function withSession(state: RoomState, run: (s: Session) => StepOut): StepOut {
   return state === null ? none(null) : run(state);
 }
@@ -16,21 +18,43 @@ function rejectSocket(socket: SocketRef): StepOut {
 function step(state: RoomState, event: RoomEvent, env: StepEnv): StepOut {
   switch (event.kind) {
     case "init":
-      return { state: newSession(event.meta, event.guardians), effects: [] };
+      return out(newSession(event.meta, event.guardians), []);
     case "add_guardian":
-      return withSession(state, (s) => { const r = addGuardian(s, event.guardian); return { state: r.session, effects: r.effects }; });
+      return withSession(state, (s) => { const r = addGuardian(s, event.guardian, env); return out(r.session, r.effects); });
     case "remove_guardian":
-      return withSession(state, (s) => { const r = removeGuardian(s, event.gid); return { state: r.session, effects: r.effects }; });
+      return withSession(state, (s) => { const r = removeGuardian(s, event.gid); return out(r.session, r.effects); });
     case "connect":
-      return state === null ? rejectSocket(event.socket) : withSession(state, (s) => { const r = connectSocket(s, event.socket, env); return { state: r.session, effects: r.effects }; });
+      return state === null ? rejectSocket(event.socket) : withSession(state, (s) => { const r = connectSocket(s, event.socket, env); return out(r.session, r.effects); });
     case "disconnect":
-      return withSession(state, (s) => ({ state: s, effects: disconnectSocket(s, event.socket, env) }));
+      return withSession(state, (s) => out(s, disconnectSocket(s, event.socket, env)));
     case "message":
-      return state === null ? rejectSocket(event.socket) : withSession(state, (s) => handleMessage(s, event.socket, event.raw, env));
+      return state === null ? rejectSocket(event.socket) : handleMessage(state, event.socket, event.raw, env);
+    case "telegram_result":
+      return withSession(state, (s) => resultOf(s, event, env));
+    case "alarm":
+      return withSession(state, (s) => { const r = windowEnd(s, env); return out(r.session, r.effects); });
     default:
       return none(state);
   }
 }
+function resultOf(s: Session, event: Extract<RoomEvent, { kind: "telegram_result" }>, env: StepEnv): StepOut {
+  if (!event.ok) return none(s);
+  const r = confirm(s, event.gid, event.alertId, "telegram", env);
+  return out(r.session, r.effects);
+}
+// Socket effects go before Telegram requests (R10.6); the alarm follows the next due time.
+function finish(prev: RoomState, next: StepOut): StepOut {
+  const telegram = next.effects.filter((e) => e.kind === "telegram_taar");
+  const rest = next.effects.filter((e) => e.kind !== "telegram_taar");
+  const alarm = alarmEffect(prev, next.state);
+  return { ...next, effects: [...rest, ...(alarm ? [alarm] : []), ...telegram] };
+}
+function alarmEffect(prev: RoomState, next: RoomState): Effect | null {
+  if (next === null) return null;
+  const fresh = prev === null || prev.meta.sessionId !== next.meta.sessionId;
+  const at = nextAlarmAt(next);
+  return fresh || nextAlarmAt(prev as Session) !== at ? { kind: "set_alarm", at } : null;
+}
 export function roomStep(state: RoomState, event: RoomEvent, env: StepEnv): StepOut {
-  return step(state, event, env);
+  return finish(state, step(state, event, env));
 }

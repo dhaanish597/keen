@@ -2,6 +2,7 @@
 import { redact } from "@keen/engine";
 import type { ClientMessage, ServerMessage } from "@keen/engine/switchboard";
 import { TRANSCRIPT_MAX } from "@keen/engine/switchboard";
+import { onAlertMessage } from "./alerts.ts";
 import { parseClientMessage } from "./roles.ts";
 import {
   CLOSE, MAX_INVALID, MAX_PER_MINUTE, hasSocket,
@@ -18,7 +19,7 @@ export function bumpStats(stats: SocketStats, now: number, valid: boolean): Sock
 }
 const reply = (socket: SocketRef, message: ServerMessage): Effect => ({ kind: "send", to: { socket: socket.id }, message });
 const closeSocket = (socket: SocketRef, code: number): Effect => ({ kind: "close", to: { socket: socket.id }, code });
-export type Handled = Readonly<{ session: Session; effects: readonly Effect[] }>;
+import type { Handled } from "./alerts.ts";
 /** Sends to every guardian that has an open socket. Telegram-only guardians get nothing here. */
 export function toOpenGuardians(session: Session, env: StepEnv, message: ServerMessage): Effect[] {
   return session.guardians.filter((g) => hasSocket(env.sockets, g.gid)).map((g) => ({ kind: "send", to: { gid: g.gid }, message }));
@@ -32,14 +33,12 @@ function onVerdict(session: Session, m: Extract<ClientMessage, { type: "verdict"
   const message: ServerMessage = { type: "verdict", id: m.id, at: env.now, verdict: m.verdict };
   return { session: { ...session, verdict: m.verdict }, effects: toOpenGuardians(session, env, message) };
 }
-export type Dispatch = (session: Session, socket: SocketRef, message: ClientMessage, env: StepEnv) => Handled | null;
-/** Later tasks add alert, hangup, ack and end handling through this table. */
-export const EXTRA_HANDLERS: { current: Dispatch } = { current: () => null };
-function dispatch(session: Session, socket: SocketRef, message: ClientMessage, env: StepEnv): Handled {
+function dispatch(session: Session, _socket: SocketRef, message: ClientMessage, env: StepEnv): Handled {
   switch (message.type) {
     case "utterance": return onUtterance(session, message, env);
     case "verdict": return onVerdict(session, message, env);
-    default: return EXTRA_HANDLERS.current(session, socket, message, env) ?? { session, effects: [] };
+    case "alert": return onAlertMessage(session, message, env);
+    default: return { session, effects: [] };
   }
 }
 export function handleMessage(session: Session, socket: SocketRef, raw: string, env: StepEnv): StepOut {
