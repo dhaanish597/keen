@@ -1,7 +1,7 @@
 // The room reducer. Pure: no I/O, no clock, no randomness. The Durable Object class loads state,
 // calls `roomStep`, saves the new state and performs the effects (D23, design).
 import { confirm, nextAlarmAt, windowEnd } from "./alerts.ts";
-import { addGuardian, connectSocket, disconnectSocket, newSession, removeGuardian } from "./lifecycle.ts";
+import { addGuardian, connectSocket, disconnectSocket, endEffects, newSession, removeGuardian } from "./lifecycle.ts";
 import { liveFor, telegramHangup } from "./hangup.ts";
 import { handleMessage } from "./messages.ts";
 import {
@@ -19,7 +19,7 @@ function rejectSocket(socket: SocketRef): StepOut {
 function step(state: RoomState, event: RoomEvent, env: StepEnv): StepOut {
   switch (event.kind) {
     case "init":
-      return out(newSession(event.meta, event.guardians), []);
+      return out(newSession(event.meta, event.guardians), state === null ? [] : endEffects("replaced"));
     case "add_guardian":
       return withSession(state, (s) => { const r = addGuardian(s, event.guardian, env); return out(r.session, r.effects); });
     case "remove_guardian":
@@ -38,7 +38,8 @@ function step(state: RoomState, event: RoomEvent, env: StepEnv): StepOut {
     case "live_for":
       return { state, effects: [], reply: state === null ? { kind: "live_for", value: null } : liveFor(state, event.gid, env) };
     case "alarm":
-      return withSession(state, (s) => { const r = windowEnd(s, env); return out(r.session, r.effects); });
+      return withSession(state, (s) => (env.now >= s.meta.expiresAt ? { state: null, effects: endEffects("expired") }
+        : (({ session, effects }) => out(session, effects))(windowEnd(s, env))));
     default:
       return none(state);
   }

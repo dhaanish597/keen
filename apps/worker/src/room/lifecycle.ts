@@ -74,3 +74,11 @@ export function disconnectSocket(session: Session, socket: SocketRef, env: StepE
   if (guardian === undefined || hasSocket(env.sockets, guardian.gid)) return [];
   return [presence(guardian, "left")];
 }
+/** Ends the session: tell everyone, close every socket, wipe storage (R15.1). */
+export function endEffects(reason: "station" | "replaced" | "expired"): Effect[] {
+  return [
+    { kind: "send", to: "all", message: { type: "session_ended", reason } },
+    { kind: "close", to: "all", code: CLOSE.normal },
+    { kind: "delete_all" }, // the class deletes the alarm first, then calls storage.deleteAll()
+  ];
+}

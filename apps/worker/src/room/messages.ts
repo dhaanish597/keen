@@ -4,6 +4,7 @@ import type { ClientMessage, ServerMessage } from "@keen/engine/switchboard";
 import { TRANSCRIPT_MAX } from "@keen/engine/switchboard";
 import { confirm, onAlertMessage } from "./alerts.ts";
 import { onStationAck, requestHangup } from "./hangup.ts";
+import { endEffects } from "./lifecycle.ts";
 import { parseClientMessage } from "./roles.ts";
 import {
   CLOSE, MAX_INVALID, MAX_PER_MINUTE, hasSocket,
@@ -63,6 +64,7 @@ export function handleMessage(session: Session, socket: SocketRef, raw: string, 
     return { state: session, effects: [statsEffect, ...effects, closeSocket(socket, CLOSE.policy)] };
   }
   if (!parsed.ok) return { state: session, effects: [statsEffect, reply(socket, { type: "error", code: parsed.code })] };
+  if (parsed.message.type === "end_session") return { state: null, effects: [statsEffect, ...endEffects("station")] };
   const handled = dispatch(session, socket, parsed.message, env);
   return { state: handled.session, effects: [statsEffect, ...handled.effects] };
 }
