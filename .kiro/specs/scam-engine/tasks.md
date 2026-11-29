@@ -85,7 +85,7 @@ task 11.6 waits for it.
   - [x] 6.2 Property P05: fusion is commutative
     - `packages/engine/test/engine/p05-fusion-commutative.test.ts`, test name `P05 · R6.3 …`
     - _Requirements: 6.1, 6.2, 6.3_
-  - [ ] 6.3 Property P06 (sets): fusion is idempotent
+  - [x] 6.3 Property P06 (sets): fusion is idempotent
     - `packages/engine/test/engine/p06-fusion-idempotent.test.ts`, test name `P06 · R6.3 …`
     - _Requirements: 6.3_
   - [ ] 6.4 Property P23: fusion is associative
