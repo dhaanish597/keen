@@ -89,7 +89,7 @@ the red-team run. Budget: about 1.5 days for one builder.
       in docs/DECISIONS.md. Commit scope `docs`
     - _Requirements: all property-backed criteria_
 
-- [ ] 4. Red-team agent
+- [x] 4. Red-team agent
   - [x] 4.1 Candidates folder and validator
     - Test first on fixture folders: schema, `cand-` IDs, PII change, overlap with `data/all/` by
       hash, duplicate IDs; messages without text. Add `packages/corpus/candidates/README.md` and
@@ -105,7 +105,7 @@ the red-team run. Budget: about 1.5 days for one builder.
     - Files: `.kiro/agents/red-team-scammer.json`, `.kiro/agents/prompts/red-team-scammer.md`,
       `packages/corpus/families/*.md`
     - _Requirements: 8.1, 8.2, 8.3, 8.4_
-  - [ ] 4.3 Headless run and docs (owner runs)
+  - [x] 4.3 Headless run and docs (owner runs)
     - Document the command in docs/KIRO.md; run one round; check that a write outside the allowed
       paths is denied (ask the agent to write `docs/x.md` once and record the denial); owner
       reviews and commits the report and candidates

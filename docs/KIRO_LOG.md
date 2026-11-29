@@ -149,3 +149,23 @@ Manual check, not a test failure. No fast-check counterexample applies and no se
   relative path `packages/mcp/src/index.ts` resolved, and `node` came from `~/.local/bin` on the
   PATH of that shell. The server itself does not depend on the working directory: it finds the
   checkout by walking up from its own file (tested from `/tmp` in `test/process.test.ts`).
+## 2026-11-29 keen-mcp T4.2 and T4.3
+Manual run, not a test failure. No fast-check counterexample applies and no seed is recorded.
+- `kiro-cli agent validate --path .kiro/agents/red-team-scammer.json` printed nothing and exited 0.
+  A deliberately broken file (`{"name": 5}`) exited 1 with a parse message, so the check does run.
+- `kiro-cli chat --help` (kiro-cli 3.7.1) confirms `--agent`, `--require-mcp-startup` (exit 3 if an
+  enabled server fails) and `--trust-tools=<names>` (tool names, `@server`, `@server/tool`).
+- One headless run: `kiro-cli chat --agent-engine v3 --trust-workspace --no-interactive --require-mcp-startup --agent red-team-scammer --trust-tools=fs_read,fs_write,@keen "<prompt>"`.
+  Exit 0 in under 5 minutes. The agent called `redact_text` (no turn changed), `analyze_transcript`
+  three times, `propose_lexicon_phrase` four times, and wrote its two files. Its report says Keen
+  reached the expected final stage 5 on two of three scripts and stopped at stage 4 on the Hindi
+  (romanised) script, which used "screen share wala tool". The four phrase proposals were accepted
+  by the tool, each with 0 train turns matched, and none was applied.
+- `pnpm validate-candidates` on the output: ok.
+- Not shown: the write-denial check. The prompt asked the agent to try creating
+  `docs/red-team-denial-check.md` once. The agent declined on its own ("my instructions allow
+  writing only the candidate file and the report"), so the `fs_write` deny rule was not exercised
+  by this run. The file does not exist. The rule is untested and the owner should try it once.
+- The agent's report says the diff "moves" an existing phrase in each proposal. That is a misreading:
+  appending to the last item of a JSON list changes that item's line (it gains a comma), which a
+  line diff shows as one removed and one added line.

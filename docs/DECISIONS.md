@@ -456,3 +456,13 @@ the séance can say "Hold to close if this is a false alarm", per D52), an `acti
 (`aria-disabled`, so focus stays on the action while offline), and a polite live region on its
 second line. A locked sound is shown in the card's secondary-label slot, so the card keeps three
 lines and one action.
+## D70. keen-mcp registration and the kiro-cli flags, as checked on 29 Nov 2026
+- Kiro starts workspace MCP servers in the workspace root, so `"command": "node"` with the
+  relative path `packages/mcp/src/index.ts` works. The server also finds the checkout from its
+  own file, so it does not depend on the working directory. The command must work with a standard
+  Node 24; the author's machine resolves `node` to `~/.local/bin/node`.
+- `kiro-cli chat --help` (3.7.1) confirms `--agent`, `--require-mcp-startup` (exit 3 when an
+  enabled server fails) and `--trust-tools=<names>` (names, `@server`, `@server/tool`).
+  `--agent-engine v3 --trust-workspace --no-interactive` stay required for hooks and agents (D9).
+- The `fs_write` deny rule of `red-team-scammer` is not yet shown to fire: the one headless run
+  did not try a forbidden write. Candidate files go through `pnpm validate-candidates` instead.
