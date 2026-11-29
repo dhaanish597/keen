@@ -47,8 +47,8 @@ describe("Telegram API client (R10.6, R18.3)", () => {
     await client((async () => okResponse({ ok: false, description: "chat 777 secret text" }, 403)) as unknown as typeof fetch, logs).sendMessage(777, "secret text");
     await client((async () => { throw new Error(`boom ${TOKEN} 777`); }) as unknown as typeof fetch, logs).sendMessage(777, "secret text");
     expect(logs).toHaveLength(2);
-    expect(logs[0]).toEqual(["telegram request failed", { method: "sendMessage", status: 403 }]);
-    expect(logs[1]).toEqual(["telegram request failed", { method: "sendMessage", status: 0 }]);
+    expect(logs[0]).toEqual([{ event: "telegram_failed", provider: "telegram", route: "sendMessage", status: 403 }]);
+    expect(logs[1]).toEqual([{ event: "telegram_failed", provider: "telegram", route: "sendMessage", status: 0 }]);
     const text = JSON.stringify(logs);
     for (const secret of [TOKEN, "777", "secret text", "boom"]) expect(text).not.toContain(secret);
   });

@@ -1,5 +1,6 @@
 // Minimal Telegram Bot API client. It never throws, gives up after 2.5 s so a slow Telegram cannot
-// hold the station (R10.6), and logs only the method and HTTP status (R18.3).
+// hold the station (R10.6), and logs only the method and HTTP status (R18.3), as a closed `telegram_failed` event.
+import { log, type LogEvent } from "../log.ts";
 export const TELEGRAM_TIMEOUT_MS = 2500;
 export type InlineButton = Readonly<{ text: string } & ({ url: string } | { callback_data: string })>;
 export type InlineKeyboard = Readonly<{ inline_keyboard: readonly (readonly InlineButton[])[] }>;
@@ -11,11 +12,11 @@ type Options = Readonly<{
   token: string;
   fetchFn?: typeof fetch;
   timeoutMs?: number;
-  log?: (...args: unknown[]) => void;
+  log?: (event: LogEvent) => void;
 }>;
 async function call(options: Options, method: string, body: Record<string, unknown>): Promise<TelegramResult> {
   const fetchFn = options.fetchFn ?? fetch;
-  const log = options.log ?? console.warn;
+  const write = options.log ?? ((event: LogEvent) => log(event));
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), options.timeoutMs ?? TELEGRAM_TIMEOUT_MS);
   let status = 0;
@@ -29,10 +30,10 @@ async function call(options: Options, method: string, body: Record<string, unkno
     status = response.status;
     const parsed: unknown = await response.json().catch(() => null);
     const ok = response.status === 200 && typeof parsed === "object" && parsed !== null && (parsed as { ok?: unknown }).ok === true;
-    if (!ok) log("telegram request failed", { method, status });
+    if (!ok) write({ event: "telegram_failed", provider: "telegram", route: method, status });
     return { ok };
   } catch {
-    log("telegram request failed", { method, status });
+    write({ event: "telegram_failed", provider: "telegram", route: method, status });
     return { ok: false };
   } finally {
     clearTimeout(timer);

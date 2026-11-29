@@ -17,6 +17,16 @@ describe("LogEventSchema (R7.4)", () => {
     expect(LogEventSchema.safeParse(event).success).toBe(true);
   });
 
+  it("accepts a bad-row event with a random tombstone id, and rejects an id that is free text", () => {
+    expect(LogEventSchema.safeParse({ event: "tombstone_bad_row", id: "Ab3_-Zx9Kq2L" }).success).toBe(true);
+    expect(LogEventSchema.safeParse({ event: "tombstone_bad_row", id: `${MARKER} some text` }).success).toBe(false);
+  });
+  it("tombstone_bad_row is an error event", () => {
+    const seen: string[] = [];
+    log({ event: "tombstone_bad_row", id: "Ab3_-Zx9Kq2L" }, (_line, event) => void seen.push(event));
+    expect(seen).toEqual(["tombstone_bad_row"]);
+    expect(LOG_EVENTS).toContain("tombstone_bad_row");
+  });
   it("rejects an unknown field, so a message or body cannot ride along", () => {
     expect(LogEventSchema.safeParse({ event: "unhandled", message: MARKER }).success).toBe(false);
     expect(LogEventSchema.safeParse({ event: "unhandled", body: MARKER }).success).toBe(false);

@@ -69,12 +69,13 @@ deadline; leave a day to fix what they find.
       pattern and error name only (a `JSON.parse` error with a marker never reaches the sink)
     - Files: `apps/worker/src/log.ts`, `apps/worker/src/app.ts`, `apps/worker/test/log.test.ts`
     - _Requirements: 7.4, 7.6_
-  - [ ] 3.2 Move every `console.*` call to `log` and property P59
+  - [x] 3.2 Move every `console.*` call to `log` and property P59
     - Replace the calls in `src/` (app, stations, room, session-room, telegram, ai, telemetry,
       routes); property P59 across all routes with injected provider and D1 failures
     - Partly done (29 Nov 2026): property P59 is in `apps/worker/test/log.prop.test.ts` and passes; `app.ts` and
-      `routes/lab.ts` use `log()`. Not ticked: 16 `console.*` calls in files other lanes own are still there, each
-      listed with a reason in `scripts/boundaries-allow.json`; deleting an entry is the checklist for this task
+      `routes/lab.ts` use `log()`. Finished (29 Nov 2026, privacy audit L6): the remaining 14 calls now use `log()` (new closed
+      event `tombstone_bad_row` with a random `id` field), their `scripts/boundaries-allow.json` entries are gone, and
+      `apps/worker/test/log-sites.test.ts` fails on any `console.` call outside `log.ts`
     - Files: those modules, `apps/worker/test/log.prop.test.ts`
     - _Requirements: 7.4, 7.5_
   - [ ] 3.3 Invocation log check (owner)

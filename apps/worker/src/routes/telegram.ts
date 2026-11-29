@@ -3,6 +3,7 @@
 // cost no subrequest. Nothing here logs an update, a chat id or caller text.
 import { Hono } from "hono";
 import type { AppEnv } from "../app.ts";
+import { log } from "../log.ts";
 import type { Lang } from "@keen/engine";
 import { constantTimeEqual } from "../signing/hmac.ts";
 import { readPairingCode } from "../signing/pairing-code.ts";
@@ -35,7 +36,7 @@ async function onStop(deps: Deps, a: Extract<UpdateAction, { kind: "stop" }>): P
   if (rows.length === 0) return text(a.chatId, a.lang, "taar.telegram.help");
   const names: string[] = [];
   for (const row of rows) {
-    await deps.rooms.removeGuardian(liveRoom(row.stationId), row.id).catch(() => console.error("room call failed"));
+    await deps.rooms.removeGuardian(liveRoom(row.stationId), row.id).catch(() => log({ event: "room_call_failed", kind: "remove_guardian" }));
     const station = await deps.repo.getStation(row.stationId);
     if (station !== null) names.push(station.nickname);
   }

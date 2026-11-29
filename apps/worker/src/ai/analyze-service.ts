@@ -4,6 +4,7 @@
 import { AnalyzeResponseSchema } from "@keen/engine";
 import type { AnalyzeRequest, AnalyzeResponse } from "@keen/engine";
 import { analyzeChecks, modelCallChecks } from "../limits/policy.ts";
+import { log } from "../log.ts";
 import type { CounterStore } from "../limits/counter-store.ts";
 import { toTelemetryRows, writeTelemetry } from "../telemetry/index.ts";
 import type { AppDeps } from "./app-deps.ts";
@@ -31,7 +32,7 @@ function lexiconResponse(latencyMs: number): AnalyzeResponse {
 export function validResponseOrLexicon(response: AnalyzeResponse, latencyMs: number): AnalyzeResponse {
   const parsed = AnalyzeResponseSchema.safeParse(response);
   if (parsed.success) return parsed.data;
-  console.error("response_invalid", { route: "analyze" });
+  log({ event: "response_invalid", route: "analyze" });
   return lexiconResponse(latencyMs);
 }
 function sessionBudget(store: CounterStore, sessionId: string, now: number): CallBudget {
@@ -40,7 +41,7 @@ function sessionBudget(store: CounterStore, sessionId: string, now: number): Cal
       try {
         return (await store.tryConsume(modelCallChecks(sessionId, now))).every((ok) => ok);
       } catch {
-        console.error("limits_unavailable", { route: "analyze", check: "model_calls" });
+        log({ event: "limits_unavailable", route: "analyze", kind: "model_calls" });
         return false;
       }
     },
@@ -48,7 +49,7 @@ function sessionBudget(store: CounterStore, sessionId: string, now: number): Cal
 }
 function record(call: AnalyzeCall, attempts: readonly Attempt[]): void {
   for (const a of attempts) {
-    if (!a.ok) console.warn("analyze_attempt", { route: "analyze", provider: a.provider, model: a.model, outcome: a.outcome, latencyMs: a.latencyMs });
+    if (!a.ok) log({ event: "analyze_attempt", route: "analyze", provider: a.provider, model: a.model, outcome: a.outcome, latencyMs: a.latencyMs });
   }
   call.waitUntil(writeTelemetry(call.env.DB, toTelemetryRows(attempts, call.now)));
 }
@@ -56,7 +57,7 @@ async function admitted(call: AnalyzeCall, store: CounterStore): Promise<boolean
   try {
     return (await store.tryConsume(analyzeChecks(call.sessionId, call.client, call.now)))[0] === true;
   } catch {
-    console.error("limits_unavailable", { route: "analyze", check: "rate" });
+    log({ event: "limits_unavailable", route: "analyze", kind: "rate" });
     return "unavailable";
   }
 }

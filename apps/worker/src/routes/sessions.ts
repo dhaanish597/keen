@@ -2,6 +2,7 @@
 import { SessionCreateRequestSchema } from "@keen/engine/switchboard";
 import { Hono } from "hono";
 import type { AppEnv } from "../app.ts";
+import { log } from "../log.ts";
 import type { GuardianSeed, RoomMeta } from "../room/state.ts";
 import { newGuardianId, newSessionId } from "../signing/ids.ts";
 import { type Role, signToken } from "../signing/tokens.ts";
@@ -27,7 +28,7 @@ async function guardiansOf(deps: Deps, stationId: string): Promise<readonly Guar
   try {
     return await deps.repo.listGuardians(stationId);
   } catch {
-    console.error("guardian lookup failed"); // the call still starts; the station shows family unreachable
+    log({ event: "guardian_lookup_failed" }); // the call still starts; the station shows family unreachable
     return [];
   }
 }

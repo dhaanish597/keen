@@ -3,6 +3,7 @@
 import { AnalyzeRequestSchema, redactWindow } from "@keen/engine";
 import type { AnalyzeRequest } from "@keen/engine";
 import { verifyToken } from "../signing/tokens.ts";
+import { log } from "../log.ts";
 import type { TokenClaims } from "../signing/tokens.ts";
 import { AI_CONFIG } from "./config.ts";
 import { MESSAGES } from "./messages.ts";
@@ -17,7 +18,7 @@ export async function authenticateStation(
   const token = BEARER.exec(header ?? "")?.[1];
   if (token === undefined) return null;
   if (hmacKey === undefined || hmacKey === "") {
-    console.error("analyze_misconfigured", { route: "analyze", reason: "no_hmac_key" });
+    log({ event: "analyze_misconfigured", route: "analyze", kind: "no_hmac_key" });
     return null;
   }
   const claims = await verifyToken(token, hmacKey, Math.floor(nowMs / 1000));

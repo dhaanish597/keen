@@ -1,5 +1,5 @@
 {
-  "_comment": "Each entry silences one finding of check-boundaries and needs a reason. Console entries shrink as T3.2 moves calls to log().",
+  "_comment": "Each entry silences one finding of check-boundaries and needs a reason. Every console call in the Worker now goes through log(), so there are no console entries.",
   "allow": [
     {
       "file": "apps/web/src/health.ts",
@@ -132,66 +132,6 @@
       "function": "call",
       "rule": "boundary",
       "reason": "Only the boolean ok of Telegram's answer is compared; no field of it is used."
-    },
-    {
-      "file": "apps/worker/src/ai/analyze-input.ts",
-      "function": "authenticateStation",
-      "rule": "console",
-      "reason": "Not yet moved to log() (ops-hardening T3.2). The line writes a fixed event name and no request content; the owning lane migrates it."
-    },
-    {
-      "file": "apps/worker/src/ai/analyze-service.ts",
-      "function": "admitted",
-      "rule": "console",
-      "reason": "Not yet moved to log() (ops-hardening T3.2). The line writes a fixed event name and no request content; the owning lane migrates it."
-    },
-    {
-      "file": "apps/worker/src/ai/analyze-service.ts",
-      "function": "record",
-      "rule": "console",
-      "reason": "Not yet moved to log() (ops-hardening T3.2). The line writes a fixed event name and no request content; the owning lane migrates it."
-    },
-    {
-      "file": "apps/worker/src/ai/analyze-service.ts",
-      "function": "tryConsume",
-      "rule": "console",
-      "reason": "Not yet moved to log() (ops-hardening T3.2). The line writes a fixed event name and no request content; the owning lane migrates it."
-    },
-    {
-      "file": "apps/worker/src/ai/analyze-service.ts",
-      "function": "validResponseOrLexicon",
-      "rule": "console",
-      "reason": "Not yet moved to log() (ops-hardening T3.2). The line writes a fixed event name and no request content; the owning lane migrates it."
-    },
-    {
-      "file": "apps/worker/src/graveyard/repo.ts",
-      "function": "logBadRow",
-      "rule": "console",
-      "reason": "Not yet moved to log() (ops-hardening T3.2). The line writes a fixed event name and no request content; the owning lane migrates it."
-    },
-    {
-      "file": "apps/worker/src/routes/sessions.ts",
-      "function": "guardiansOf",
-      "rule": "console",
-      "reason": "Not yet moved to log() (ops-hardening T3.2). The line writes a fixed event name and no request content; the owning lane migrates it."
-    },
-    {
-      "file": "apps/worker/src/routes/telegram.ts",
-      "function": "onStop",
-      "rule": "console",
-      "reason": "Not yet moved to log() (ops-hardening T3.2). The line writes a fixed event name and no request content; the owning lane migrates it."
-    },
-    {
-      "file": "apps/worker/src/telegram/client.ts",
-      "function": "call",
-      "rule": "console",
-      "reason": "Not yet moved to log() (ops-hardening T3.2). The line writes a fixed event name and no request content; the owning lane migrates it."
-    },
-    {
-      "file": "apps/worker/src/telemetry/writer.ts",
-      "function": "writeTelemetry",
-      "rule": "console",
-      "reason": "Not yet moved to log() (ops-hardening T3.2). The line writes a fixed event name and no request content; the owning lane migrates it."
     },
     {
       "file": "apps/web/src/graveyard/client.ts",

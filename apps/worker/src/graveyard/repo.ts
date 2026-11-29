@@ -1,6 +1,7 @@
 // D1 repository for tombstones (replay-graveyard 8.1, 8.4, 10.1). Every row read is parsed again with
 // `TombstoneSchema`; a row that fails is skipped and reported by id only, never by content.
 import { TOMBSTONE_LIMITS, TombstoneSchema, type Tombstone } from "@keen/engine";
+import { log } from "../log.ts";
 export type Page = Readonly<{ tombstones: readonly Tombstone[]; nextCursor: string | null }>;
 export interface TombstoneRepo {
   /** Stores a new submission. Always pending. */
@@ -40,7 +41,7 @@ function parseRows(rows: readonly Sql[], onBadRow: (id: string) => void): readon
     return [];
   });
 }
-const logBadRow = (id: string): void => console.error("tombstone_bad_row", { id });
+const logBadRow = (id: string): void => log({ event: "tombstone_bad_row", id });
 const CURSOR = /^(\d{4}-\d{2}-\d{2})\.([A-Za-z0-9_-]{12})$/;
 const APPROVED_FIRST = `SELECT ${COLUMNS} FROM tombstones WHERE status = 'approved'
   ORDER BY approved_day DESC, id DESC LIMIT ?1`;

@@ -1,4 +1,5 @@
 import { TelemetryRowSchema } from "./rows.ts";
+import { errorKind, log } from "../log.ts";
 import type { TelemetryRow } from "./rows.ts";
 const INSERT = `INSERT INTO telemetry (ts, route, provider, model, latency_ms, ok, degraded, retry, outcome)
   VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)`;
@@ -15,6 +16,6 @@ export async function writeTelemetry(db: D1Database, rows: readonly TelemetryRow
       ),
     );
   } catch (error) {
-    console.error("telemetry_failed", { route: "analyze", kind: error instanceof Error ? error.name : "unknown" });
+    log({ event: "telemetry_failed", route: "analyze", kind: errorKind(error) });
   }
 }
