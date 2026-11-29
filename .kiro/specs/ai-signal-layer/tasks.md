@@ -83,7 +83,7 @@ guardian-switchboard depends on tasks 4.3 and 4.4 here.
     - Files: `apps/worker/migrations/0001_telemetry.sql`, `0002_rate_limits.sql`,
       `apps/worker/test/support/sqlite-d1.ts`, `apps/worker/test/migrations.test.ts`
     - _Requirements: 6.4, 7.1_
-  - [ ] 4.4 Limits: policy, client key, memory and D1 stores
+  - [x] 4.4 Limits: policy, client key, memory and D1 stores
     - Test first: UTC window flooring, HMAC client key (no raw IP stored), atomic upsert refusal;
       property P19 on both stores with generated keys, limits and timestamps
     - Files: `apps/worker/src/limits/{policy,client-key,counter-store,d1-counter-store,memory-counter-store}.ts`,

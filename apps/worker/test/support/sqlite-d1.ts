@@ -43,19 +43,26 @@ export type SqliteD1 = Readonly<{ db: D1Database; raw: RawSqlite }>;
 export async function createSqliteD1(): Promise<SqliteD1> {
   const mod = (await import(/* @vite-ignore */ NODE_SQLITE)) as { DatabaseSync: new (path: string) => RawSqlite };
   const raw = new mod.DatabaseSync(":memory:");
+  // D1 runs one batch at a time per database; a queue gives the same order here.
+  let queue: Promise<unknown> = Promise.resolve();
+  const runBatch = async (statements: readonly Statement[]) => {
+    raw.exec("BEGIN");
+    try {
+      const out = [];
+      for (const statement of statements) out.push(await statement.run());
+      raw.exec("COMMIT");
+      return out;
+    } catch (error) {
+      raw.exec("ROLLBACK");
+      throw error;
+    }
+  };
   const db = {
     prepare: (sql: string) => new Statement(raw, sql),
-    async batch(statements: readonly Statement[]) {
-      raw.exec("BEGIN");
-      try {
-        const out = [];
-        for (const statement of statements) out.push(await statement.run());
-        raw.exec("COMMIT");
-        return out;
-      } catch (error) {
-        raw.exec("ROLLBACK");
-        throw error;
-      }
+    batch(statements: readonly Statement[]) {
+      const next = queue.then(() => runBatch(statements));
+      queue = next.catch(() => undefined);
+      return next;
     },
   };
   return { db: db as unknown as D1Database, raw };

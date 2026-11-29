@@ -1,0 +1,33 @@
+// The numbers behind the rate limits (requirements 6 and 9) and the helpers that turn them into checks.
+import type { LimitCheck } from "./counter-store.ts";
+export type LimitSpec = Readonly<{ limit: number; windowMs: number | null }>;
+export const LIMITS = {
+  analyzePerSessionMinute: { limit: 30, windowMs: 60_000 },
+  analyzePerIpDay: { limit: 600, windowMs: 86_400_000 },
+  // The whole life of a sessionId, not a UTC day: 00:00 UTC is 05:30 IST, inside the hours people take calls.
+  modelCallsPerSession: { limit: 40, windowMs: null },
+  labPerIpHour: { limit: 60, windowMs: 3_600_000 },
+} as const satisfies Record<string, LimitSpec>;
+// A whole-session row is deleted by the daily cron this long after it was created (requirement 6.7).
+export const SESSION_ROW_TTL_MS = 2 * 86_400_000;
+// UTC floor of `now` to a multiple of the window; 0 for a whole-session counter.
+export function windowStart(now: number, windowMs: number | null): number {
+  return windowMs === null ? 0 : Math.floor(now / windowMs) * windowMs;
+}
+export function buildCheck(key: string, spec: LimitSpec, now: number): LimitCheck {
+  const start = windowStart(now, spec.windowMs);
+  const expiresAt = spec.windowMs === null ? now + SESSION_ROW_TTL_MS : start + spec.windowMs;
+  return { key, windowStart: start, limit: spec.limit, expiresAt };
+}
+export function analyzeChecks(sessionId: string, client: string, now: number): readonly LimitCheck[] {
+  return [
+    buildCheck(`sess-min:${sessionId}`, LIMITS.analyzePerSessionMinute, now),
+    buildCheck(`ip-day:${client}`, LIMITS.analyzePerIpDay, now),
+  ];
+}
+export function modelCallCheck(sessionId: string, now: number): LimitCheck {
+  return buildCheck(`calls:${sessionId}`, LIMITS.modelCallsPerSession, now);
+}
+export function labCheck(client: string, now: number): LimitCheck {
+  return buildCheck(`lab-hr:${client}`, LIMITS.labPerIpHour, now);
+}
