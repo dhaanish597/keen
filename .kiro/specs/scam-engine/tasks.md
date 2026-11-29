@@ -93,7 +93,7 @@ task 11.6 waits for it.
     - _Requirements: 6.3_
 
 - [ ] 7. Risk and stage
-  - [ ] 7.1 `computeRisk`
+  - [x] 7.1 `computeRisk`
     - Test first: `packages/engine/test/engine/risk.test.ts` (credential alone ≥ 70; isolation
       alone ≥ 50; LEGIT discount applied without stage-5 and ignored with one; floors apply at
       confidence 0.1; rounding half up)

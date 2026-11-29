@@ -2,6 +2,7 @@
 // generated on purpose: ids, evidence and confidences come from small pools as well as
 // from the full range.
 import fc from "fast-check";
+import { WeightsSchema, type Weights } from "../../src/config/weights-schema.ts";
 import { fuseAll, type Fused } from "../../src/fusion.ts";
 import {
   SCAM_TYPES,
@@ -47,3 +48,60 @@ export const scamSignal: fc.Arbitrary<Signal> = signalOf(SCAM_TYPES);
 export const signalList: fc.Arbitrary<Signal[]> = fc.array(signal, { maxLength: 20 });
 
 export const fusedSet: fc.Arbitrary<Fused> = signalList.map((signals) => fuseAll(signals));
+
+const points = fc.double({ min: 0, max: 100, noNaN: true });
+const optionalFloor = fc.option(fc.integer({ min: 0, max: 100 }), { nil: undefined });
+
+const COMBINATION_TYPES = {
+  authority_isolation: ["AUTHORITY_CLAIM", "ISOLATION_DEMAND"],
+  isolation_extraction: ["ISOLATION_DEMAND", "PAYMENT_DEMAND"],
+} as const;
+
+function combination(id: keyof typeof COMBINATION_TYPES): fc.Arbitrary<unknown> {
+  return fc.record({
+    id: fc.constant(id),
+    types: fc.constant([...COMBINATION_TYPES[id]]),
+    bonus: points,
+    floor: fc.integer({ min: 0, max: 100 }),
+  });
+}
+
+const extraCombinations = fc.tuple(
+  fc.option(combination("authority_isolation"), { nil: undefined }),
+  fc.option(combination("isolation_extraction"), { nil: undefined }),
+);
+
+const authorityPayment = fc.record({
+  id: fc.constant("authority_payment"),
+  types: fc.constant(["AUTHORITY_CLAIM", "PAYMENT_DEMAND"]),
+  bonus: points,
+  floor: fc.integer({ min: 85, max: 100 }),
+});
+
+const floors = fc.record({
+  CREDENTIAL_REQUEST: fc.integer({ min: 70, max: 100 }),
+  REMOTE_ACCESS: fc.integer({ min: 70, max: 100 }),
+  ISOLATION_DEMAND: fc.integer({ min: 50, max: 100 }),
+  AUTHORITY_CLAIM: optionalFloor,
+  ACCUSATION: optionalFloor,
+  URGENCY_THREAT: optionalFloor,
+  PAYMENT_DEMAND: optionalFloor,
+}, { requiredKeys: ["CREDENTIAL_REQUEST", "REMOTE_ACCESS", "ISOLATION_DEMAND"] });
+
+// Schema-valid weights at and above the hard-rule floors. Checked with WeightsSchema, so a
+// generator that drifts from the schema fails loudly instead of testing nothing.
+export const weights: fc.Arbitrary<Weights> = fc
+  .record({
+    version: fc.constant(1),
+    base: fc.record(Object.fromEntries(SCAM_TYPES.map((t) => [t, points]))),
+    combinations: fc.tuple(authorityPayment, extraCombinations).map(([ap, [a, b]]) =>
+      [ap, a, b].filter((c) => c !== undefined),
+    ),
+    floors,
+    legitDiscount: points,
+    lexiconConfidence: fc.double({ min: 0.01, max: 1, noNaN: true }),
+    llmMinConfidence: fc.constant(0.6),
+    thresholds: fc.constant({ cutIn: { stage: 3, risk: 50 }, keen: { stage: 5, risk: 70 } }),
+    explanationMaxItems: fc.integer({ min: 1, max: 3 }),
+  })
+  .map((raw) => WeightsSchema.parse(raw));

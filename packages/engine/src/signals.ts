@@ -87,3 +87,6 @@ export function parseSignals(values: readonly unknown[]): ParsedSignals {
   }
   return { signals, dropped: values.length - signals.length };
 }
+
+// The types that raise stage 5 (Extraction). Same list as the STAGE_OF table.
+export const STAGE_FIVE_TYPES = ["CREDENTIAL_REQUEST", "REMOTE_ACCESS", "PAYMENT_DEMAND"] as const;
