@@ -28,6 +28,11 @@ export type StationState = Readonly<{
   restored: boolean;
   /** The open keen card came from a snapshot of another session: it shows until held closed. */
   carriedCard: boolean;
+  /**
+   * The stage the snapshot held. It is not shown: an idle station has no live session, so its meter reads 0. It counts
+   * only if a session with the snapshot's own id opens (bugfix-stale-station-snapshot).
+   */
+  carriedStage: Stage;
 }>;
 export type StationEvent =
   | Readonly<{ kind: "session"; sessionId: string | null; guardians: number }>
@@ -70,6 +75,7 @@ export const INITIAL_STATION: StationState = {
   offlineSpeech: false,
   restored: false,
   carriedCard: false,
+  carriedStage: 0,
 };
 export const toSnapshot = (s: StationState): PersistSnapshot => ({
   sessionId: s.sessionId,

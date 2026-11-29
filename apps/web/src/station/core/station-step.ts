@@ -58,11 +58,11 @@ function onHangup(s: StationState, id: string): Next {
   return { state: queueJob({ ...s, hangupPrompt: true }, job), effects: [ack] };
 }
 function onRestore(s: StationState, snapshot: Extract<StationEvent, { kind: "restore" }>["snapshot"]): Next {
-  const stage = Math.max(s.displayedStage, snapshot.displayedStage) as StationState["displayedStage"];
+  // The meter stays at 0: nothing is live yet. The snapshot's stage waits in `carriedStage` for its own session.
   // A line owed at the reload is not spoken later: a restored status other than idle never speaks.
   const status = snapshot.cutIn === "waiting" ? "spoken" : snapshot.cutIn;
   return {
-    state: { ...s, sessionId: snapshot.sessionId, restored: true, displayedStage: stage, cutIn: { status, waitUntil: null, line: null }, keen: snapshot.keen },
+    state: { ...s, sessionId: snapshot.sessionId, restored: true, carriedStage: snapshot.displayedStage, cutIn: { status, waitUntil: null, line: null }, keen: snapshot.keen },
   };
 }
 /**
@@ -71,8 +71,11 @@ function onRestore(s: StationState, snapshot: Extract<StationEvent, { kind: "res
  * card stays on screen, until it is held closed (bugfix-stale-station-snapshot).
  */
 function onSession(s: StationState, e: Extract<StationEvent, { kind: "session" }>): Next {
-  const base = { ...s, sessionId: e.sessionId, reachable: e.guardians, notified: false, joined: false, restored: false };
-  if (!s.restored || (e.sessionId !== null && s.sessionId === e.sessionId)) return { state: base };
+  const base = { ...s, sessionId: e.sessionId, reachable: e.guardians, notified: false, joined: false, restored: false, carriedStage: 0 as const };
+  if (!s.restored) return { state: base };
+  if (e.sessionId !== null && s.sessionId === e.sessionId) {
+    return { state: { ...base, displayedStage: Math.max(s.displayedStage, s.carriedStage) as StationState["displayedStage"] } };
+  }
   const carried = keenCardOpen(s.keen);
   const fresh = { status: "idle", waitUntil: null, line: null } as const;
   return { state: { ...base, displayedStage: 0, risk: 0, cutIn: fresh, keen: carried ? s.keen : NO_KEEN, carriedCard: carried } };

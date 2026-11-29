@@ -403,3 +403,25 @@ alert; the Telegram text for stage 0 had no neutral label; `alertLabelKey` did n
 - Fix: `alertLabelKey` and a 0..5 `AlertStageSchema` (with a labelKey/stage pairing check) in `room-messages.ts`; the station sends
   `event.stage`; the room drops `asStage` clamping and `shownStage`; room state uses -1 for "no alert yet" (stage 0 is a real alert);
   Telegram `taar.telegram.risk`, séance `seance.taar.risk`, `taar.label.risk`; hi and ta drafts are pending.
+## 2026-11-29 bugfix-stale-station-snapshot T4 an idle station still showed the last call's meter after a reload
+Tests first, run on the unfixed code. The real failures:
+```
+P29b (station-idle-restore.test.ts, fast-check)
+{ seed: 1192804396, path: "1:1:1:1:1:1:1", endOnFailure: true }
+Counterexample: [{"sessionId":null,"displayedStage":2,"cutIn":"idle","keen":{"fired":false,"closed":false}},[]]
+Caused by: AssertionError: expected 2 to be +0 // Object.is equality
+examples: restore stage 5 -> "expected 5 to be +0"; runtime.snapshot.test.ts: "expected 5 to be +0" before Start
+e2e (chromium): after closing the keen card and a reload, `meter-live` read "Step 5 of 5: Asking for money or codes"
+```
+- Requirement: bugfix-stale-station-snapshot Expected 6 (new): an idle station with no live session shows stage 0; live-station R7.
+- Decision: the code was wrong. A reload opens no session, so there is no call whose meter could be shown. The requirement for the
+  same-id session did not change: the snapshot's stage still returns for a session with the snapshot's own id.
+- Test models changed, not weakened (each replaced assertion encoded the old behaviour):
+  `runtime.snapshot.test.ts` expected 5 on the idle station before Start, and `station-step.test.ts` "seeds from a restored snapshot and
+  never goes below it" expected 3 with no session; both now expect 0 while idle and 3 for the same session id. The P29 simulation in
+  `station-step.prop.test.ts` starts a new baseline at a reload (the idle meter starts again at 0, as it does at a foreign session) and
+  expects the shown stage to equal the verdicts seen since the reload while idle. Before that change the first P29 run against the fixed
+  code printed `{ seed: 1036767242 ... } Counterexample: [[verdict stage 3, reload]]` with `expected 0 to be greater than or equal to 3`:
+  the old model treated the idle reload as the same call.
+- Fix: `carriedStage` holds the snapshot's stage until a session with that id opens; `StationScreen` draws the stage-5 frame only for an
+  open card or a keen fired in a claimed session.

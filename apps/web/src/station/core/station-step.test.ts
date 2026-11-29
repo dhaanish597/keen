@@ -22,9 +22,10 @@ describe("stationStep: meter", () => {
     expect(state.displayedStage).toBe(4);
     expect(effects.filter((e) => e.kind === "persist")).toHaveLength(2);
   });
-  it("seeds from a restored snapshot and never goes below it", () => {
-    const snapshot = { sessionId: null, displayedStage: 3 as const, cutIn: "spoken" as const, keen: { fired: false, closed: false } };
-    const { state } = run([[{ kind: "restore", snapshot }, 0], [verdictEvent(1), 1]]);
+  it("a restored snapshot shows no meter while idle, and gives its stage to its own session, which never goes below it", () => {
+    const snapshot = { sessionId: "abcdefghijklmnop", displayedStage: 3 as const, cutIn: "spoken" as const, keen: { fired: false, closed: false } };
+    expect(run([[{ kind: "restore", snapshot }, 0]]).state.displayedStage).toBe(0);
+    const { state } = run([[{ kind: "restore", snapshot }, 0], [session(0), 1], [verdictEvent(1), 2]]);
     expect(state.displayedStage).toBe(3);
   });
 });

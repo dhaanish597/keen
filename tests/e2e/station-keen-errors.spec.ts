@@ -65,6 +65,16 @@ test.describe("the keen card and the hang-up prompt through a microphone error a
     await page.mouse.up();
     await expect(page.getByRole("alertdialog")).toHaveCount(0);
   });
+  test("after a reload the idle station shows no meter and no border from the last call (H2, task 4)", async ({ page }) => {
+    await openKeenCard(page);
+    await freezeClock(page);
+    await pointerHold(page, 2_100);
+    await expect(card(page)).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByRole("button", { name: "Start listening" })).toBeVisible();
+    await expect(page.getByTestId("meter-live")).toContainText("Nothing worrying heard yet");
+    await expect(page.locator(".station-frame")).toHaveCSS("border-top-width", "0px");
+  });
   test("a call after a reload gets its own cut-in and keen, even though the last call's keen was closed (H2)", async ({ page }) => {
     await openKeenCard(page);
     await freezeClock(page);

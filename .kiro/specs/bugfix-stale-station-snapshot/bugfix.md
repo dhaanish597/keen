@@ -26,8 +26,17 @@ Requirements touched: live-station R7 (stage never goes down in a session), R8.1
    exactly once (P30) and fires the keen exactly once (P33). With the same id, a restored `spoken` or `fired` status
    still never speaks again.
 
+6. (Follow-up, task 4.) An idle station, one whose snapshot has no live session, shows stage 0 and risk 0: the meter, the rite
+   card, the frame border and the announced stage. The snapshot's stage waits in `carriedStage` and counts only if a session with
+   the snapshot's own id opens. An open keen card (`fired` and not `closed`) is the one thing that stays, and then the screen is
+   the card alone. The spent flags (cut-in `spoken`, keen `fired` and `closed`) are still kept, so a restored line never speaks
+   again for the same session, and a closed keen no longer draws the stage-5 frame on an idle station.
+   Regression property P29b: for any snapshot and any events that open no session, the meter shows 0, nothing speaks, and the card
+   shows only if it was open.
+
 ## Unchanged behaviour
-- With no session event in between, a restored snapshot seeds stage and flags as before, so P29 holds.
+- With no session event in between, a restored snapshot seeds the one-shot flags as before. The stage is held back (item 6) and
+  returns for a session with the same id, so P29 holds within every session.
 - The snapshot holds ids, booleans and the stage only: no transcript, no engine state.
 - `end` still clears the snapshot.
 
@@ -35,5 +44,8 @@ Requirements touched: live-station R7 (stage never goes down in a session), R8.1
 - `apps/web/src/station/useStationRuntime.ts:152`: every runtime, Replay included, passes `window.sessionStorage`.
 - `apps/web/src/station/core/persist.ts:7`: one key, `keen.station.session`.
 - `apps/web/src/station/runtime.ts:100-101`: the snapshot is restored when the runtime is built, before any session.
+- Follow-up (item 6): `station-step.ts` `onRestore` copied the snapshot's stage into `displayedStage`, and `StationScreen.tsx:118`
+  drew the stage-5 frame for any `keen.fired`, so an idle station after a reload still showed the old meter, rite card and border
+  until Start was tapped.
 - `apps/web/src/station/core/station-step.ts:58-63`: `restore` sets `cutIn` and `keen`; `:70`: a `session` event keeps them
   and ignores the id.

@@ -115,7 +115,7 @@ export function StationScreen(props: StationScreenProps) {
   const keenOpen = keenCardOpen(station.keen);
   useAnnounceMessages([...stationMessages(props.listening, view, keenOpen), ...(props.announce ?? [])]);
   return (
-    <StationFrame footer={!keenOpen} stage={station.keen.fired ? 5 : station.displayedStage}>
+    <StationFrame footer={!keenOpen} stage={keenOpen || (station.keen.fired && !station.restored) ? 5 : station.displayedStage}>
       {keenOpen ? (
         <StationKeen hasSecret={props.hasSecret} hangupRequested={station.keenHangup} stopped={props.listening.stoppedOpen} onClose={props.onCloseKeen} />
       ) : (

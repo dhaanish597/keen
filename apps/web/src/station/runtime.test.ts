@@ -144,7 +144,8 @@ describe("runtime persistence and reset", () => {
     const again = createStationRuntime({
       now: () => 9_000, lang: () => "en", room: fakeRoom(), fetchFn: h.fetchFn as unknown as typeof fetch, sessionStorage: h.store, effects: fakeEffects(), newId: () => "xxxxxxxx",
     });
-    expect(again.getView().station.displayedStage).toBe(h.rt.getView().station.displayedStage);
+    // A reload opens no session: the idle station shows no meter of the earlier call (bugfix-stale-station-snapshot, task 4).
+    expect(again.getView().station.displayedStage).toBe(0);
     h.rt.reset();
     expect(h.store.getItem(SESSION_SNAPSHOT_KEY)).toBeNull();
     expect(h.rt.getView()).toMatchObject({ transcript: [], sessionOpen: false });

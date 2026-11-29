@@ -43,7 +43,8 @@ type Speak = Readonly<{ key: string; kind: string; notifiedSince: boolean }>;
 
 /**
  * A reload loses the state and restores the last persisted snapshot, as the station does. A session event with
- * another id than the snapshot's starts a new call (bugfix-stale-station-snapshot): its baseline is fresh.
+ * another id than the snapshot's starts a new call (bugfix-stale-station-snapshot): its baseline is fresh. Until a session
+ * opens, a restored station is idle and shows stage 0 (task 4): `idleMax` is what it shows, from verdicts that arrive anyway.
  */
 function simulate(steps: readonly Step[], drain: boolean): Trace {
   let state: StationState = INITIAL_STATION;
@@ -54,6 +55,8 @@ function simulate(steps: readonly Step[], drain: boolean): Trace {
   let sawCutIn = false;
   let reloadAfterCutIn = false;
   let restoredId: string | null | undefined;
+  let idle = false;
+  let idleMax = 0;
   let callCutIns = 0;
   let cutInEventInCall = false;
   const newCallAt: number[] = [];
@@ -69,7 +72,7 @@ function simulate(steps: readonly Step[], drain: boolean): Trace {
       if (effect.kind === "speak" && effect.job.kind === "cut_in") callCutIns += 1;
     }
     stages.push(state.displayedStage);
-    maxes.push(maxVerdict);
+    maxes.push(idle ? idleMax : maxVerdict);
   };
   const all: readonly Step[] = drain
     ? [...steps, { event: { kind: "tick" }, dt: 100_000 }, ...Array.from({ length: 8 }, (): Step => ({ event: { kind: "speech_done" }, dt: 0 }))]
@@ -81,14 +84,19 @@ function simulate(steps: readonly Step[], drain: boolean): Trace {
       state = INITIAL_STATION;
       notifiedSince = false;
       restoredId = undefined;
+      idle = false;
+      idleMax = 0;
       if (snapshot !== null) {
         restoredId = (snapshot as PersistSnapshot).sessionId;
+        idle = true;
+        newCallAt.push(stages.length); // a reload is not a session: the idle meter starts again at 0
         feed({ kind: "restore", snapshot });
       }
       continue;
     }
     if (event.kind === "verdict") {
       maxVerdict = Math.max(maxVerdict, event.verdict.stage);
+      idleMax = Math.max(idleMax, event.verdict.stage);
       if (event.events.some((x) => x.type === "cut_in")) (sawCutIn = true, cutInEventInCall = true);
     }
     if (event.kind === "session") {
@@ -98,6 +106,7 @@ function simulate(steps: readonly Step[], drain: boolean): Trace {
         newCallAt.push(stages.length);
       }
       restoredId = undefined;
+      idle = false;
     }
     if (event.kind === "notified") notifiedSince = true;
     feed(event);

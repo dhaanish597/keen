@@ -27,7 +27,7 @@ function playCall(t: ReturnType<typeof build>): void {
 describe("a snapshot from an earlier call", () => {
   it("does not silence the cut-in and the keen of a call in a new session", async () => {
     const t = build(OLD, true);
-    expect(t.rt.getView().station.displayedStage).toBe(5);
+    expect(t.rt.getView().station.displayedStage).toBe(0); // idle: no live session, so no restored meter
     await t.rt.port.open("en");
     expect(t.rt.getView().station.displayedStage).toBe(0);
     playCall(t);
