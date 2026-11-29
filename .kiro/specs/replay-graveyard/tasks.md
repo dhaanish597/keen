@@ -169,7 +169,7 @@ if time runs out. Task 8 is blocked. Group 10 is optional.
       "From a Replay" label, day in mono; paging, empty state, retry; axe clean at 360 px
     - Files: `apps/web/src/graveyard/ui/{Tombstone,GraveyardPage}.tsx`, `apps/web/src/index.css`, tests
     - _Requirements: 10.2, 10.3_
-  - [ ] 7.3 Owner CLI
+  - [x] 7.3 Owner CLI
     - Test first with injected `fetch`, `readSecret` and output: list, approve, reject, `--url`;
       missing secret names `keen.GRAVEYARD_ADMIN_TOKEN` and exits 1; prints no secret or URL with a
       token; add `"graveyard"` to root `package.json`
