@@ -32,7 +32,7 @@ line then plays instead.
     - _Requirements: 2.1, 2.3, 2.4, 3.3, 3.4_
 
 - [ ] 3. Sound
-  - [ ] 3.1 Envelope model, limits and the shared audio context
+  - [x] 3.1 Envelope model, limits and the shared audio context
     - Test first: `peakDbfs` on known gains, every `checkSound` rule (peak, attack, first attack,
       duration, phrase count, onset rate, rising pitch); context created only inside a gesture
       handler and shared by station and séance
