@@ -17,9 +17,10 @@ Séance-browser pairing (5.3, 6.3) is the first thing to cut if time runs out; T
 closed pages.
 
 - [ ] 1. Foundations
-  - [ ] 1.1 Catalogue and decisions
+  - [x] 1.1 Catalogue and decisions
     - Add P28 ("An unpaired guardian never receives a taar") to `.kiro/steering/pbt-honesty.md`
       (owner approves the steering change); record the design decisions in docs/DECISIONS.md
+    - Done: P28 was already in the catalogue (cba271d); decisions are D23 to D27 in docs/DECISIONS.md
     - Files: `.kiro/steering/pbt-honesty.md`, `docs/DECISIONS.md`. Commit scope `docs`
     - _Requirements: 6.4, 12.1, 3.4, 11.1_
   - [ ] 1.2 Shared schemas and nickname parsing

@@ -159,3 +159,31 @@ The first case was found by review, the second by property P11 against a one-pas
 as a mutation check (see docs/KIRO_LOG.md).
 Rejected: moving the whole-word check out of PAN and IFSC, which would redact `xabcde1234f`
 inside longer words and break P13.
+## D23. One room per station, and the routes hand it the guardians
+The `SessionRoom` is named `st:<stationId>` for a live call and `demo:<sessionId>` for a Replay.
+A guardian's "is there a call?" lookup and a Telegram "Hang up now" callback find the call by
+station, so D1 stores no session ID and no call time. A second session replaces the first. The
+route reads the guardians from D1 and passes them to `init`, `addGuardian` and `removeGuardian`;
+the room never queries D1, so the reducer stays free of I/O.
+Rejected: a D1 column for the live session ID (it would store call times), and D1 queries inside
+the room.
+## D24. Séance-only guardians poll; they do not hold a standby socket
+A paired séance page asks `GET /api/guardian/live` at most every 20 s while it is visible. One
+visible page costs at most 4,320 requests a day against the 100,000 Worker requests a day on the
+free plan. Telegram covers a closed page.
+Rejected: hibernated standby sockets (reconnect and lifetime handling across sessions for one
+optional channel) and Web Push (D12).
+## D25. The station credential has no expiry and is revoked by deleting the row
+A credential is `HMAC(stationId)` plus a D1 row lookup on every route. Deleting the station row
+revokes it. A lost device means running setup again and re-pairing the family.
+Rejected: expiring credentials, which would silently unpair a parent's station.
+## D26. The relay carries signal types, not evidence
+`RoomVerdictSchema` picks `stage`, `risk`, `cutIn`, `keen` and `explanation` from the engine
+verdict and replaces `signals` with their types. Evidence strings stay on the station, so they do
+not cross the relay twice and every message stays under 4 KB.
+Rejected: sending the full `Verdict`.
+## D27. Signing helpers live in `apps/worker/src/signing/`
+The switchboard spec names `apps/worker/src/auth/`. The parallel-lane assignment gave the
+switchboard lane `signing/` instead, so the credential, key, token and pairing-code modules and
+their tests sit there and the design's `auth/*` paths map one to one. `verifyToken` imports from
+`apps/worker/src/signing/tokens.ts`.
