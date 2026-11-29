@@ -124,6 +124,23 @@ describe("SessionRoom (R8.1, R10.4, R10.6, R15.1)", () => {
     await until(() => ofType(station, "presence").some((m) => m.state === "unpaired"), "presence unpaired");
     expect(await stub.liveFor(SE.gid)).toBeNull();
   });
+  it("isLive is true for the current session only and leaves storage and the alarm alone (seance-view R3.2)", async () => {
+    const stub = room();
+    expect(await stub.isLive(SID)).toBe(false);
+    await stub.init({ meta: meta(), guardians: [SE] });
+    const before = await storedKeys(stub);
+    expect(await stub.isLive(SID)).toBe(true);
+    expect(await stub.isLive(SID2)).toBe(false);
+    expect(await storedKeys(stub)).toEqual(before);
+  });
+  it("a guardian socket gets the séance meta in its snapshot and sees the station's presence (seance-view R3.1)", async () => {
+    const stub = room();
+    await stub.init({ meta: meta(), guardians: [SE] });
+    const guardian = await connect(stub, "guardian", SE.gid);
+    await until(() => ofType(guardian, "snapshot").length === 1, "guardian snapshot");
+    expect(ofType(guardian, "snapshot")[0]).toMatchObject({ seance: { nickname: "Amma", mode: "live", gid: SE.gid } });
+    await until(() => ofType(guardian, "presence").some((m) => m.state === "joined"), "own presence");
+  });
   it("the alarm at expiresAt ends the session, closes every socket and wipes storage", async () => {
     const stub = room();
     await stub.init({ meta: meta(SID, Date.now() + 150), guardians: [SE] });

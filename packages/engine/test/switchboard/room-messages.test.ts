@@ -4,6 +4,7 @@ import {
   ClientMessageSchema,
   MESSAGE_MAX_BYTES,
   RoomVerdictSchema,
+  SeanceMetaSchema,
   ServerMessageSchema,
   toRoomVerdict,
 } from "../../src/switchboard/room-messages.ts";
@@ -73,5 +74,23 @@ describe("ServerMessageSchema (R9.5)", () => {
     const utterances = Array.from({ length: 51 }, (_, i) => ({ type: "utterance", id: `u${i}`, t: i, text: "x" }));
     expect(ServerMessageSchema.safeParse({ type: "snapshot", verdict: null, notified: false, utterances, guardians: [] }).success).toBe(false);
     expect(ServerMessageSchema.safeParse({ type: "alert", alertId: "a", stage: 3, labelKey: "stage.9.plain" }).success).toBe(false);
+  });
+});
+describe("SeanceMetaSchema and the guardian snapshot (seance-view R3.1)", () => {
+  const meta = { nickname: "Amma", mode: "live", gid: "abcdefghijkl", expiresAt: 1_800_000_000_000 };
+  it("parses nickname, mode, gid and expiry, and nothing else", () => {
+    expect(SeanceMetaSchema.parse(meta)).toEqual(meta);
+    expect(SeanceMetaSchema.safeParse({ ...meta, chatId: 5 }).success).toBe(false);
+    expect(SeanceMetaSchema.safeParse({ ...meta, nickname: "" }).success).toBe(false);
+    expect(SeanceMetaSchema.safeParse({ ...meta, nickname: "a".repeat(49) }).success).toBe(false);
+    expect(SeanceMetaSchema.safeParse({ ...meta, mode: "other" }).success).toBe(false);
+    expect(SeanceMetaSchema.safeParse({ ...meta, gid: "short" }).success).toBe(false);
+    expect(SeanceMetaSchema.safeParse({ ...meta, expiresAt: -1 }).success).toBe(false);
+  });
+  it("a snapshot may carry seance, and still parses without it", () => {
+    const base = { type: "snapshot", verdict: null, notified: false, utterances: [], guardians: [] };
+    expect(ServerMessageSchema.safeParse({ ...base, seance: meta }).success).toBe(true);
+    expect(ServerMessageSchema.safeParse(base).success).toBe(true);
+    expect(ServerMessageSchema.safeParse({ ...base, seance: { ...meta, extra: 1 } }).success).toBe(false);
   });
 });

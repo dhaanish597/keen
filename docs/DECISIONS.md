@@ -422,3 +422,10 @@ ui-design lists a drone for the haunted views. A drone before stage 5 adds noise
 the séance plays no sound except the guardian keen (requirement 8.4). Rejected: a quiet drone from
 stage 3. Séance copy and shared strings live in `packages/engine/locales` (the set shared with the
 Worker), so the séance lane adds keys without editing the station's locale files.
+
+## D59. A guardian snapshot lists the family, and presence reaches guardian sockets
+The séance draws one jack lamp per guardian (seance-view 6.1), so a guardian's snapshot now carries
+`guardians` (gid, channel, reachable; never a chat ID) next to `seance: { nickname, mode, gid,
+expiresAt }`. The station snapshot is unchanged and has no `seance`. `presence` goes to every
+guardian with an open socket as well as the station. This changed one assertion in the switchboard
+room test, which had pinned an empty list for guardians.

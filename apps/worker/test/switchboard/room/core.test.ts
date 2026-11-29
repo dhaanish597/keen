@@ -55,7 +55,11 @@ describe("snapshot and presence (R8.5, R9.5)", () => {
     expect(snap?.type).toBe("snapshot");
     expect(snap?.verdict).toEqual(verdictOf(2, 30));
     expect(snap?.utterances).toHaveLength(1);
-    expect(snap?.guardians).toEqual([]);
+    // seance-view R6.1 (D59): a guardian also gets the family list (gid, channel, reachable), for the jack lamps.
+    expect(snap?.guardians).toEqual([
+      { gid: tg(1).gid, channel: "telegram", reachable: true },
+      { gid: se(2).gid, channel: "seance", reachable: true },
+    ]);
     const reconnect = h.connect(sock("st2", "station"));
     const [stationSnap] = sends(reconnect, { socket: "st2" }) as { utterances: unknown[]; guardians: unknown[]; notified: boolean }[];
     expect(stationSnap?.utterances).toEqual([]);

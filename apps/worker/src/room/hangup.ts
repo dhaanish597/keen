@@ -37,3 +37,7 @@ export function liveFor(session: Session, gid: string, env: StepEnv): Reply {
     ? { sessionId: session.meta.sessionId, expiresAt: session.meta.expiresAt } : null;
   return { kind: "live_for", value };
 }
+/** Read-only: true only for the current session before it expires. Never changes state (seance-view R3.2). */
+export function isLive(session: Session, sessionId: string, env: StepEnv): Reply {
+  return { kind: "is_live", value: session.meta.sessionId === sessionId && env.now < session.meta.expiresAt };
+}

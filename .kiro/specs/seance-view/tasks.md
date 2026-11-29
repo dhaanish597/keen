@@ -19,7 +19,7 @@ thing to cut; Telegram covers closed pages. Task group 7 is optional and blocked
       record the design decisions in docs/DECISIONS.md
     - Files: `.kiro/steering/pbt-honesty.md`, `docs/DECISIONS.md`. Commit scope `docs`
     - _Requirements: 4.2, 5.1, 7.3, 8.2_
-  - [ ] 1.2 Room data for the séance (coordinate with the switchboard lane first)
+  - [x] 1.2 Room data for the séance (coordinate with the switchboard lane first)
     - Test first: guardian snapshots carry `seance` with the receiving `gid`, station snapshots do
       not; `presence` reaches guardian sockets without chat IDs; `isLive` answers true only for the
       current session and has no effect without one; `SeanceMetaSchema` and

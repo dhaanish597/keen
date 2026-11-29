@@ -32,6 +32,11 @@ export class SessionRoom extends DurableObject<Env> {
     const reply = (await this.run({ kind: "live_for", gid })).reply;
     return reply?.kind === "live_for" ? reply.value : null;
   }
+  /** Read-only: true for the current session before it expires. Sets no alarm and changes nothing. */
+  async isLive(sessionId: string): Promise<boolean> {
+    const reply = (await this.run({ kind: "is_live", sessionId })).reply;
+    return reply?.kind === "is_live" && reply.value;
+  }
   async telegramHangup(input: { sessionId: string; gid: string; chatId: number }): Promise<"sent" | "offline" | "expired" | "ignored"> {
     const reply = (await this.run({ kind: "telegram_hangup", ...input })).reply;
     return reply?.kind === "hangup" ? reply.result : "expired";

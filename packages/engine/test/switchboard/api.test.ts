@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  GuardianLiveResponseSchema, PairRequestSchema, PairingCodeSchema, SessionCreateRequestSchema,
+  GuardianLiveResponseSchema, PairRequestSchema, SeanceStatusResponseSchema, PairingCodeSchema, SessionCreateRequestSchema,
   SessionCreateResponseSchema, StationCreateRequestSchema,
 } from "../../src/switchboard/api.ts";
 describe("switchboard API schemas", () => {
@@ -29,5 +29,14 @@ describe("switchboard API schemas", () => {
     expect(GuardianLiveResponseSchema.safeParse({ ok: true, live: false }).success).toBe(true);
     expect(GuardianLiveResponseSchema.safeParse({ ok: true, live: true, sessionId: "abcdefghijklmnop", guardianToken: "g", expiresAt: 5 }).success).toBe(true);
     expect(GuardianLiveResponseSchema.safeParse({ ok: true, live: true }).success).toBe(false);
+  });
+});
+describe("SeanceStatusResponse (seance-view R3.2)", () => {
+  it("is ok with state live or ended, and nothing else", () => {
+    expect(SeanceStatusResponseSchema.safeParse({ ok: true, state: "live" }).success).toBe(true);
+    expect(SeanceStatusResponseSchema.safeParse({ ok: true, state: "ended" }).success).toBe(true);
+    expect(SeanceStatusResponseSchema.safeParse({ ok: true, state: "paused" }).success).toBe(false);
+    expect(SeanceStatusResponseSchema.safeParse({ ok: true, state: "live", sessionId: "x" }).success).toBe(false);
+    expect(SeanceStatusResponseSchema.safeParse({ ok: false, state: "live" }).success).toBe(false);
   });
 });

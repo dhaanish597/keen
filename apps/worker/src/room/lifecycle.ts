@@ -1,5 +1,5 @@
 // Room lifecycle events: init, guardians added and removed, sockets connecting and leaving.
-import type { ServerMessage } from "@keen/engine/switchboard";
+import type { SeanceMeta, ServerMessage } from "@keen/engine/switchboard";
 import { crossing } from "./alerts.ts";
 import {
   CLOSE, MAX_GUARDIANS, channelOf, hasSocket, isReachable, seedToGuardian,
@@ -7,8 +7,13 @@ import {
 } from "./state.ts";
 export const toStation = (message: ServerMessage): Effect => ({ kind: "send", to: "station", message });
 const toSocket = (id: string, message: ServerMessage): Effect => ({ kind: "send", to: { socket: id }, message });
-const presence = (g: Pick<RoomGuardian, "gid" | "kind">, state: "joined" | "left" | "paired" | "unpaired"): Effect =>
-  toStation({ type: "presence", gid: g.gid, channel: channelOf(g.kind), state });
+type PresenceState = "joined" | "left" | "paired" | "unpaired";
+/** The station and every guardian with an open socket hear about a change; the message holds no chat ID. */
+function presence(session: Session, g: Pick<RoomGuardian, "gid" | "kind">, state: PresenceState, env: StepEnv): Effect[] {
+  const message: ServerMessage = { type: "presence", gid: g.gid, channel: channelOf(g.kind), state };
+  const guardians = session.guardians.filter((x) => hasSocket(env.sockets, x.gid));
+  return [toStation(message), ...guardians.map((x): Effect => ({ kind: "send", to: { gid: x.gid }, message }))];
+}
 export function newSession(meta: RoomMeta, seeds: readonly GuardianSeed[]): Session {
   const unique = seeds.filter((s, i) => seeds.findIndex((o) => o.gid === s.gid) === i).slice(0, MAX_GUARDIANS);
   return {
@@ -27,10 +32,10 @@ export function addGuardian(session: Session, seed: GuardianSeed, env: StepEnv):
     return { session, effects: [] };
   }
   const next = { ...session, guardians: [...session.guardians, seedToGuardian(seed)] };
-  const out = afterCrossing(next, seed.gid, [presence(seed, "paired")], env);
+  const out = afterCrossing(next, seed.gid, presence(next, seed, "paired", env), env);
   return { session: out.session, effects: out.effects };
 }
-export function removeGuardian(session: Session, gid: string): { session: Session; effects: Effect[] } {
+export function removeGuardian(session: Session, gid: string, env: StepEnv): { session: Session; effects: Effect[] } {
   const gone = session.guardians.find((g) => g.gid === gid);
   if (gone === undefined) return { session, effects: [] };
   const next: Session = {
@@ -38,18 +43,22 @@ export function removeGuardian(session: Session, gid: string): { session: Sessio
     guardians: session.guardians.filter((g) => g.gid !== gid),
     hangups: session.hangups.filter((h) => h.gid !== gid),
   };
-  return { session: next, effects: [{ kind: "close", to: { gid }, code: CLOSE.unpaired }, presence(gone, "unpaired")] };
+  return { session: next, effects: [{ kind: "close", to: { gid }, code: CLOSE.unpaired }, ...presence(next, gone, "unpaired", env)] };
+}
+function reachOf(session: Session, env: StepEnv): { gid: string; channel: "telegram" | "seance"; reachable: boolean }[] {
+  return session.guardians.map((g) => ({ gid: g.gid, channel: channelOf(g.kind), reachable: isReachable(g, env.sockets) }));
+}
+function seanceMeta(session: Session, gid: string): SeanceMeta {
+  const { nickname, mode, expiresAt } = session.meta;
+  return { nickname, mode, gid, expiresAt };
 }
 function snapshotFor(session: Session, socket: SocketRef, env: StepEnv): ServerMessage {
   const base = { type: "snapshot" as const, verdict: session.verdict, notified: session.notified };
-  if (socket.role === "guardian") {
+  if (socket.role === "guardian" && socket.gid !== null) {
     const utterances = session.transcript.map((u) => ({ type: "utterance" as const, ...u }));
-    return { ...base, utterances, guardians: [] };
+    return { ...base, utterances, guardians: reachOf(session, env), seance: seanceMeta(session, socket.gid) };
   }
-  const guardians = session.guardians.map((g) => ({
-    gid: g.gid, channel: channelOf(g.kind), reachable: isReachable(g, env.sockets),
-  }));
-  return { ...base, utterances: [], guardians };
+  return { ...base, utterances: [], guardians: reachOf(session, env) };
 }
 export type Connected = Readonly<{ session: Session; effects: readonly Effect[]; guardian: RoomGuardian | null }>;
 export function connectSocket(session: Session, socket: SocketRef, env: StepEnv): Connected {
@@ -65,14 +74,14 @@ export function connectSocket(session: Session, socket: SocketRef, env: StepEnv)
   }
   const guardian = session.guardians.find((g) => g.gid === socket.gid) ?? null;
   if (guardian === null) return reject(CLOSE.unpaired);
-  effects.push(toSocket(socket.id, snapshotFor(session, socket, env)), presence(guardian, "joined"));
+  effects.push(toSocket(socket.id, snapshotFor(session, socket, env)), ...presence(session, guardian, "joined", env));
   return afterCrossing(session, guardian.gid, effects, env);
 }
 export function disconnectSocket(session: Session, socket: SocketRef, env: StepEnv): Effect[] {
   if (socket.role !== "guardian" || socket.gid === null) return [];
   const guardian = session.guardians.find((g) => g.gid === socket.gid);
   if (guardian === undefined || hasSocket(env.sockets, guardian.gid)) return [];
-  return [presence(guardian, "left")];
+  return presence(session, guardian, "left", env);
 }
 /** Ends the session: tell everyone, close every socket, wipe storage (R15.1). */
 export function endEffects(reason: "station" | "replaced" | "expired"): Effect[] {

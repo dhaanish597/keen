@@ -51,6 +51,9 @@ export const GuardianLiveResponseSchema = z.union([
     guardianToken: z.string().min(1), expiresAt: z.int().nonnegative(),
   }).strict(),
 ]);
+export const SeanceStatusResponseSchema = z.object({
+  ok: z.literal(true), state: z.enum(["live", "ended"]),
+}).strict();
 export const ErrorResponseSchema = z.object({ ok: z.literal(false), error: z.string().min(1).max(200) }).strict();
 export type StationCreateRequest = z.infer<typeof StationCreateRequestSchema>;
 export type StationCreateResponse = z.infer<typeof StationCreateResponseSchema>;
@@ -61,4 +64,5 @@ export type PairResponse = z.infer<typeof PairResponseSchema>;
 export type SessionCreateRequest = z.infer<typeof SessionCreateRequestSchema>;
 export type SessionCreateResponse = z.infer<typeof SessionCreateResponseSchema>;
 export type GuardianLiveResponse = z.infer<typeof GuardianLiveResponseSchema>;
+export type SeanceStatusResponse = z.infer<typeof SeanceStatusResponseSchema>;
 export type GuardianSummary = z.infer<typeof GuardianSummarySchema>;

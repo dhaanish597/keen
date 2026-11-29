@@ -2,7 +2,7 @@
 // calls `roomStep`, saves the new state and performs the effects (D23, design).
 import { confirm, nextAlarmAt, windowEnd } from "./alerts.ts";
 import { addGuardian, connectSocket, disconnectSocket, endEffects, newSession, removeGuardian } from "./lifecycle.ts";
-import { liveFor, telegramHangup } from "./hangup.ts";
+import { isLive, liveFor, telegramHangup } from "./hangup.ts";
 import { handleMessage } from "./messages.ts";
 import {
   CLOSE, type Effect, type RoomEvent, type RoomState, type Session, type SocketRef, type StepEnv, type StepOut,
@@ -23,7 +23,7 @@ function step(state: RoomState, event: RoomEvent, env: StepEnv): StepOut {
     case "add_guardian":
       return withSession(state, (s) => { const r = addGuardian(s, event.guardian, env); return out(r.session, r.effects); });
     case "remove_guardian":
-      return withSession(state, (s) => { const r = removeGuardian(s, event.gid); return out(r.session, r.effects); });
+      return withSession(state, (s) => { const r = removeGuardian(s, event.gid, env); return out(r.session, r.effects); });
     case "connect":
       return state === null ? rejectSocket(event.socket) : withSession(state, (s) => { const r = connectSocket(s, event.socket, env); return out(r.session, r.effects); });
     case "disconnect":
@@ -37,6 +37,8 @@ function step(state: RoomState, event: RoomEvent, env: StepEnv): StepOut {
         : (({ session, effects, reply }) => ({ state: session, effects, reply }))(telegramHangup(state, event, env));
     case "live_for":
       return { state, effects: [], reply: state === null ? { kind: "live_for", value: null } : liveFor(state, event.gid, env) };
+    case "is_live":
+      return { state, effects: [], reply: state === null ? { kind: "is_live", value: false } : isLive(state, event.sessionId, env) };
     case "alarm":
       return withSession(state, (s) => (env.now >= s.meta.expiresAt ? { state: null, effects: endEffects("expired") }
         : (({ session, effects }) => out(session, effects))(windowEnd(s, env))));

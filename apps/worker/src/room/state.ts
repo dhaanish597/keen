@@ -35,6 +35,7 @@ export type RoomEvent =
   | Readonly<{ kind: "telegram_hangup"; sessionId: string; gid: string; chatId: number }>
   | Readonly<{ kind: "telegram_result"; gid: string; alertId: string; ok: boolean }>
   | Readonly<{ kind: "live_for"; gid: string }>
+  | Readonly<{ kind: "is_live"; sessionId: string }>
   | Readonly<{ kind: "alarm" }>;
 export type SendTarget = "station" | "all" | Readonly<{ gid: string }> | Readonly<{ socket: string }>;
 export type CloseTarget = "all" | Readonly<{ gid: string }> | Readonly<{ socket: string }>;
@@ -47,7 +48,8 @@ export type Effect =
   | Readonly<{ kind: "socket_stats"; socket: string; stats: SocketStats }>;
 export type Reply =
   | Readonly<{ kind: "hangup"; result: "sent" | "offline" | "expired" | "ignored" }>
-  | Readonly<{ kind: "live_for"; value: Readonly<{ sessionId: string; expiresAt: number }> | null }>;
+  | Readonly<{ kind: "live_for"; value: Readonly<{ sessionId: string; expiresAt: number }> | null }>
+  | Readonly<{ kind: "is_live"; value: boolean }>;
 export type StepEnv = Readonly<{ now: number; newId: () => string; sockets: readonly SocketRef[] }>;
 export type StepOut = Readonly<{ state: RoomState; effects: readonly Effect[]; reply?: Reply }>;
 export type { ClientMessage };

@@ -45,6 +45,10 @@ export class FakeRooms implements RoomClient {
     const out = this.step(room, { kind: "live_for", gid }, this.clock());
     return out.reply?.kind === "live_for" ? out.reply.value : null;
   }
+  async isLive(room: string, sessionId: string): Promise<boolean> {
+    const out = this.step(room, { kind: "is_live", sessionId }, this.clock());
+    return out.reply?.kind === "is_live" && out.reply.value;
+  }
   async telegramHangup(room: string, input: { sessionId: string; gid: string; chatId: number }): Promise<HangupResult> {
     this.calls.push(`hangup:${room}:${input.gid}`);
     const out = this.step(room, { kind: "telegram_hangup", ...input }, this.clock());

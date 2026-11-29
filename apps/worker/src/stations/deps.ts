@@ -10,6 +10,8 @@ export interface RoomClient {
   addGuardian(room: string, guardian: GuardianSeed): Promise<void>;
   removeGuardian(room: string, gid: string): Promise<void>;
   liveFor(room: string, gid: string): Promise<Readonly<{ sessionId: string; expiresAt: number }> | null>;
+  /** Read-only check for `GET /api/seance/status`. */
+  isLive(room: string, sessionId: string): Promise<boolean>;
   telegramHangup(room: string, input: Readonly<{ sessionId: string; gid: string; chatId: number }>): Promise<HangupResult>;
   /** Forwards a WebSocket upgrade request to the room. */
   connect(room: string, request: Request): Promise<Response>;

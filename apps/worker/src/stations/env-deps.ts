@@ -13,6 +13,7 @@ function createRoomClient(namespace: DurableObjectNamespace<SessionRoom>): RoomC
     addGuardian: (room, guardian) => stub(room).addGuardian(guardian),
     removeGuardian: (room, gid) => stub(room).removeGuardian(gid),
     liveFor: (room, gid) => stub(room).liveFor(gid),
+    isLive: (room, sessionId) => stub(room).isLive(sessionId),
     telegramHangup: (room, input): Promise<HangupResult> => stub(room).telegramHangup({ ...input }),
     connect: (room, request) => stub(room).fetch(request),
   };
