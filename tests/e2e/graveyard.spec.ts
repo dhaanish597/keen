@@ -55,7 +55,8 @@ test("bury a Replay, approve it as the owner, and see its card on /graveyard", a
   expect(Object.keys(body).toSorted()).toEqual(["day", "explanation", "family", "lang", "maxStage", "source", "trail"]);
   expect(body).toMatchObject({ source: "replay", lang: "en", maxStage: 5 });
   const { id } = (await response.json()) as { id: string };
-  await expect(page.getByText("Sent for review.")).toBeVisible();
+  // The visible note, not the Announcer's copy of it (the offer has no live region of its own).
+  await expect(offer.getByText("Sent for review.")).toBeVisible();
 
   const auth = { authorization: `Bearer ${token}` };
   try {
@@ -88,6 +89,7 @@ test("a wrong or missing owner token approves nothing", async ({ request }) => {
 test("the empty graveyard is calm and accessible at 360 px", async ({ page }) => {
   await page.route("**/api/graveyard", (route) => route.fulfill({ json: { ok: true, tombstones: [], nextCursor: null } }));
   await page.goto("/graveyard");
-  await expect(page.getByText("No scripts have been added yet.")).toBeVisible();
+  // The visible text in the page, not the Announcer's copy of it, which stays for a second.
+  await expect(page.locator("#main").getByText("No scripts have been added yet.")).toBeVisible();
   expect(await axeIssues(page), "/graveyard empty").toEqual([]);
 });
