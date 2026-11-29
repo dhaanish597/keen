@@ -1,0 +1,21 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Heldout read-only (file writes)",
+      "description": "Blocks any write, append or delete inside packages/corpus/data/heldout/ once the split exists. Reading is allowed. Exit 2 blocks the call.",
+      "trigger": "PreToolUse",
+      "matcher": "write",
+      "action": { "type": "command", "command": "node scripts/hooks/heldout-guard.mjs" },
+      "timeout": 10
+    },
+    {
+      "name": "Heldout read-only (shell)",
+      "description": "Blocks shell commands that would change packages/corpus/data/heldout/ (rm, mv, redirects, sed -i, git checkout and similar). Reading, git add and git commit are allowed.",
+      "trigger": "PreToolUse",
+      "matcher": "shell",
+      "action": { "type": "command", "command": "node scripts/hooks/heldout-guard.mjs" },
+      "timeout": 10
+    }
+  ]
+}
