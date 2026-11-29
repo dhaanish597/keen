@@ -2,6 +2,7 @@
 // calls `roomStep`, saves the new state and performs the effects (D23, design).
 import { confirm, nextAlarmAt, windowEnd } from "./alerts.ts";
 import { addGuardian, connectSocket, disconnectSocket, newSession, removeGuardian } from "./lifecycle.ts";
+import { liveFor, telegramHangup } from "./hangup.ts";
 import { handleMessage } from "./messages.ts";
 import {
   CLOSE, type Effect, type RoomEvent, type RoomState, type Session, type SocketRef, type StepEnv, type StepOut,
@@ -31,6 +32,11 @@ function step(state: RoomState, event: RoomEvent, env: StepEnv): StepOut {
       return state === null ? rejectSocket(event.socket) : handleMessage(state, event.socket, event.raw, env);
     case "telegram_result":
       return withSession(state, (s) => resultOf(s, event, env));
+    case "telegram_hangup":
+      return state === null ? { state, effects: [], reply: { kind: "hangup", result: "expired" } }
+        : (({ session, effects, reply }) => ({ state: session, effects, reply }))(telegramHangup(state, event, env));
+    case "live_for":
+      return { state, effects: [], reply: state === null ? { kind: "live_for", value: null } : liveFor(state, event.gid, env) };
     case "alarm":
       return withSession(state, (s) => { const r = windowEnd(s, env); return out(r.session, r.effects); });
     default:

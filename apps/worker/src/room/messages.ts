@@ -2,7 +2,8 @@
 import { redact } from "@keen/engine";
 import type { ClientMessage, ServerMessage } from "@keen/engine/switchboard";
 import { TRANSCRIPT_MAX } from "@keen/engine/switchboard";
-import { onAlertMessage } from "./alerts.ts";
+import { confirm, onAlertMessage } from "./alerts.ts";
+import { onStationAck, requestHangup } from "./hangup.ts";
 import { parseClientMessage } from "./roles.ts";
 import {
   CLOSE, MAX_INVALID, MAX_PER_MINUTE, hasSocket,
@@ -33,11 +34,19 @@ function onVerdict(session: Session, m: Extract<ClientMessage, { type: "verdict"
   const message: ServerMessage = { type: "verdict", id: m.id, at: env.now, verdict: m.verdict };
   return { session: { ...session, verdict: m.verdict }, effects: toOpenGuardians(session, env, message) };
 }
-function dispatch(session: Session, _socket: SocketRef, message: ClientMessage, env: StepEnv): Handled {
+function onGuardianHangup(session: Session, socket: SocketRef, id: string, env: StepEnv): Handled {
+  const g = session.guardians.find((x) => x.gid === socket.gid);
+  if (g === undefined) return { session, effects: [] };
+  const out = requestHangup(session, g, id, env);
+  return { session: out.session, effects: out.effects };
+}
+function dispatch(session: Session, socket: SocketRef, message: ClientMessage, env: StepEnv): Handled {
   switch (message.type) {
     case "utterance": return onUtterance(session, message, env);
     case "verdict": return onVerdict(session, message, env);
     case "alert": return onAlertMessage(session, message, env);
+    case "ack": return socket.role === "station" ? onStationAck(session, message.ref) : confirm(session, socket.gid ?? "", message.ref, "seance", env);
+    case "hangup_request": return onGuardianHangup(session, socket, message.id, env);
     default: return { session, effects: [] };
   }
 }
