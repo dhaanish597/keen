@@ -53,7 +53,7 @@ deadline; leave a day to fix what they find.
       with generated paths, headers and bodies holding content markers
     - Files: `apps/worker/test/policy/envelope.prop.test.ts`
     - _Requirements: 7.1, 7.2, 7.3_
-  - [ ] 2.5 WebSocket message cap
+  - [x] 2.5 WebSocket message cap
     - Test first: a message over 4 KB is dropped and counted without parsing
     - Files: `apps/worker/src/room/messages.ts` (or the socket handler), test
     - _Requirements: 5.3_
@@ -84,7 +84,7 @@ deadline; leave a day to fix what they find.
     - Files: `scripts/check-boundaries.mjs`, `scripts/boundaries-allow.json`,
       `scripts/test/check-boundaries.test.mjs`, `package.json`, `.github/workflows/ci.yml`
     - _Requirements: 6.1, 6.2_
-  - [ ] 4.2 One route test per limit
+  - [x] 4.2 One route test per limit
     - Test first: for every key in `LIMITS`, N requests admitted and the next is 429 with
       `api.error.rate_limited`; client key from `CF-Connecting-IP` only (`X-Forwarded-For` ignored)
     - Files: `apps/worker/test/limits/matrix.test.ts`
