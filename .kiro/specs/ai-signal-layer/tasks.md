@@ -125,7 +125,7 @@ guardian-switchboard depends on tasks 4.3 and 4.4 here.
     - _Requirements: 9.1, 9.2, 9.3_
 
 - [ ] 6. The extractor prompt
-  - [ ] 6.1 Prompt sections without examples, and the generator
+  - [x] 6.1 Prompt sections without examples, and the generator
     - Write every section except Examples (marked "added after the corpus split"). Test first:
       section order, constraint sentences present, character budget from task 1.3, generated
       module equals the `.md` file

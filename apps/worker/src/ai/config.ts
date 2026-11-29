@@ -14,3 +14,6 @@ export const AI_CONFIG = {
   // Request body limit for POST /api/analyze (requirement 3.4).
   maxBodyBytes: 16 * 1024,
 } as const;
+// Largest size of packages/engine/prompts/signal-extractor.v1.md (D40). Groq allows 8,000 tokens a
+// minute, so prompt length is what buys calls; a test fails when the file grows past this.
+export const PROMPT_CHAR_BUDGET = 6500;
