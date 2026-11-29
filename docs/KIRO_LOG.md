@@ -326,3 +326,25 @@ AssertionError: the prompt closed after {"op":"error","code":"audio-capture"}: e
 - Decision: the code was wrong (`apps/worker/src/room/messages.ts` redacted each text alone). Property and generator
   unchanged. Fix: redact against the last 5 stored lines with `redactWindow` and write the redacted tail back.
 - After the fix the same 300 windows pass.
+## 2026-11-29 bugfix-stale-station-snapshot T1 H2 a snapshot from another call silenced the next call's cut-in and keen
+Real failures, both on the unfixed reducer, from the new `station-foreign-session.prop.test.ts` and its examples:
+```
+{ seed: -557749024, path: "0:0:0:1:1", endOnFailure: true }
+Counterexample: [{"sessionId":null,"displayedStage":0,"cutIn":"spoken","keen":{"fired":false,"closed":false}},0,[],{"kind":"verdict","events":[],"verdict":{"stage":0,"risk":0,"cutIn":false,"keen":false,"explanation":["none"],"signals":[]}}]
+Caused by: AssertionError: expected [] to have a length of 1 but got +0
+```
+That is: restore a snapshot whose cut-in was `spoken`, open a new session, and no cut-in is ever spoken in the new call (P30, and P33
+for the keen flags). The Replay example failed too: with a live open-card snapshot in `sessionStorage`, Replay showed the old keen card
+and `getByRole("button", { name: "2×" })` could not be found.
+- Requirement: live-station design decision 3 and R7, R8.1, R8.2; the-keen R1; properties P29, P30, P33.
+- Decision: the code was wrong (a `session` event kept the restored flags and ignored the snapshot's `sessionId`; Replay shared the
+  live key). The requirements stand.
+- Fix: the reducer keeps the snapshot's id and a `restored` mark; a session with another id (or none, for a call that stays on this
+  device) starts the meter at 0 and frees the cut-in and the keen. Only an open card stays on screen until it is held closed. Replay
+  keeps no snapshot (`keepSnapshot: false`).
+- Test models changed, not weakened: after this fix a session with another id than the restored snapshot's starts a new call, so the
+  simulations in `station-step.prop.test.ts` (P29, P30) and `keen/sequence.prop.test.ts` (P33) start a fresh baseline there. They still
+  assert, per call: stage never down and equal to the highest verdict (P29), at most one cut-in and exactly one unless a reload ate it
+  (P30), at most one keen and exactly one unless a reload followed it (P33). Before the change the first P29 run against the fixed code
+  printed `{ seed: -1589942910 ... } Counterexample: [verdict stage 3, reload, session abcdefghijklmnop]` with `expected 0 to be greater
+  than or equal to 3`: the old model treated the new session as the old one.

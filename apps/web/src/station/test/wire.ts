@@ -24,7 +24,7 @@ export type Wire = Readonly<{
   cardOpen: () => boolean;
   promptOpen: () => boolean;
 }>;
-export type WireOptions = Readonly<{ sessionId?: string; storage?: ReturnType<typeof memoryStorage>; storageKey?: string }>;
+export type WireOptions = Readonly<{ sessionId?: string; storage?: ReturnType<typeof memoryStorage> }>;
 export function createWire(options: WireOptions = {}): Wire {
   const room = fakeRoom({ sessionId: options.sessionId ?? "abcdefghijklmnop", token: "tok-1", telegramGuardians: 0 });
   const fx = fakeEffects();
@@ -36,7 +36,6 @@ export function createWire(options: WireOptions = {}): Wire {
   const runtime = createStationRuntime({
     now: () => clock, lang: () => "en", room, fetchFn: (async () => new Response("{}", { status: 500 })) as unknown as typeof fetch,
     sessionStorage: store, effects: fx, newId: () => `id${(n += 1)}`.padEnd(8, "x"),
-    ...(options.storageKey !== undefined ? { storageKey: options.storageKey } : {}),
   });
   const recognizer: Recognizer = { start: () => undefined, stop: () => void (stops += 1), pause: () => undefined, resume: () => undefined };
   const cardOpen = (): boolean => keenCardOpen(runtime.getView().station.keen);

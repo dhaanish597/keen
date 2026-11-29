@@ -102,6 +102,21 @@ describe("Replay page: a run through the real station", () => {
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Play" })));
   }
 
+  it("never reads or writes the live station's reload snapshot (bugfix-stale-station-snapshot H2)", async () => {
+    const live = JSON.stringify({ sessionId: "oldoldoldoldoldo", displayedStage: 5, cutIn: "spoken", keen: { fired: true, closed: false } });
+    window.sessionStorage.setItem("keen.station.session", live);
+    try {
+      const h = makeHarness();
+      await startRun(h);
+      expect(screen.queryByRole("alertdialog")).toBeNull();
+      await runFor(h, 60_000);
+      expect(screen.getByRole("alertdialog")).toBeTruthy();
+      expect(window.sessionStorage.getItem("keen.station.session")).toBe(live);
+      expect(window.sessionStorage.length).toBe(1);
+    } finally {
+      window.sessionStorage.clear();
+    }
+  });
   it("keeps the label visible at every stage, over the keen card, and ends at stage 5 with a trace of every step", async () => {
     const h = makeHarness();
     await startRun(h);

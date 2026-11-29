@@ -40,6 +40,11 @@ export type UseStationRuntimeOptions = Readonly<{
   beforeClear?: (end: CallEnd) => void;
   /** The language of the call, when it is not the screen's (a Hindi replay on an English screen). */
   callLang?: Lang;
+  /**
+   * Whether the reload snapshot is kept in `sessionStorage` (default true). Replay turns it off: a replay is
+   * never resumed, so it must not leave a snapshot that the live station would find (bugfix-stale-station-snapshot).
+   */
+  keepSnapshot?: boolean;
   /** Replay asks the model at most 8 times; a live station keeps the scheduler's limit. */
   limits?: Readonly<{ maxAnalyze: number }>;
 }>;
@@ -151,7 +156,7 @@ function useCreated(options: UseStationRuntimeOptions, bridge: RefObject<Bridge>
     const effects = options.effects ?? buildEffects(bridge, fetchFn, live);
     return createStationRuntime({
       now: () => Date.now(), lang: () => latest.current.callLang ?? live.lang.current, room, fetchFn, effects, newId,
-      sessionStorage: window.sessionStorage,
+      sessionStorage: options.keepSnapshot === false ? null : window.sessionStorage,
       onTrace: (trace) => latest.current.onTrace?.(trace),
       beforeClear: (end) => latest.current.beforeClear?.(end),
       ...(options.limits ? { maxAnalyze: options.limits.maxAnalyze } : {}),

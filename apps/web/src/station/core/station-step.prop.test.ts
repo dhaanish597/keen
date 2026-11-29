@@ -32,10 +32,19 @@ const anyEvent: fc.Arbitrary<StationEvent | "reload"> = fc.oneof(
 );
 const histories = fc.array(fc.record({ event: anyEvent, dt: fc.integer({ min: 0, max: 4_000 }) }), { maxLength: 40 });
 
-type Trace = Readonly<{ stages: readonly number[]; maxVerdict: readonly number[]; speaks: readonly Speak[]; reloadAfterCutIn: boolean }>;
+type Trace = Readonly<{
+  stages: readonly number[]; maxVerdict: readonly number[]; speaks: readonly Speak[]; reloadAfterCutIn: boolean;
+  /** Cut-ins spoken, and whether a cut_in event came, since the last call began (a foreign session starts one). */
+  callCutIns: number; cutInEventInCall: boolean;
+  /** Indexes into `stages` where a new call began: the meter may start again there. */
+  newCallAt: readonly number[];
+}>;
 type Speak = Readonly<{ key: string; kind: string; notifiedSince: boolean }>;
 
-/** A reload loses the state and restores the last persisted snapshot, as the station does. */
+/**
+ * A reload loses the state and restores the last persisted snapshot, as the station does. A session event with
+ * another id than the snapshot's starts a new call (bugfix-stale-station-snapshot): its baseline is fresh.
+ */
 function simulate(steps: readonly Step[], drain: boolean): Trace {
   let state: StationState = INITIAL_STATION;
   let snapshot: PersistSnapshot | null = null;
@@ -44,6 +53,10 @@ function simulate(steps: readonly Step[], drain: boolean): Trace {
   let notifiedSince = false;
   let sawCutIn = false;
   let reloadAfterCutIn = false;
+  let restoredId: string | null | undefined;
+  let callCutIns = 0;
+  let cutInEventInCall = false;
+  const newCallAt: number[] = [];
   const stages: number[] = [];
   const maxes: number[] = [];
   const speaks: Speak[] = [];
@@ -53,6 +66,7 @@ function simulate(steps: readonly Step[], drain: boolean): Trace {
     for (const effect of out.effects as readonly StationEffect[]) {
       if (effect.kind === "persist") snapshot = effect.snapshot;
       if (effect.kind === "speak") speaks.push({ key: effect.job.key, kind: effect.job.kind, notifiedSince });
+      if (effect.kind === "speak" && effect.job.kind === "cut_in") callCutIns += 1;
     }
     stages.push(state.displayedStage);
     maxes.push(maxVerdict);
@@ -66,18 +80,29 @@ function simulate(steps: readonly Step[], drain: boolean): Trace {
       if (sawCutIn) reloadAfterCutIn = true;
       state = INITIAL_STATION;
       notifiedSince = false;
-      if (snapshot !== null) feed({ kind: "restore", snapshot });
+      restoredId = undefined;
+      if (snapshot !== null) {
+        restoredId = (snapshot as PersistSnapshot).sessionId;
+        feed({ kind: "restore", snapshot });
+      }
       continue;
     }
     if (event.kind === "verdict") {
       maxVerdict = Math.max(maxVerdict, event.verdict.stage);
-      if (event.events.some((x) => x.type === "cut_in")) sawCutIn = true;
+      if (event.events.some((x) => x.type === "cut_in")) (sawCutIn = true, cutInEventInCall = true);
     }
-    if (event.kind === "session") notifiedSince = false;
+    if (event.kind === "session") {
+      notifiedSince = false;
+      if (restoredId !== undefined && restoredId !== event.sessionId) {
+        (maxVerdict = 0, sawCutIn = false, reloadAfterCutIn = false, callCutIns = 0, cutInEventInCall = false);
+        newCallAt.push(stages.length);
+      }
+      restoredId = undefined;
+    }
     if (event.kind === "notified") notifiedSince = true;
     feed(event);
   }
-  return { stages, maxVerdict: maxes, speaks, reloadAfterCutIn };
+  return { stages, maxVerdict: maxes, speaks, reloadAfterCutIn, callCutIns, cutInEventInCall, newCallAt };
 }
 
 describe("station properties", () => {
@@ -86,7 +111,7 @@ describe("station properties", () => {
     (steps) => {
       const trace = simulate(steps, false);
       trace.stages.forEach((value, i) => {
-        if (i > 0) expect(value).toBeGreaterThanOrEqual(trace.stages[i - 1] ?? 0);
+        if (i > 0 && !trace.newCallAt.includes(i)) expect(value).toBeGreaterThanOrEqual(trace.stages[i - 1] ?? 0);
         expect(value).toBe(trace.maxVerdict[i]);
       });
     },
@@ -95,10 +120,8 @@ describe("station properties", () => {
     "P30 · R8.1, R8.2 the cut-in is spoken at most once, and once if a cut_in event was not lost to a reload",
     (steps) => {
       const trace = simulate(steps, true);
-      const cutIns = trace.speaks.filter((s) => s.kind === "cut_in");
-      expect(cutIns.length).toBeLessThanOrEqual(1);
-      const occurred = steps.some((s) => s.event !== "reload" && s.event.kind === "verdict" && s.event.events.some((x) => x.type === "cut_in"));
-      if (occurred && !trace.reloadAfterCutIn) expect(cutIns).toHaveLength(1);
+      expect(trace.callCutIns).toBeLessThanOrEqual(1);
+      if (trace.cutInEventInCall && !trace.reloadAfterCutIn) expect(trace.callCutIns).toBe(1);
     },
   );
   test.prop([histories], { numRuns: 300 })(

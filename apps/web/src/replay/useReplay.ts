@@ -72,7 +72,7 @@ export function useReplay(script: DemoScript, options: UseReplayOptions = {}): U
   const call = useCallSource(script, voice);
   const record = useReplayRecord();
   const station = useStationRuntime({
-    room, fetchFn, privateStore: null, recognizer: call.recognizer, callLang: script.lang, limits: REPLAY_STATION_LIMITS,
+    room, fetchFn, privateStore: null, keepSnapshot: false, recognizer: call.recognizer, callLang: script.lang, limits: REPLAY_STATION_LIMITS,
     onTrace: record.onTrace, beforeClear: record.onEnd, ...(options.effects ? { effects: options.effects } : {}),
   });
   const [phase, setPhase] = usePhase(created);

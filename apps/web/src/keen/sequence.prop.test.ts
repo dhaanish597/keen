@@ -3,6 +3,7 @@ import { describe, expect } from "vitest";
 import type { EngineEvent, Verdict } from "@keen/engine";
 import { STATION_CUE_LIMITS, checkSound } from "../audio/envelope.ts";
 import type { PersistSnapshot } from "../station/core/persist.ts";
+import { keenCardOpen } from "./keen-flags.ts";
 import { INITIAL_STATION, stationStep, type StationEvent, type StationState } from "../station/core/station-step.ts";
 import { planKeenSequence, type PlanInput } from "./sequence.ts";
 
@@ -48,13 +49,16 @@ const items: fc.Arbitrary<Item> = fc.oneof(
 );
 describe("P33 the keen starts at most once", () => {
   test.prop([fc.array(items, { maxLength: 40 })], { numRuns: 300 })(
-    "P33 · R1.1, R1.2 at most one keen job per session, exactly one when no reload follows the first keen event",
+    "P33 · R1.1, R1.2 at most one keen job per call, exactly one when no reload follows the first keen event",
     (history) => {
       let state: StationState = INITIAL_STATION;
       let snapshot: PersistSnapshot | null = null;
       let starts = 0;
       let sawKeen = false;
       let reloadedAfterKeen = false;
+      // A session with another id than the restored snapshot's is a new call (bugfix-stale-station-snapshot).
+      let restoredId: string | null | undefined;
+      let carriedCard = false;
       const feed = (event: StationEvent): void => {
         const out = stationStep(state, event, 1_000);
         state = out.state;
@@ -65,10 +69,19 @@ describe("P33 the keen starts at most once", () => {
       };
       for (const item of [...history, ...Array.from({ length: 6 }, (): Item => ({ kind: "speech_done" }))]) {
         if (item === "reload") {
-          if (sawKeen) reloadedAfterKeen = true;
+          if (sawKeen || (carriedCard && keenCardOpen(state.keen))) reloadedAfterKeen = true;
           state = INITIAL_STATION;
-          if (snapshot !== null) feed({ kind: "restore", snapshot });
+          restoredId = undefined;
+          if (snapshot !== null) {
+            restoredId = (snapshot as PersistSnapshot).sessionId;
+            feed({ kind: "restore", snapshot });
+          }
           continue;
+        }
+        if (item.kind === "session") {
+          // A card still open on screen came from the old call: a reload after it counts like a reload after a keen.
+          if (restoredId !== undefined && restoredId !== item.sessionId) (starts = 0, sawKeen = false, reloadedAfterKeen = false, carriedCard = keenCardOpen(state.keen));
+          restoredId = undefined;
         }
         if (item.kind === "verdict" && item.events.length > 0) sawKeen = true;
         feed(item);

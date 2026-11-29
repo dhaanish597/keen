@@ -146,7 +146,11 @@ class Runtime implements StationRuntime {
 
   private async open(lang: Lang): Promise<boolean> {
     const opened = await this.deps.room.open(lang);
-    if (opened === null) return false;
+    if (opened === null) {
+      // A call that stays on this device is still a new call: a snapshot of an earlier one must not silence it.
+      this.dispatch({ kind: "session", sessionId: null, guardians: 0 });
+      return false;
+    }
     this.session = opened;
     this.sched = INITIAL_SCHED;
     this.dispatch({ kind: "session", sessionId: opened.sessionId, guardians: opened.telegramGuardians });

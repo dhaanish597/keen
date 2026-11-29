@@ -1,5 +1,6 @@
 // The station's rules as one pure reducer (live-station design, decision 1). Events in, new state
 // and effects out; the caller performs the effects. Properties P29 to P31 and P33 are checked here.
+import { NO_KEEN, keenCardOpen } from "../../keen/keen-flags.ts";
 import { NOTIFY_WAIT_MS, chooseCutInLine } from "../../switchboard/cut-in-line.ts";
 import {
   INITIAL_STATION, sameSnapshot, toSnapshot,
@@ -11,7 +12,7 @@ type Next = Readonly<{ state: StationState; effects?: readonly StationEffect[] }
 const queueJob = (s: StationState, job: SpeechJob): StationState => ({ ...s, queue: [...s.queue, job] });
 const speakCutIn = (s: StationState): StationState =>
   queueJob({ ...s, cutIn: { status: "spoken", waitUntil: null, line: null } }, { kind: "cut_in", key: "" });
-const keenIsOpen = (s: StationState): boolean => s.keen.fired && !s.keen.closed;
+const keenIsOpen = (s: StationState): boolean => keenCardOpen(s.keen);
 
 function onCutInEvent(s: StationState, now: number): StationState {
   if (s.cutIn.status !== "idle") return s;
@@ -19,8 +20,9 @@ function onCutInEvent(s: StationState, now: number): StationState {
   return speakCutIn(s);
 }
 function onKeenEvent(s: StationState): StationState {
-  if (s.keen.fired) return s;
-  return queueJob({ ...s, keen: { fired: true, closed: false } }, { kind: "keen", key: "keen" });
+  if (s.keen.fired && !s.carriedCard) return s;
+  // A card carried over from a reload becomes this call's keen: it is spoken once, and shown already.
+  return queueJob({ ...s, carriedCard: false, keen: { fired: true, closed: false } }, { kind: "keen", key: "keen" });
 }
 function onVerdict(s: StationState, e: Extract<StationEvent, { kind: "verdict" }>, now: number): Next {
   const stage = Math.max(s.displayedStage, e.verdict.stage) as StationState["displayedStage"];
@@ -59,7 +61,26 @@ function onRestore(s: StationState, snapshot: Extract<StationEvent, { kind: "res
   const stage = Math.max(s.displayedStage, snapshot.displayedStage) as StationState["displayedStage"];
   // A line owed at the reload is not spoken later: a restored status other than idle never speaks.
   const status = snapshot.cutIn === "waiting" ? "spoken" : snapshot.cutIn;
-  return { state: { ...s, displayedStage: stage, cutIn: { status, waitUntil: null, line: null }, keen: snapshot.keen } };
+  return {
+    state: { ...s, sessionId: snapshot.sessionId, restored: true, displayedStage: stage, cutIn: { status, waitUntil: null, line: null }, keen: snapshot.keen },
+  };
+}
+/**
+ * A session opens. A restored snapshot counts only for the session it was saved in (live-station design,
+ * decision 3). For any other session the meter and the one-shot lines start fresh, and only an open keen
+ * card stays on screen, until it is held closed (bugfix-stale-station-snapshot).
+ */
+function onSession(s: StationState, e: Extract<StationEvent, { kind: "session" }>): Next {
+  const base = { ...s, sessionId: e.sessionId, reachable: e.guardians, notified: false, joined: false, restored: false };
+  if (!s.restored || (e.sessionId !== null && s.sessionId === e.sessionId)) return { state: base };
+  const carried = keenCardOpen(s.keen);
+  const fresh = { status: "idle", waitUntil: null, line: null } as const;
+  return { state: { ...base, displayedStage: 0, risk: 0, cutIn: fresh, keen: carried ? s.keen : NO_KEEN, carriedCard: carried } };
+}
+function onKeenClosed(s: StationState): Next {
+  if (!s.keen.fired) return { state: s };
+  // A carried card belongs to no call of this session: closing it spends nothing.
+  return { state: { ...s, keenHangup: false, carriedCard: false, keen: s.carriedCard ? NO_KEEN : { fired: true, closed: true } } };
 }
 function onTick(s: StationState, now: number): Next {
   const due = s.cutIn.status === "waiting" && s.cutIn.waitUntil !== null && now >= s.cutIn.waitUntil;
@@ -67,14 +88,14 @@ function onTick(s: StationState, now: number): Next {
 }
 function reduce(s: StationState, e: StationEvent, now: number): Next {
   switch (e.kind) {
-    case "session": return { state: { ...s, sessionId: e.sessionId, reachable: e.guardians, notified: false, joined: false } };
+    case "session": return onSession(s, e);
     case "restore": return onRestore(s, e.snapshot);
     case "verdict": return onVerdict(s, e, now);
     case "notified": return onNotified(s);
     case "presence": return onPresence(s, e);
     case "hangup_request": return onHangup(s, e.id);
     case "hangup_dismissed": return { state: { ...s, hangupPrompt: false } };
-    case "keen_closed": return { state: s.keen.fired ? { ...s, keenHangup: false, keen: { fired: true, closed: true } } : s };
+    case "keen_closed": return onKeenClosed(s);
     case "speech_done": return { state: s.speaking === null ? s : { ...s, speaking: null } };
     case "tick": return onTick(s, now);
     case "analyze": return { state: { ...s, degraded: e.degraded } };

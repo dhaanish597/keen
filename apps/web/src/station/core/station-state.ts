@@ -24,9 +24,13 @@ export type StationState = Readonly<{
   keenHangup: boolean;
   keen: KeenFlags;
   offlineSpeech: boolean;
+  /** The state was seeded from a reload snapshot that no session has claimed yet (H2). */
+  restored: boolean;
+  /** The open keen card came from a snapshot of another session: it shows until held closed. */
+  carriedCard: boolean;
 }>;
 export type StationEvent =
-  | Readonly<{ kind: "session"; sessionId: string; guardians: number }>
+  | Readonly<{ kind: "session"; sessionId: string | null; guardians: number }>
   | Readonly<{ kind: "restore"; snapshot: PersistSnapshot }>
   | Readonly<{ kind: "verdict"; verdict: Verdict; events: readonly EngineEvent[] }>
   | Readonly<{ kind: "notified" }>
@@ -64,6 +68,8 @@ export const INITIAL_STATION: StationState = {
   keenHangup: false,
   keen: NO_KEEN,
   offlineSpeech: false,
+  restored: false,
+  carriedCard: false,
 };
 export const toSnapshot = (s: StationState): PersistSnapshot => ({
   sessionId: s.sessionId,
