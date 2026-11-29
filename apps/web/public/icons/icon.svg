@@ -1,13 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Keen: a switchboard jack with one lit lamp">
-  <!-- Source of every icon (scripts/make-icons.mjs). A brass jack with one lit amber lamp above it, on
-       bakelite. No text. All art sits inside a circle of radius 176 around the centre, which is inside
-       the 80% safe zone (radius 204.8) that a maskable icon needs. -->
-  <rect width="512" height="512" fill="#0e0c0a"/>
-  <circle cx="256" cy="170" r="58" fill="none" stroke="#c9a15a" stroke-width="10"/>
-  <circle cx="256" cy="170" r="44" fill="#f2a93b"/>
-  <circle cx="240" cy="154" r="12" fill="#faf6ee" fill-opacity="0.55"/>
-  <circle cx="256" cy="332" r="86" fill="#c9a15a"/>
-  <circle cx="256" cy="332" r="58" fill="#2a211b"/>
-  <circle cx="256" cy="332" r="26" fill="#0e0c0a"/>
-  <path d="M256 258 V246" stroke="#c9a15a" stroke-width="10" stroke-linecap="round"/>
+  <!-- Source of every icon (scripts/make-icons.mjs). Enamel Exchange (D104): an exchange-blue enamel disc
+       on cream, one signal-yellow lit lamp with an ink rim above a jack. No text. All art sits inside the
+       disc of radius 180 around the centre, which is inside the 80% safe zone (radius 204.8) that a
+       maskable icon needs. The background is full bleed so a mask never shows a transparent corner. -->
+  <rect width="512" height="512" fill="#fff8e7"/>
+  <circle cx="256" cy="262" r="180" fill="#14213d"/>
+  <circle cx="256" cy="256" r="180" fill="#0b3d91" stroke="#14213d" stroke-width="12"/>
+  <circle cx="256" cy="186" r="70" fill="#ffffff" stroke="#14213d" stroke-width="12"/>
+  <circle cx="256" cy="186" r="48" fill="#ffc72c" stroke="#14213d" stroke-width="12"/>
+  <circle cx="238" cy="168" r="12" fill="#ffffff"/>
+  <path d="M256 262 V288" stroke="#14213d" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="256" cy="344" r="54" fill="#c9b98f" stroke="#14213d" stroke-width="12"/>
+  <circle cx="256" cy="344" r="22" fill="#14213d"/>
 </svg>
