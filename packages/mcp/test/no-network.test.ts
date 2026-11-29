@@ -21,3 +21,13 @@ describe("no network in keen-mcp", () => {
     expect(text).not.toMatch(BANNED_CALL);
   });
 });
+describe("no file writes in keen-mcp", () => {
+  const WRITE_API = /\b(writeFile|writeFileSync|appendFile|appendFileSync|rename|renameSync|unlink|unlinkSync|rm|rmSync|mkdir|mkdirSync|copyFile|copyFileSync|createWriteStream)\b/;
+  it.each(sourceFiles(SRC).map((f) => [f.slice(SRC.length + 1), f] as const))("%s has no write call", (_name, file) => {
+    expect(readFileSync(file, "utf8")).not.toMatch(WRITE_API);
+  });
+  it("only deps.ts imports node:fs", () => {
+    const importing = sourceFiles(SRC).filter((f) => /from\s+["'](?:node:)?fs["']/.test(readFileSync(f, "utf8")));
+    expect(importing.map((f) => f.slice(SRC.length + 1))).toEqual(["deps.ts"]);
+  });
+});

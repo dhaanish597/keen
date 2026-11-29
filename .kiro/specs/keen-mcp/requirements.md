@@ -38,7 +38,8 @@ returns only redacted text, so that using it never spreads a caller's words.
 5. THE existing `keen_engine_version` tool SHALL keep working.
 6. Refusals and errors SHALL be fixed sentences without argument values (P49).
 7. Log lines SHALL NOT contain argument values or corpus text (P46).
-8. EVERY string in every result SHALL be free of unredacted PII (P46).
+8. EVERY string in every result SHALL be free of unredacted PII (P46). The hex hashes and the
+   `@@ -a,b +c,d @@` header lines of a unified diff hold no caller text and are exempt.
 
 ### Requirement 2: analyze_transcript
 

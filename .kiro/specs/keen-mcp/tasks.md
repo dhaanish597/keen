@@ -78,7 +78,7 @@ the red-team run. Budget: about 1.5 days for one builder.
     - Files: `packages/mcp/src/tools/propose-phrase.ts`, tests including
       `packages/mcp/test/propose-phrase.prop.test.ts`
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.7_
-  - [ ] 3.4 Whole-server properties
+  - [x] 3.4 Whole-server properties
     - P45 (repeat and fresh-server calls), P46 (PII arbitraries into every tool, scan every result
       string and captured stderr), P47 (every tool with a recording fake fs), P49 (arbitrary JSON
       arguments, then a valid call); process smoke test spawning `src/index.ts`

@@ -109,3 +109,30 @@ Spike, not a test failure. No fast-check counterexample applies and no seed is r
   Arguments that are not an object at all give a thrown `McpError -32603` with the zod issue
   ("expected record, received string"), also without the value. Task 3.4 (P49) checks all of this.
 - Working directory of a workspace MCP server: see the T5.1 entry below.
+## 2026-11-29 keen-mcp T3.4
+Property P46 (no tool output carries unredacted PII) failed on its first run. The requirement as
+written was too broad; the code and the intent were right.
+- Seed: `887507041`, shrunk counterexample:
+  `[{"call":{"name":"propose_lexicon_phrase","args":{"type":"URGENCY_THREAT","list":"en","phrase":"my"}}}]`,
+  message `expected [ 'identifier' ] to deeply equal []`.
+- Cause: the `diff` string of an accepted proposal holds the hunk header `@@ -110,7 +110,8 @@`.
+  The redaction detectors read `-110,7 +110,8` as a run of eight digits and replace it with
+  `[NUM]`, so `redact(diff) !== diff`. The numbers are line numbers that the tool computed from
+  the lexicon file. No caller text is involved.
+- Requirement: R1.8 ("every string in every result free of unredacted PII"), design P46.
+- Decision: the spec was wrong, not the tool or the test. A unified diff needs its header, and
+  dropping the header would make the diff unusable by `git apply`. Narrowed the requirement
+  first (requirements.md R1.8 and the P46 text in design.md): the hex hashes `configSha256` and
+  `dataSha256`, and lines that are exactly `@@ -a,b +c,d @@`, are exempt. Nothing else is
+  exempt: the generators and every other string stay under the digit-run and identifier checks.
+  This is a spec amendment for the owner to confirm.
+- Fix: `test/helpers/scan.ts` skips exactly those header lines (anchored regex). A fixed
+  regression example is in `test/propose-phrase.test.ts` ("accepts a novel phrase ...") and the
+  property run above is unchanged otherwise. Mutation check after the fix: returning the
+  unredacted lines in `analyze_transcript` made P46 fail with
+  `[{"call":{"name":"analyze_transcript","args":{"lines":["a.0@example.com my","my"],"lang":"en"}}}]`;
+  changing `EVAL_SPLITS` to include `all` made P47 fail with
+  `[{"call":{"name":"run_corpus_eval","args":{"split":"all"}},"split":""}]`. Both files were restored.
+- P49 also failed once, before any tool ran: the test's own generator built invalid JSON
+  (`SyntaxError: Expected ':' after property name`). That was a harness bug and no counterexample
+  applies. The generator now marks strings recursively.

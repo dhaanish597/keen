@@ -289,7 +289,10 @@ the tool twice on the same server, or once on a fresh server, gives byte-identic
 *For any* arguments, including text with ASCII, Devanagari and Tamil digit runs (spaced, hyphened
 or split across lines), UPI IDs, emails, PAN, IFSC and card numbers, no string in any tool result,
 error or log line contains a run of 6 or more digits or an identifier that the redaction
-detectors match.
+detectors match. Two things are not caller text and are exempt: the hex hashes `configSha256`
+and `dataSha256`, and the exact line `@@ -a,b +c,d @@` of a unified diff (line numbers the tool
+computed from the lexicon file, which the detectors read as a digit run; amended 29 Nov 2026
+after a counterexample, see docs/KIRO_LOG.md).
 **Validates: Requirements 2.2, 3.1, 1.7, 1.8**
 
 ### Property P47: the corpus tools never read heldout or the full pool
