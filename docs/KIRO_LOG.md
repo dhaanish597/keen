@@ -10,3 +10,16 @@ counterexample, and no seed applies.
   stages until the text stops changing (at most 8 passes; the real chain is 2 passes). R5.5 still
   holds on the first pass. design.md notes the change. The example is pinned in `redact.test.ts`
   as "R6.4 leaves no PAN behind a replaced number".
+
+## 2026-11-29 redaction-privacy T4.4
+Mutation check, not a failure of the committed code. To see whether P11 could catch the T4.1
+defect, `MAX_PASSES` was set to 1 for one run. fast-check reported:
+- Property: `P11 · R6.1, R6.4 holds when spans touch with no separator`
+- Seed: `1639300449`
+- Shrunk counterexample: `[".@0.aa0000000000000"]`
+- Requirement: R6.1 (idempotence) and R6.4 (no PII pattern left). The one-pass output
+  `.@0.aa[CARD]` still holds `@0.aa`, which a second pass turns into `[EMAIL]`.
+- Decision: no change to the property or generator. The fixpoint loop from T4.1 already handles
+  it; `redact(".@0.aa0000000000000")` is `[EMAIL][CARD]`. The case is pinned as a regression
+  example in `p11-idempotent.test.ts`, and `MAX_PASSES` is back at 8.
+With the committed code, no property has failed.
