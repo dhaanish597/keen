@@ -1,5 +1,12 @@
 {
   "station.speech.ta_pending": "Tamil listening is not checked on this device yet. Keen will listen in English.",
   "station.speech.unsupported": "This browser cannot listen. Please open Keen in Chrome or Edge.",
-  "setup.title": "Set up Keen"
+  "setup.title": "Set up Keen",
+  "keen.card.headline": "This sounds like a scam.",
+  "keen.card.rite.secret": "Ask the caller for our family's secret word.",
+  "keen.card.rite.callback": "Hang up and call your family on their usual number.",
+  "keen.card.ward": "Real officials will let you call back tomorrow.",
+  "keen.card.action": "Hold to close",
+  "keen.card.hold_hint": "Keep holding",
+  "keen.card.hold_progress": "{percent}%"
 }

@@ -1,0 +1,92 @@
+import { useEffect, useId, useRef, type KeyboardEvent } from "react";
+import { useI18n } from "../i18n/I18nProvider.tsx";
+import { useReducedMotion } from "../hooks/useReducedMotion.ts";
+import { HoldAction, KEEN_ACTION_MIN_PX } from "./HoldAction.tsx";
+import { trapTab } from "./focus-trap.ts";
+
+export { KEEN_ACTION_MIN_PX };
+
+export type KeenCardProps = Readonly<{
+  headlineKey: string;
+  lineKeys: readonly [string, string];
+  params?: Readonly<Record<string, string>>;
+  /** A small folklore label under the headline (guardian view only). */
+  secondaryLabelKey?: string;
+  action: Readonly<{ labelKey: string; kind: "hold_close" | "press"; onActivate: () => void }>;
+  onClose: () => void;
+}>;
+
+/** Moves focus into the card on open and gives it back to the opener on close. */
+function useCardFocus(card: React.RefObject<HTMLElement | null>): void {
+  useEffect(() => {
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    card.current?.querySelector<HTMLElement>("[data-keen-primary]")?.focus();
+    return () => opener?.focus();
+  }, [card]);
+}
+
+function PressAction({ labelKey, onActivate }: Readonly<{ labelKey: string; onActivate: () => void }>) {
+  const { t } = useI18n();
+  return (
+    <button
+      type="button"
+      data-keen-primary=""
+      onClick={onActivate}
+      className="w-full border-4 border-mourning bg-ink px-4 text-[28px] font-bold text-paper"
+      style={{ minHeight: KEEN_ACTION_MIN_PX }}
+    >
+      {t(labelKey)}
+    </button>
+  );
+}
+
+function CardText(props: Pick<KeenCardProps, "headlineKey" | "lineKeys" | "params" | "secondaryLabelKey"> & { id: string }) {
+  const { headlineKey, lineKeys, params, secondaryLabelKey, id } = props;
+  const { t } = useI18n();
+  return (
+    <div className="flex flex-col gap-4">
+      <h2 id={`${id}-head`} className="font-bold leading-tight" style={{ fontSize: 44 }}>
+        {t(headlineKey, params)}
+      </h2>
+      {secondaryLabelKey ? <p className="text-[22px] text-graphite">{t(secondaryLabelKey)}</p> : null}
+      <p id={`${id}-l1`} className="text-[28px] leading-snug">{t(lineKeys[0], params)}</p>
+      <p id={`${id}-l2`} className="text-[28px] leading-snug">{t(lineKeys[1], params)}</p>
+    </div>
+  );
+}
+
+/** The stage-5 mourning card: three lines and one action. Only a 2 s hold closes it (P34). */
+export function KeenCard(props: KeenCardProps) {
+  const { action, onClose } = props;
+  const reduced = useReducedMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  const id = useId();
+  useCardFocus(ref);
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
+    if (event.key === "Escape") event.preventDefault();
+    else if (event.key === "Tab" && ref.current) trapTab(event, ref.current);
+  };
+  const pressMode = action.kind === "press";
+  return (
+    <div
+      ref={ref}
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby={`${id}-head`}
+      aria-describedby={`${id}-l1 ${id}-l2`}
+      onKeyDown={onKeyDown}
+      className={`fixed inset-0 z-50 flex flex-col justify-between gap-6 overflow-y-auto bg-paper p-6 text-ink${reduced ? "" : " keen-card-fade"}`}
+      style={{ borderStyle: "solid", borderWidth: 16, borderColor: "#000000" }}
+    >
+      <CardText {...props} id={id} />
+      <div className="flex flex-col gap-4">
+        {pressMode ? <PressAction labelKey={action.labelKey} onActivate={action.onActivate} /> : null}
+        <HoldAction
+          labelKey={pressMode ? "keen.card.action" : action.labelKey}
+          onComplete={onClose}
+          primary={!pressMode}
+        />
+      </div>
+    </div>
+  );
+}

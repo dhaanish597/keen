@@ -1,5 +1,12 @@
 {
   "station.speech.ta_pending": "इस डिवाइस पर तमिल में सुनना अभी जाँचा नहीं गया है। Keen अंग्रेज़ी में सुनेगा।",
   "station.speech.unsupported": "यह ब्राउज़र सुन नहीं सकता। कृपया Keen को Chrome या Edge में खोलें।",
-  "setup.title": "Keen सेट करें"
+  "setup.title": "Keen सेट करें",
+  "keen.card.headline": "यह स्कैम जैसा लग रहा है।",
+  "keen.card.rite.secret": "फ़ोन करने वाले से हमारे परिवार का गुप्त शब्द पूछिए।",
+  "keen.card.rite.callback": "फ़ोन काट दीजिए और अपने परिवार को उनके जाने-पहचाने नंबर पर फ़ोन कीजिए।",
+  "keen.card.ward": "असली अधिकारी आपको कल वापस फ़ोन करने देंगे।",
+  "keen.card.action": "बंद करने के लिए दबाए रखिए",
+  "keen.card.hold_hint": "दबाए रखिए",
+  "keen.card.hold_progress": "{percent}%"
 }

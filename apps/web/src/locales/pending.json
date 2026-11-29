@@ -4,5 +4,19 @@
   "hi.station.speech.unsupported",
   "ta.station.speech.unsupported",
   "hi.setup.title",
-  "ta.setup.title"
+  "ta.setup.title",
+  "hi.keen.card.headline",
+  "ta.keen.card.headline",
+  "hi.keen.card.rite.secret",
+  "ta.keen.card.rite.secret",
+  "hi.keen.card.rite.callback",
+  "ta.keen.card.rite.callback",
+  "hi.keen.card.ward",
+  "ta.keen.card.ward",
+  "hi.keen.card.action",
+  "ta.keen.card.action",
+  "hi.keen.card.hold_hint",
+  "ta.keen.card.hold_hint",
+  "hi.keen.card.hold_progress",
+  "ta.keen.card.hold_progress"
 ]

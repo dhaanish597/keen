@@ -24,7 +24,7 @@ line then plays instead.
       cancel, `done` never reverts; property P34 with generated event streams
     - Files: `apps/web/src/keen/hold.ts`, `apps/web/src/keen/hold.prop.test.ts`
     - _Requirements: 3.1, 3.2_
-  - [ ] 2.2 `useHold` and `KeenCard`
+  - [x] 2.2 `useHold` and `KeenCard`
     - Test first (Testing Library, fake timers): `alertdialog` with labels, focus on the action,
       Escape and outside taps ignored, progress text and one announcement, `onComplete` once,
       reduced motion skips the fade, same render in calm and night modes, action ≥ 64 px
