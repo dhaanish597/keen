@@ -26,6 +26,19 @@ function findMatches(tokens: readonly Token[], config: EngineConfig): readonly M
   return matches;
 }
 
+function overlaps(a: Match, b: Match): boolean {
+  return a.first <= b.last && b.first <= a.last;
+}
+
+// A scam match that shares a token with a LEGIT_MARKER match is dropped ("we will never ask
+// for your OTP" must not read as a credential request).
+function dropLegitOverlaps(matches: readonly Match[]): readonly Match[] {
+  const legit = matches.filter((m) => m.type === "LEGIT_MARKER");
+  return matches.filter(
+    (m) => m.type === "LEGIT_MARKER" || !legit.some((l) => overlaps(m, l)),
+  );
+}
+
 // Earliest match of each type; on a tie of start, the longest.
 function bestPerType(matches: readonly Match[]): ReadonlyMap<SignalType, Match> {
   const best = new Map<SignalType, Match>();
@@ -59,7 +72,7 @@ function toSignal(
 
 export function matchUtterance(u: Utterance, config: EngineConfig): readonly Signal[] {
   const tokens = tokenize(u.text, config.variants);
-  const best = bestPerType(findMatches(tokens, config));
+  const best = bestPerType(dropLegitOverlaps(findMatches(tokens, config)));
   const signals: Signal[] = [];
   for (const type of SIGNAL_TYPES) {
     const match = best.get(type);

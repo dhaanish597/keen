@@ -126,3 +126,37 @@ describe("matchWindow", () => {
     expect(JSON.stringify(window)).toBe(copy);
   });
 });
+
+describe("matchUtterance: LEGIT overlap suppression (R3.6)", () => {
+  it("gives only LEGIT_MARKER for 'we will never ask for your OTP'", () => {
+    const signals = matchUtterance(utterance("we will never ask for your OTP"), config);
+    expect(signals.map((s) => s.type)).toEqual(["LEGIT_MARKER"]);
+    expect(signals[0]?.evidence).toBe("we will never ask for your OTP");
+  });
+
+  it("keeps one credential match that is outside the LEGIT range", () => {
+    const text = "we never ask for OTP but read me the OTP now";
+    const signals = matchUtterance(utterance(text), config);
+    expect(signals.map((s) => s.type)).toEqual(["CREDENTIAL_REQUEST", "LEGIT_MARKER"]);
+    expect(signals[0]?.evidence).toBe("read me the OTP");
+    expect(signals[1]?.evidence).toBe("we never ask for OTP");
+  });
+
+  it("suppresses a scam match that only partly overlaps a LEGIT match", () => {
+    const text = "we never ask for otp batao";
+    expect(typesOf(text)).toEqual(["LEGIT_MARKER"]);
+  });
+
+  it("does not suppress a scam match of another utterance", () => {
+    const window = [utterance("we will never ask for your otp", "a"), utterance("tell me otp", "b")];
+    const signals = matchWindow(window, config);
+    expect(signals.map((s) => [s.utteranceId, s.type])).toEqual([
+      ["a", "LEGIT_MARKER"],
+      ["b", "CREDENTIAL_REQUEST"],
+    ]);
+  });
+
+  it("does not suppress a scam match that is merely next to a LEGIT match", () => {
+    expect(typesOf("we never ask for otp safe account")).toEqual(["PAYMENT_DEMAND", "LEGIT_MARKER"]);
+  });
+});
