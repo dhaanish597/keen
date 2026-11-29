@@ -147,7 +147,7 @@ task 11.6 waits for it.
   - [x] 10.5 Property P22: each threshold event fires at most once per session
     - `packages/engine/test/engine/p22-events-once.test.ts`, test name `P22 · R8.6 …`, 300 runs
     - _Requirements: 8.4, 8.5, 8.6_
-  - [ ] 10.6 Property P08: legitimate and neutral talk never reaches the keen
+  - [x] 10.6 Property P08: legitimate and neutral talk never reaches the keen
     - `packages/engine/test/engine/p08-legit-neutral.test.ts`, test name `P08 · R8.8 …`
     - _Requirements: 8.8, 3.6, 5.2_
   - [ ] 10.7 Property P09: verdicts do not depend on `lang`
