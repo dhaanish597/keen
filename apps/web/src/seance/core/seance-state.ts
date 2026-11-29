@@ -1,14 +1,14 @@
 // The séance's state and effects (seance-view design). One reducer, `seanceStep`, turns room
 // messages, connection changes, presses and ticks into this state plus effects for the page to run.
 import type { ExplanationKey, Stage } from "@keen/engine";
-import type { ClientMessage, ServerMessage } from "@keen/engine/switchboard";
+import type { AlertStage, ClientMessage, ServerMessage } from "@keen/engine/switchboard";
 import { IDLE_GATE, type HangupGate } from "./hangup-gate.ts";
 import type { SeancePersist } from "./persist.ts";
 import type { Line } from "./transcript.ts";
 export type Jack = Readonly<{ gid: string; channel: "seance" | "telegram"; joined: boolean; self: boolean }>;
 export type SeanceEnd = "ended" | "replaced" | "expired" | "unpaired";
 export type Conn = "connecting" | "open" | "reconnecting";
-export type Taar = Readonly<{ alertId: string; stage: 3 | 4 | 5 }>;
+export type Taar = Readonly<{ alertId: string; stage: AlertStage }>;
 export type SeanceState = Readonly<{
   sessionId: string; mode: "live" | "demo" | null; nickname: string | null; selfGid: string | null;
   expiresAt: number | null;

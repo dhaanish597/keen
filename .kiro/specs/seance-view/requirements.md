@@ -122,7 +122,8 @@ so that we do not panic separately and I see it even if Telegram is slow.
 2. WHEN a guardian has a séance page open, its jack SHALL be lit with a seated cord, plugged in
    400 ms with one small settle (no motion under reduced motion or calm mode).
 3. WHEN an `alert` arrives, THE séance SHALL show the banner `seance.taar.text` (nickname, stage,
-   plain label, no utterance text), announce it once with `role="alert"`, and send `ack` with the
+   plain label, no utterance text; `seance.taar.risk` with the neutral label and no stage number for a
+   stage 0 alert, bugfix-taar-stage-label), announce it once with `role="alert"`, and send `ack` with the
    `alertId` only after the banner is rendered.
 4. THE banner SHALL stay until a higher-stage alert replaces it, and SHALL never dismiss itself.
 

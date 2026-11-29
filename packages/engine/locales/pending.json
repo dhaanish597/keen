@@ -268,5 +268,11 @@
   "hi.settings.sound.off",
   "ta.settings.sound.off",
   "hi.settings.sound.off_note",
-  "ta.settings.sound.off_note"
+  "ta.settings.sound.off_note",
+  "hi.taar.label.risk",
+  "hi.taar.telegram.risk",
+  "hi.seance.taar.risk",
+  "ta.taar.label.risk",
+  "ta.taar.telegram.risk",
+  "ta.seance.taar.risk"
 ]

@@ -38,4 +38,11 @@ describe("shared locales (P21 · R11.2, R11.3)", () => {
     expect(placeholders(LOCALES.en["taar.telegram.text"])).toEqual(["label", "nickname", "stage"]);
     expect(placeholders(LOCALES.en["taar.telegram.keen"])).toEqual(["label", "nickname", "stage"]);
   });
+  it("a risk-only taar (stage 0) has a neutral label and texts with no stage number (bugfix-taar-stage-label L1)", () => {
+    expect(REQUIRED_KEYS).toContain("taar.label.risk");
+    expect(LOCALES.en["taar.label.risk"]).toBe("Signs of a scam call");
+    expect(placeholders(LOCALES.en["taar.label.risk"])).toEqual([]);
+    expect(placeholders(LOCALES.en["taar.telegram.risk"])).toEqual(["label", "nickname"]);
+    expect(placeholders(LOCALES.en["seance.taar.risk"])).toEqual(["label", "nickname"]);
+  });
 });

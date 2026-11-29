@@ -17,13 +17,13 @@ function presence(session: Session, g: Pick<RoomGuardian, "gid" | "kind">, state
 export function newSession(meta: RoomMeta, seeds: readonly GuardianSeed[]): Session {
   const unique = seeds.filter((s, i) => seeds.findIndex((o) => o.gid === s.gid) === i).slice(0, MAX_GUARDIANS);
   return {
-    meta, guardians: unique.map(seedToGuardian), verdict: null, highestCrossedStage: 0,
+    meta, guardians: unique.map(seedToGuardian), verdict: null, highestCrossedStage: -1,
     notified: false, transcript: [], hangups: [],
   };
 }
 // R10.5: a late join or a mid-call pairing counts as a crossing at the highest stage so far.
 function afterCrossing(session: Session, gid: string, effects: readonly Effect[], env: StepEnv): Connected {
-  if (session.highestCrossedStage < 3) return { session, effects, guardian: null };
+  if (session.highestCrossedStage < 0) return { session, effects, guardian: null };
   const out = crossing(session, session.highestCrossedStage, env, gid);
   return { session: out.session, effects: [...effects, ...out.effects], guardian: null };
 }

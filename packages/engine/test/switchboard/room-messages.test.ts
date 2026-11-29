@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { VerdictSchema } from "../../src/api.ts";
 import {
   ClientMessageSchema,
+  alertLabelKey,
   MESSAGE_MAX_BYTES,
   RoomVerdictSchema,
   SeanceMetaSchema,
@@ -45,11 +46,13 @@ describe("ClientMessageSchema (R9.1)", () => {
   it.each(ok)("parses %j", (message) => {
     expect(ClientMessageSchema.safeParse(message).success).toBe(true);
   });
-  it("rejects unknown types, extra fields, long text and alerts below stage 3", () => {
+  it("rejects unknown types, extra fields, long text and alerts outside stages 0 to 5", () => {
     expect(ClientMessageSchema.safeParse({ type: "nope", id: "x" }).success).toBe(false);
     expect(ClientMessageSchema.safeParse({ type: "hangup_request", id: "h", extra: 1 }).success).toBe(false);
     expect(ClientMessageSchema.safeParse({ type: "utterance", id: "u", t: 0, text: "a".repeat(501) }).success).toBe(false);
-    expect(ClientMessageSchema.safeParse({ type: "alert", id: "a", event: "taar", stage: 2 }).success).toBe(false);
+    expect(ClientMessageSchema.safeParse({ type: "alert", id: "a", event: "taar", stage: 6 }).success).toBe(false);
+    expect(ClientMessageSchema.safeParse({ type: "alert", id: "a", event: "taar", stage: -1 }).success).toBe(false);
+    expect(ClientMessageSchema.safeParse({ type: "alert", id: "a", event: "taar", stage: 2.5 }).success).toBe(false);
     expect(ClientMessageSchema.safeParse({ type: "alert", id: "a", event: "cut_in", stage: 3 }).success).toBe(false);
   });
 });
@@ -92,5 +95,23 @@ describe("SeanceMetaSchema and the guardian snapshot (seance-view R3.1)", () => 
     expect(ServerMessageSchema.safeParse({ ...base, seance: meta }).success).toBe(true);
     expect(ServerMessageSchema.safeParse(base).success).toBe(true);
     expect(ServerMessageSchema.safeParse({ ...base, seance: { ...meta, extra: 1 } }).success).toBe(false);
+  });
+});
+
+describe("an alert carries the real stage and its own label (bugfix-taar-stage-label L1, R10, R11)", () => {
+  const STAGES = [0, 1, 2, 3, 4, 5] as const;
+  const expected = (stage: number): string => (stage === 0 ? "taar.label.risk" : `stage.${stage}.plain`);
+  it.each(STAGES)("a client alert at stage %i parses", (stage) => {
+    expect(ClientMessageSchema.safeParse({ type: "alert", id: "a", event: "taar", stage }).success).toBe(true);
+  });
+  it.each(STAGES)("a server alert at stage %i parses with its one label, and with no other", (stage) => {
+    const alert = { type: "alert", alertId: "al1", stage, labelKey: expected(stage) };
+    expect(ServerMessageSchema.safeParse(alert).success).toBe(true);
+    for (const other of STAGES.filter((s) => s !== stage)) {
+      expect(ServerMessageSchema.safeParse({ ...alert, labelKey: expected(other) }).success, `${stage} with ${expected(other)}`).toBe(false);
+    }
+  });
+  it("alertLabelKey maps every stage to its plain label, and stage 0 to the neutral key", () => {
+    expect(STAGES.map((s) => alertLabelKey(s))).toEqual(STAGES.map(expected));
   });
 });

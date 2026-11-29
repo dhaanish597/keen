@@ -238,10 +238,12 @@ conversation never leaves the room.
 #### Acceptance Criteria
 
 1. THE taar SHALL contain only the station nickname, the stage number, the stage's plain label
-   (`stage.<n>.plain`) and that guardian's séance link; it SHALL contain no utterance text,
+   (`stage.<n>.plain`) and that guardian's séance link. The stage is the verdict's real stage when the
+   taar fired (1 to 5); a taar raised by risk alone before any stage (stage 0) carries the neutral label
+   `taar.label.risk` and no stage number (bugfix-taar-stage-label); it SHALL contain no utterance text,
    evidence, redaction token, phone number or chat ID (P27).
-2. THE Telegram text SHALL be rendered from `taar.telegram.text` (stages 3 and 4) or
-   `taar.telegram.keen` (stage 5) in the guardian's language, as plain text with no `parse_mode`,
+2. THE Telegram text SHALL be rendered from `taar.telegram.text` (stages 1 to 4), `taar.telegram.risk`
+   (stage 0) or `taar.telegram.keen` (stage 5) in the guardian's language, as plain text with no `parse_mode`,
    for example `TAAR. AMMA. STAGE 3 TOLD TO KEEP IT SECRET. JOIN NOW STOP`.
 3. THE Telegram message SHALL have two inline buttons, "Join the séance" (URL) and "Hang up now"
    (`callback_data`), labelled from i18n keys; missing keys SHALL fall back to English.

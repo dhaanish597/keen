@@ -87,7 +87,7 @@ export class Harness {
     return this.step({ kind: "message", socket, raw: typeof message === "string" ? message : json(message) });
   }
   at(ms: number): this { this.now = T0 + ms; return this; }
-  alert(stage: 3 | 4 | 5 = 3, id = "al"): readonly Effect[] {
+  alert(stage: 0 | 1 | 2 | 3 | 4 | 5 = 3, id = "al"): readonly Effect[] {
     return this.send("st1", { type: "alert", id: `${id}${this.n}`, event: stage === 5 ? "keen" : "taar", stage });
   }
   alarm(): readonly Effect[] { return this.step({ kind: "alarm" }); }

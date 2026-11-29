@@ -8,7 +8,12 @@ import { NICKNAME_MAX } from "./nickname.ts";
 export const MESSAGE_MAX_BYTES = 4096;
 export const TRANSCRIPT_MAX = 50;
 export const GidSchema = z.string().regex(/^[A-Za-z0-9_-]{12}$/);
-const AlertStageSchema = z.union([z.literal(3), z.literal(4), z.literal(5)]);
+/** The real stage of the verdict when the taar fired (0 to 5), or 5 for the keen. 0 is a taar raised by risk alone. */
+const AlertStageSchema = z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]);
+const ALERT_LABEL_KEYS = ["taar.label.risk", "stage.1.plain", "stage.2.plain", "stage.3.plain", "stage.4.plain", "stage.5.plain"] as const;
+export type AlertLabelKey = (typeof ALERT_LABEL_KEYS)[number];
+/** The one place that maps an alert's stage to its label key: stage 0 has no stage label, so it is neutral. */
+export const alertLabelKey = (stage: z.infer<typeof AlertStageSchema>): AlertLabelKey => ALERT_LABEL_KEYS[stage];
 const Text = z.string().max(500);
 export const ROOM_ERROR_CODES = [
   "bad_message", "too_large", "not_allowed", "rate_limited", "no_session",
@@ -37,9 +42,8 @@ export const ServerMessageSchema = z.discriminatedUnion("type", [
   UtteranceOut,
   z.object({ type: z.literal("verdict"), id: IdSchema, at: z.int().nonnegative(), verdict: RoomVerdictSchema }).strict(),
   z.object({
-    type: z.literal("alert"), alertId: IdSchema, stage: AlertStageSchema,
-    labelKey: z.enum(["stage.3.plain", "stage.4.plain", "stage.5.plain"]),
-  }).strict(),
+    type: z.literal("alert"), alertId: IdSchema, stage: AlertStageSchema, labelKey: z.enum(ALERT_LABEL_KEYS),
+  }).strict().refine((m) => m.labelKey === alertLabelKey(m.stage), { message: "labelKey must be the label of the stage", path: ["labelKey"] }),
   z.object({
     type: z.literal("presence"), gid: GidSchema, channel: z.enum(["seance", "telegram"]),
     state: z.enum(["joined", "left", "paired", "unpaired"]),

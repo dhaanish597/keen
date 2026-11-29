@@ -23,8 +23,8 @@ export const snapshot = (over: Partial<Extract<ServerMessage, { type: "snapshot"
 export const utter = (id: string, t: number, text: string): ServerMessage => ({ type: "utterance", id, t, text });
 export const verdictMsg = (stage: 0 | 1 | 2 | 3 | 4 | 5, risk = 10, keen = stage === 5): ServerMessage =>
   ({ type: "verdict", id: `v${stage}${risk}`, at: 1, verdict: verdict(stage, risk, keen) });
-export const alertMsg = (alertId: string, stage: 3 | 4 | 5): ServerMessage =>
-  ({ type: "alert", alertId, stage, labelKey: `stage.${stage}.plain` });
+export const alertMsg = (alertId: string, stage: 0 | 1 | 2 | 3 | 4 | 5): ServerMessage =>
+  ({ type: "alert", alertId, stage, labelKey: stage === 0 ? "taar.label.risk" : `stage.${stage}.plain` });
 export class Driver {
   state: SeanceState;
   now: number;

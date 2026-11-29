@@ -110,9 +110,38 @@ describe("alert gate (R10.1 to R10.3, R10.5)", () => {
     const h = live([tg(1)]);
     expect(h.alarmAt).toBe(T0 + 3_600_000);
   });
-  it("ignores an alert message from a stage below 3 (schema) and counts it as invalid", () => {
+  it("a risk-only alert below stage 3 is a crossing like any other: one alert, with its real stage (L1)", () => {
     const h = live([tg(1)]);
-    const effects = h.send("st1", { type: "alert", id: "a", event: "taar", stage: 2 });
+    const effects = h.alert(2);
+    expect(taars(effects)).toMatchObject([{ gid: tg(1).gid, stage: 2 }]);
+    expect(h.state?.highestCrossedStage).toBe(2);
+  });
+  it("a guardian who joins after a stage 0 crossing still gets an alert, with the neutral label (R10.5)", () => {
+    const h = live([se(2)]);
+    h.alert(0);
+    const alerts = sends(h.connect(sock("g2", "guardian", se(2).gid)), { gid: se(2).gid }) as { type: string; stage: number; labelKey: string }[];
+    expect(alerts.filter((m) => m.type === "alert")).toMatchObject([{ stage: 0, labelKey: "taar.label.risk" }]);
+  });
+  it("a later alert in the window records its stage, and the trailing alert carries the highest one", () => {
+    const h = live([tg(1)]);
+    h.alert(0);
+    h.at(10_000);
+    h.alert(2);
+    h.at(60_000);
+    expect(taars(h.alarm()).map((e) => e.stage)).toEqual([2]);
+    expect(h.alertsFor(tg(1).gid).map((a) => a.stage)).toEqual([0, 2]);
+  });
+  it("an unconfirmed stage 0 alert is resent once", () => {
+    const h = live([tg(1)]);
+    h.alert(0);
+    h.at(60_000);
+    expect(taars(h.alarm()).map((e) => e.stage)).toEqual([0]);
+    h.at(120_000);
+    expect(taars(h.alarm())).toEqual([]);
+  });
+  it("rejects an alert outside stages 0 to 5 as a bad message", () => {
+    const h = live([tg(1)]);
+    const effects = h.send("st1", { type: "alert", id: "a", event: "taar", stage: 6 });
     expect(taars(effects)).toEqual([]);
     expect(sends(effects, { socket: "st1" })).toEqual([{ type: "error", code: "bad_message" }]);
   });

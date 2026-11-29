@@ -1,7 +1,7 @@
 // Types for the pure room reducer. `RoomState` is the only thing that survives hibernation:
 // it holds the guardians and their alert timing (R10.4), never a socket.
 import type { Lang } from "@keen/engine";
-import type { ClientMessage, RoomVerdict, ServerMessage } from "@keen/engine/switchboard";
+import type { AlertStage, ClientMessage, RoomVerdict, ServerMessage } from "@keen/engine/switchboard";
 export type Role = "station" | "guardian";
 export type GuardianKind = "telegram" | "seance" | "demo";
 export type SocketStats = Readonly<{ invalid: number; windowStart: number; count: number }>;
@@ -42,7 +42,7 @@ export type CloseTarget = "all" | Readonly<{ gid: string }> | Readonly<{ socket:
 export type Effect =
   | Readonly<{ kind: "send"; to: SendTarget; message: ServerMessage }>
   | Readonly<{ kind: "close"; to: CloseTarget; code: number }>
-  | Readonly<{ kind: "telegram_taar"; gid: string; chatId: number; alertId: string; stage: 1 | 2 | 3 | 4 | 5; lang: Lang }>
+  | Readonly<{ kind: "telegram_taar"; gid: string; chatId: number; alertId: string; stage: AlertStage; lang: Lang }>
   | Readonly<{ kind: "set_alarm"; at: number | null }>
   | Readonly<{ kind: "delete_all" }>
   | Readonly<{ kind: "socket_stats"; socket: string; stats: SocketStats }>;
@@ -68,6 +68,7 @@ export const isReachable = (g: GuardianSeed, sockets: readonly SocketRef[]): boo
   g.chatId !== null || hasSocket(sockets, g.gid);
 export const stationOnline = (sockets: readonly SocketRef[]): boolean => sockets.some((s) => s.role === "station");
 export function seedToGuardian(seed: GuardianSeed): RoomGuardian {
-  return { ...seed, lastAlertAt: null, lastAlertStage: 0, lastAlertId: null, lastConfirmed: false,
-    resentStage: 0, pendingStage: 0, lastHangupAt: null };
+  // -1: no alert yet. Stage 0 is a real alert (a taar raised by risk alone), so 0 cannot mean "none".
+  return { ...seed, lastAlertAt: null, lastAlertStage: -1, lastAlertId: null, lastConfirmed: false,
+    resentStage: -1, pendingStage: -1, lastHangupAt: null };
 }

@@ -29,7 +29,7 @@ const Meta = z.object({
 });
 const RoomPart = z.object({
   meta: Meta, guardians: z.array(Guardian).max(5), verdict: RoomVerdictSchema.nullable(),
-  highestCrossedStage: z.int().min(0).max(5), notified: z.boolean(),
+  highestCrossedStage: z.int().min(-1).max(5), notified: z.boolean(),
   hangups: z.array(z.object({ id: Id, gid: Id })).max(10),
 });
 const Transcript = z.array(z.object({ id: Id, t: z.number(), text: z.string().max(500) })).max(50);

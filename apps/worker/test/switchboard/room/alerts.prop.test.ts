@@ -3,7 +3,7 @@ import { Harness, T0, se, sock, tg } from "./helpers.ts";
 import { type Rng, arrayOf, forAll, shrinkArray } from "../helpers/prop.ts";
 type Op =
   | { op: "tick"; ms: number }
-  | { op: "cross"; stage: 3 | 4 | 5 }
+  | { op: "cross"; stage: 0 | 1 | 2 | 3 | 4 | 5 }
   | { op: "connect"; g: number }
   | { op: "disconnect"; g: number }
   | { op: "alarm" }
@@ -14,7 +14,7 @@ const GUARDS = [tg(1), se(2), tg(3), se(4)];
 function genOp(rng: Rng): Op {
   const k = rng.int(0, 11);
   if (k <= 2) return { op: "tick", ms: rng.pick([1, 50, 999, 10_000, 30_000, 59_999, 60_000, 61_000]) };
-  if (k <= 5) return { op: "cross", stage: rng.pick([3, 4, 5] as const) };
+  if (k <= 5) return { op: "cross", stage: rng.pick([0, 1, 2, 3, 4, 5] as const) };
   if (k === 6) return { op: "connect", g: rng.int(0, 3) };
   if (k === 7) return { op: "disconnect", g: rng.int(0, 3) };
   if (k === 8) return { op: "alarm" };
@@ -67,7 +67,7 @@ describe("P17 · R10.1 to R10.5 one alert per guardian per 60 seconds", () => {
     await forAll("P17 burst", (rng) => ({
       tau: rng.int(0, 5_000_000),
       gaps: arrayOf(rng, 0, 12, () => rng.int(0, 9_000)),
-      stages: arrayOf(rng, 1, 13, (r) => r.pick([3, 4, 5] as const)),
+      stages: arrayOf(rng, 1, 13, (r) => r.pick([0, 1, 2, 3, 4, 5] as const)),
       lateAlarm: rng.bool(),
     }), ({ tau, gaps, stages, lateAlarm }) => {
       const h = fresh();

@@ -2,7 +2,7 @@
 Source: `.kiro/reports/integration-review-2026-11-29.md`, finding L1. Related specs: `guardian-switchboard` (R10, R11),
 `seance-view` (R6.3), `live-station`, `scam-engine` (thresholds). Requirements touched: guardian-switchboard R10.1 to R10.3,
 R11.1, R11.2; seance-view R6.3; safety-privacy ("Keen never claims certainty", "say only what is true at that moment").
-Properties: P17, P27, P29, P39, new P62.
+Properties: P17, P27, P29, P39, new P61.
 
 ## Current behaviour
 - The engine fires `taar` at stage >= 3 **or** risk >= 50 (`packages/engine/src/step.ts:84-87`). Stage 2 plus enough
@@ -30,7 +30,7 @@ Properties: P17, P27, P29, P39, new P62.
 5. The room's 60 s rule is unchanged: at most one alert per guardian per 60 s (including across reconnects), a trailing alert
    carries the highest stage crossed meanwhile, an unconfirmed alert is resent at most once per stage. A stage 0 crossing counts
    as a crossing, so a guardian who joins after it still gets an alert (R10.5).
-6. Regression property (P62, must fail on the unfixed code): for any sequence of utterance signals run through the real engine
+6. Regression property (P61, must fail on the unfixed code): for any sequence of utterance signals run through the real engine
    where the taar fires, the alert the station sends has `stage` equal to the verdict's stage at that moment, and the label key
    the room sends to a séance and the stage and label Telegram names equal that stage's plain label (or `taar.label.risk` at 0).
 

@@ -80,6 +80,16 @@ describe("taar banner and ack (R6.3, R6.4)", () => {
     d.send({ kind: "tick" }, 120_000);
     expect(d.state.taar?.alertId).toBe("al5");
   });
+  it("a risk-only taar below stage 3 is shown at its real stage and lights no lamp above it (L1)", () => {
+    for (const stage of [0, 1, 2] as const) {
+      const d = live();
+      d.server(verdictMsg(stage, 55));
+      d.server(alertMsg("al1", stage));
+      expect(d.state.taar, `stage ${stage}`).toEqual({ alertId: "al1", stage });
+      expect(d.state.displayedStage, `stage ${stage}`).toBe(stage);
+      expect(kinds(d.send({ kind: "banner_rendered", alertId: "al1" }))).toContain("send");
+    }
+  });
   it("an alert raises the displayed stage", () => {
     const d = live();
     d.server(alertMsg("al4", 4));

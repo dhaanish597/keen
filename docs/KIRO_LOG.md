@@ -370,3 +370,36 @@ M2 tells the owner of the runtime ...   AssertionError: expected [] to deeply eq
   alert; the station retires the alerts the room already holds on `guardian_notified` or a snapshot with `notified`, sends an alert
   that never left the device at the next open, and sends an unconfirmed one again at most once per 60 s window. `ended` clears the
   runtime's session (badge shows) and the controller opens one new session only for `expired`.
+## 2026-11-29 bugfix-taar-stage-label T1 L1 a risk-only taar named stage 3 on the séance
+Tests written first and run on the unfixed code. P61 (new) is the regression property: for any run of the real engine in which the
+taar fires, the alert the station sends and the label the room sends carry the verdict's stage at that moment. Real failures:
+```
+P61 (apps/web/src/station/room-sync.prop.test.ts, fast-check)
+{ seed: 449015025, path: "105", endOnFailure: true }
+Counterexample: [["VERIFICATION_PRETEXT","AUTHORITY_CLAIM","PROMISE_OF_GAIN","EMOTIONAL_LEVER"]]
+Caused by: AssertionError: expected { type: 'alert', id: 'a1', …(2) } to deeply equal { type: 'alert', id: 'a1', …(2) }
+   (the taar fired at stage 2, risk 60; the alert said stage 3)
+P61 (apps/worker/test/switchboard/room/taar-label.test.ts, seeded harness)
+Property "P61" failed (seed 20261147, run 18).
+Shrunk counterexample: ["PROMISE_OF_GAIN","VERIFICATION_PRETEXT","ACCUSATION","AUTHORITY_CLAIM"]
+AssertionError: expected [] to deeply equal [ { stage: 2, labelKey: "stage.2.plain" } ]   (the room dropped the alert as bad_message)
+P17 burst, stages widened to 0..5 (alerts.prop.test.ts)
+Property "P17 burst" failed (seed 20261146, run 17).
+Shrunk counterexample: {"tau":3724653,"gaps":[1008,8875,5758,424,3949,4613,7888,2913,1396,6010],"stages":[2],"lateAlarm":true}
+   (a stage 2 alert was rejected by the schema, so the window held no alert)
+TaarBanner (stage 0): AssertionError: expected 'Taar. Amma. Stage 0: Nothing worrying…' to contain 'Signs of a scam call'
+```
+Example tests failed too: the room took stages 0 to 2 as `bad_message`; a guardian who joined after a stage 0 crossing got no
+alert; the Telegram text for stage 0 had no neutral label; `alertLabelKey` did not exist.
+- Requirement: guardian-switchboard R10.1 to R10.3 and R11.1 (the taar names the stage's plain label), seance-view R6.3;
+  safety-privacy "say only what is true at that moment". The engine fires `taar` at stage >= 3 or risk >= 50, so the taar can fire at
+  stage 2 (for example 15 + 15 + 15 + 15 = 60).
+- Decision: the code was wrong (a station clamp to 3..5, a schema that could not say 0 to 2, and a room patch that fixed only the
+  Telegram label). The requirements stood, with one change to the wording: R11.1, R11.2 and seance R6.3 now say that a stage 0 taar has
+  the neutral label and no stage number. The property was not weakened; it was written against the stage the engine fired at.
+- Replaced, not weakened: `taar-label.test.ts` from `bugfix-room-wipe-and-split-numbers` T3.1 asserted the split rule (Telegram names
+  the verdict's stage, the séance alert stays clamped to 3). It tested the patch, so it is replaced by the one-rule tests above. The test
+  "ignores an alert from a stage below 3" in `alerts.test.ts` asserted the bug and is replaced by "rejects a stage outside 0 to 5".
+- Fix: `alertLabelKey` and a 0..5 `AlertStageSchema` (with a labelKey/stage pairing check) in `room-messages.ts`; the station sends
+  `event.stage`; the room drops `asStage` clamping and `shownStage`; room state uses -1 for "no alert yet" (stage 0 is a real alert);
+  Telegram `taar.telegram.risk`, séance `seance.taar.risk`, `taar.label.risk`; hi and ta drafts are pending.
