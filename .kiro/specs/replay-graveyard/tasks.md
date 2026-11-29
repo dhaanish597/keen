@@ -209,7 +209,7 @@ if time runs out. Task 8 is blocked. Group 10 is optional.
     - Files: `scripts/build-ghosts.mjs`, `scripts/test/build-ghosts.test.mjs`,
       `apps/web/src/rehearsal/{ghosts.json,ghosts.ts}`
     - _Requirements: 11.1_
-  - [ ] 10.3 Rehearsal page
+  - [x] 10.3 Rehearsal page
     - Test first: label, ghost by most-buried family or default offline, three cards after each
       stage-marked caller turn, Hang up ends it, kind feedback; no session, analyze or taar requests
     - Files: `apps/web/src/rehearsal/RehearsalPage.tsx`, test; `apps/web/src/App.tsx` route
