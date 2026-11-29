@@ -13,7 +13,7 @@ and the-keen tasks 2.1, 3.1 and 4.1 (hold reducer, shared audio, secret-word mas
 pipeline). Setup polish (5.2, 5.3) and the stage-4 layout (6.3) come next. If time runs out, cut
 operator lines (4.3 falls back to `speechSynthesis`) before cutting anything else.
 
-- [ ] 1. Foundations
+- [x] 1. Foundations
   - [x] 1.1 Catalogue and decisions
     - Add P29–P32 to `.kiro/steering/pbt-honesty.md` (owner approves); record the design
       decisions in docs/DECISIONS.md
@@ -35,7 +35,7 @@ operator lines (4.3 falls back to `speechSynthesis`) before cutting anything els
     - Files: `apps/web/src/settings/settings-store.ts`, `apps/web/src/App.tsx`, tests next to them
     - _Requirements: 1.3, 2.2_
 
-- [ ] 2. Speech
+- [x] 2. Speech
   - [x] 2.1 Port the recogniser
     - Move `recognizer`, `dedupe`, `echo`, `speak`, `voices` and their tests from `spike/` to
       `station/speech/`; the spike imports from the new place. Test first: `shouldDropFinal`
@@ -48,7 +48,7 @@ operator lines (4.3 falls back to `speechSynthesis`) before cutting anything els
     - Files: `apps/web/src/station/config.ts`, `apps/web/src/station/speech/lang.test.ts`
     - _Requirements: 4.6_
 
-- [ ] 3. Pipeline and model calls
+- [x] 3. Pipeline and model calls
   - [x] 3.1 Hold-back and window
     - Test first: examples (number split across two finals, timer release, digit-ending second
       final); property P32 with generated finals and ticks
@@ -66,7 +66,7 @@ operator lines (4.3 falls back to `speechSynthesis`) before cutting anything els
     - Files: `apps/web/src/station/pipeline/engine-bridge.ts`, test next to it
     - _Requirements: 5.1, 5.5_
 
-- [ ] 4. Station core and speech output
+- [x] 4. Station core and speech output
   - [x] 4.1 `stationStep` and persistence
     - Test first: examples for each rule in the design; properties P29, P30 and P31 with generated
       histories, ticks and reload points
@@ -86,7 +86,7 @@ operator lines (4.3 falls back to `speechSynthesis`) before cutting anything els
     - Files: `apps/web/src/station/lines.ts`, `apps/web/public/voice/manifest.json`, test
     - _Requirements: 8.3, 4.4_
 
-- [ ] 5. Screens
+- [x] 5. Screens
   - [x] 5.1 Consent screen
     - Test first: shown first without a stored consent, every required statement present, no
       microphone request before "I agree", asked again on a version change
@@ -111,7 +111,7 @@ operator lines (4.3 falls back to `speechSynthesis`) before cutting anything els
     - Files: `apps/web/src/station/{useStation.ts,wake-lock.ts}`, tests
     - _Requirements: 3.1–3.5, 6.2_
 
-- [ ] 6. Station view
+- [x] 6. Station view
   - [x] 6.1 Meter, rite card, badge and help footer
     - Test first: plain labels only, live region announces once per change, rite per stage, badge
       on and off, footer on every screen with `tel:1930`

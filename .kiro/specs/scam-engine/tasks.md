@@ -162,7 +162,7 @@ task 11.6 waits for it.
       literal other than 0, 0.5, 1 and 100 in `risk.ts` and `step.ts`)
     - _Requirements: 2.6, 8.3_
 
-- [ ] 11. Corpus validation and split
+- [x] 11. Corpus validation and split
   - [x] 11.1 Script test setup
     - Add `zod@4.6.7` and `vitest@4.1.12` to the root devDependencies, a root `test:scripts`
       script (`vitest run --dir scripts/test`) chained into `pnpm test`, and `validate-corpus`

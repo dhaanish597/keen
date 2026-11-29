@@ -15,7 +15,7 @@ task 5.1 (the demo séance); the-keen tasks 2.2 and 5.1 (card, station keen); ai
 no demo. The Graveyard (5–7) is a Must but minimal; 5.3 (family guess) can ship as `unknown` only
 if time runs out. Task 8 is blocked. Group 10 is optional.
 
-- [ ] 1. Foundations
+- [x] 1. Foundations
   - [x] 1.1 Catalogue and decisions
     - Add P42–P44 to `.kiro/steering/pbt-honesty.md` (owner approves); record the design decisions
       in docs/DECISIONS.md
@@ -34,7 +34,7 @@ if time runs out. Task 8 is blocked. Group 10 is optional.
       `apps/web/src/replay/trace.ts`, tests next to them
     - _Requirements: 4.1, 4.3, 6.2, 7.1_
 
-- [ ] 2. Demo scripts
+- [x] 2. Demo scripts
   - [x] 2.1 `DemoScriptSchema` and `estimateRunS`
     - Test first: valid and invalid lines; id pattern; `estimateRunS` on a hand-computed script at
       1× and 2×
@@ -61,7 +61,7 @@ if time runs out. Task 8 is blocked. Group 10 is optional.
     - Files: `apps/web/src/replay/scripts.ts`, test next to it
     - _Requirements: 1.4_
 
-- [ ] 3. Replay core
+- [x] 3. Replay core
   - [x] 3.1 Timeline reducer
     - Test first: examples (gap scaling, speech longer than the gap, pause and resume, speed change
       from the next turn, block during a turn); property P42 with generated scripts and events
@@ -107,7 +107,7 @@ if time runs out. Task 8 is blocked. Group 10 is optional.
       telemetry rows in `/lab`; log both in docs/KIRO_LOG.md
     - _Requirements: 3.6, 6.1_
 
-- [ ] 5. Graveyard engine
+- [x] 5. Graveyard engine
   - [x] 5.1 Tombstone schemas
     - Test first: closed sets, distinct trail and keys, `max(trail) = maxStage`, extra fields and any
       free string rejected
@@ -125,7 +125,7 @@ if time runs out. Task 8 is blocked. Group 10 is optional.
       `packages/engine/test/graveyard/family-guess.test.ts`, `scripts/lib/corpus-validate.mjs`
     - _Requirements: 7.2_
 
-- [ ] 6. Graveyard Worker
+- [x] 6. Graveyard Worker
   - [x] 6.1 Migration `0004_tombstones.sql`
     - Test first on the sqlite adapter: 0001–0004 apply in order; exact columns; CHECKs reject a bad
       status, family, stage or an approved row without `approved_day`
@@ -198,7 +198,7 @@ if time runs out. Task 8 is blocked. Group 10 is optional.
     `pnpm secret-scan`, `pnpm build` pass; coverage ≥ 80% for `apps/web/src/{replay,graveyard}`,
     `apps/worker/src/graveyard` and `packages/engine/src/{demo,graveyard}`.
 
-- [ ] 10. (Optional, Should) Rehearsal-lite
+- [x] 10. (Optional, Should) Rehearsal-lite
   - [x] 10.1 Score
     - Test first: examples; property P20 (range, appending safe, replacing risky with safe)
     - Files: `apps/web/src/rehearsal/{score.ts,rehearsal-weights.json}`, `apps/web/src/rehearsal/score.prop.test.ts`

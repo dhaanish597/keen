@@ -12,13 +12,13 @@ client) and 7.1 (`renderTaar`). Tasks 2, 3 and 4.1 have no dependencies and can 
 4.3) needs the owner at the station device and is the first thing to cut; the operator fallback
 line then plays instead.
 
-- [ ] 1. Catalogue and decisions
+- [x] 1. Catalogue and decisions
   - [x] 1.1 Add P33–P36 to `.kiro/steering/pbt-honesty.md` (owner approves) and record the design
     decisions in docs/DECISIONS.md
     - Files: `.kiro/steering/pbt-honesty.md`, `docs/DECISIONS.md`. Commit scope `docs`
     - _Requirements: 1.2, 3.1, 6.2, 8.2_
 
-- [ ] 2. The card
+- [x] 2. The card
   - [x] 2.1 Hold reducer
     - Test first: examples at 1,999 / 2,000 / 2,001 ms, key repeat ignored, blur and pointer leave
       cancel, `done` never reverts; property P34 with generated event streams
@@ -31,7 +31,7 @@ line then plays instead.
     - Files: `apps/web/src/keen/{useHold.ts,KeenCard.tsx,KeenCard.test.tsx}`, `apps/web/src/index.css`
     - _Requirements: 2.1, 2.3, 2.4, 3.3, 3.4_
 
-- [ ] 3. Sound
+- [x] 3. Sound
   - [x] 3.1 Envelope model, limits and the shared audio context
     - Test first: `peakDbfs` on known gains, every `checkSound` rule (peak, attack, first attack,
       duration, phrase count, onset rate, rising pitch); context created only inside a gesture
@@ -49,7 +49,7 @@ line then plays instead.
     - Files: `apps/web/src/audio/{schedule,voice-gain}.ts`, tests next to them
     - _Requirements: 8.1_
 
-- [ ] 4. Private data on the station
+- [x] 4. Private data on the station
   - [x] 4.1 Secret-word mask
     - Test first: examples (Hindi word in a Hinglish line, case, punctuation, word inside a longer
       word stays); property P36 (mask part) with Latin, Devanagari and Tamil words
@@ -68,7 +68,7 @@ line then plays instead.
     - Files: `apps/web/src/setup/{RecordStep,SecretWordStep}.tsx`, tests
     - _Requirements: 5.1, 5.2, 5.5, 6.1, 6.4_
 
-- [ ] 5. Station keen
+- [x] 5. Station keen
   - [x] 5.1 Plan and trigger
     - Test first: `planKeenSequence` for every combination (Sound, voice, secret word, vibration,
       operator line present or not), at most 30 s, never a line containing the word; `stationStep`

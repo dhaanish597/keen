@@ -171,7 +171,7 @@ closed pages.
     - Files: `apps/worker/src/routes/telegram.ts`, `apps/worker/test/routes/telegram.prop.test.ts`
     - _Requirements: 4.1–4.4, 6.1, 6.5, 12.1–12.4, 18.3_
 
-- [ ] 8. Scripts and end to end
+- [x] 8. Scripts and end to end
   - [x] 8.1 Demo guardian in a second tab (Playwright + axe)
     - Demo session, demo link in a second tab, verdict and alert arrive, guardian acks, station
       gets `guardian_notified`, Hang up now reaches the station, `end_session` closes both

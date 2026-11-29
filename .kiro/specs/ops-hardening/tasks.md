@@ -14,7 +14,7 @@ do not exist yet are added by the task that adds the route.
 come first. 2 and 4 are the bulk. The audits (7) must run by 4 Dec 03:30 IST, 24 hours before the
 deadline; leave a day to fix what they find.
 
-- [ ] 1. Static headers and CSP
+- [x] 1. Static headers and CSP
   - [x] 1.1 `_headers` and `check-csp`
     - Test first on fixture dists: missing `_headers`, an inline script without a hash, a stale
       hash, `'unsafe-inline'`, a wildcard → fail; the real build passes. Set
@@ -33,7 +33,7 @@ deadline; leave a day to fix what they find.
     - Files: `tests/e2e/support/csp.ts`, `tests/e2e/a11y.spec.ts`
     - _Requirements: 1.5_
 
-- [ ] 2. API layer
+- [x] 2. API layer
   - [x] 2.1 Route policy table and registry test
     - Test first: every `createApp().routes` entry has a policy and every policy a route;
       `matchPolicy` on parameterised paths; only `GET /api/health` is exempt from limits
@@ -85,7 +85,7 @@ deadline; leave a day to fix what they find.
       `observability.logs.invocation_logs: false`, run `pnpm --filter @keen/worker run types`
     - _Requirements: 7.7_
 
-- [ ] 4. Boundaries and limits
+- [x] 4. Boundaries and limits
   - [x] 4.1 `check-boundaries`
     - Test first on fixtures: an unparsed `c.req.json()`, `JSON.parse`, `getItem` and message
       `data` are flagged; parsed ones and allowlisted ones pass; any `console.` outside `log.ts`
@@ -149,7 +149,7 @@ deadline; leave a day to fix what they find.
     - Files: `.kiro/reports/release-audit-<date>.md`
     - _Requirements: 10.5, 10.6_
 
-- [ ] 8. /lab panel
+- [x] 8. /lab panel
   - [x] 8.1 `labView` and the client
     - Test first: formatting per language, dashes for null, property P60; the client parses with
       `LabResponseSchema` and maps 429 and failures
