@@ -173,7 +173,7 @@ task 11.6 waits for it.
     - Implement: `scripts/lib/corpus-schema.mjs`, `scripts/lib/corpus-io.mjs`,
       `scripts/validate-corpus.mjs`; add `pnpm validate-corpus` to `.github/workflows/ci.yml`
     - _Requirements: 10.1, 10.2_
-  - [ ] 11.3 Deterministic split
+  - [x] 11.3 Deterministic split
     - Test first: `scripts/test/split.test.mjs` (same input twice gives identical output; output
       partitions the input; strata of 1, 2, 3 and 10 scripts give the documented counts; any
       non-`.gitkeep` file in a split directory makes the CLI refuse with exit 2 and write nothing)

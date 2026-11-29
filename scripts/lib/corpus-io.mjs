@@ -4,6 +4,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 export const SPLITS = ["train", "dev", "heldout"];
+export const MANIFEST_NAME = "split-manifest.json";
 
 export function sha256(text) {
   return createHash("sha256").update(text).digest("hex");
