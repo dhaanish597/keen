@@ -156,7 +156,7 @@ task 11.6 waits for it.
   - [x] 10.8 Property P06 (sessions): a repeated step returns the same verdict
     - Extend `p06-fusion-idempotent.test.ts` with the step-level case
     - _Requirements: 6.3, 6.4_
-  - [ ] 10.9 Purity guard
+  - [x] 10.9 Purity guard
     - Test first: `packages/engine/test/engine/purity.test.ts` (no `Date.now`, `Math.random`,
       `fetch`, `console.`, `node:` import or `packages/corpus` import under `src/`; no numeric
       literal other than 0, 0.5, 1 and 100 in `risk.ts` and `step.ts`)
