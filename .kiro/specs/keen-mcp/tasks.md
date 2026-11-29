@@ -60,7 +60,7 @@ the red-team run. Budget: about 1.5 days for one builder.
     - _Requirements: 6.1, 6.2, 6.3_
 
 - [ ] 3. Corpus tools
-  - [ ] 3.1 `run_corpus_eval`
+  - [x] 3.1 `run_corpus_eval`
     - Test first: train and dev results; metrics equal `docs/eval/dev.json` at the same config
       hash; no turn text in the result (scan for every dev turn's text); invalid line reported by
       position; manifest mismatch on a tampered fixture; no write (spy)

@@ -1,6 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { ENGINE_VERSION } from "@keen/engine";
 import { NO_CHECKOUT, type RepoReader } from "./repo-reader.ts";
+import { registerCorpusEvalTool } from "./tools/corpus-eval.ts";
 import { registerResources } from "./resources/index.ts";
 import { registerExplainStageTool } from "./tools/explain-stage.ts";
 import { registerSignalsTool } from "./tools/signals.ts";
@@ -27,6 +28,7 @@ export function createServer(deps: ServerDeps = { repo: NO_CHECKOUT }): McpServe
   registerAnalyzeTool(server, deps);
   registerSignalsTool(server);
   registerExplainStageTool(server);
+  registerCorpusEvalTool(server, deps);
   registerResources(server);
   return server;
 }
