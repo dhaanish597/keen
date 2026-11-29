@@ -9,7 +9,9 @@
   "scripts": {
     "dev": "pnpm --parallel --filter @keen/web --filter @keen/worker run dev",
     "build": "pnpm --filter @keen/web run build && pnpm --filter @keen/worker run build",
-    "test": "pnpm -r run test",
+    "test": "pnpm run test:scripts && pnpm -r run test",
+    "test:scripts": "vitest run --dir scripts/test",
+    "validate-corpus": "node scripts/validate-corpus.mjs",
     "typecheck": "pnpm -r run typecheck",
     "lint": "pnpm run typecheck && pnpm run check-size",
     "check-size": "node scripts/check-size.mjs",
@@ -24,6 +26,8 @@
     "@playwright/test": "1.65.1",
     "@types/node": "^26.6.11",
     "oxc-parser": "0.160.0",
-    "typescript": "7.0.2"
+    "typescript": "7.0.2",
+    "vitest": "4.1.12",
+    "zod": "4.6.7"
   }
 }

@@ -163,7 +163,7 @@ task 11.6 waits for it.
     - _Requirements: 2.6, 8.3_
 
 - [ ] 11. Corpus validation and split
-  - [ ] 11.1 Script test setup
+  - [x] 11.1 Script test setup
     - Add `zod@4.6.7` and `vitest@4.1.12` to the root devDependencies, a root `test:scripts`
       script (`vitest run --dir scripts/test`) chained into `pnpm test`, and `validate-corpus`
     - _Requirements: 10.1_
