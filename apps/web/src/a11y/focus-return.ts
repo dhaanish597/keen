@@ -22,10 +22,13 @@ export function useFocusReturn(): void {
 export function clearanceFor(heights: readonly number[]): number {
   return heights.reduce((tallest, h) => (Number.isFinite(h) && h > tallest ? h : tallest), 0);
 }
-/** Sets `--footer-clearance` on <html>; index.css uses it as `scroll-padding-bottom`. */
+/** Sets `--footer-clearance` and `--header-clearance` on <html>; index.css uses them as `scroll-padding-bottom` and `-top`. */
 export function syncFooterClearance(doc: Document): void {
   const heights = [...doc.querySelectorAll("footer")].map((footer) => footer.getBoundingClientRect().height);
   doc.documentElement.style.setProperty("--footer-clearance", `${Math.ceil(clearanceFor(heights))}px`);
+  // A sticky bar at the top (the Replay label) hides a focused element that scrolls under it.
+  const bars = [...doc.querySelectorAll<HTMLElement>(".sticky, [data-sticky]")].map((bar) => bar.getBoundingClientRect().height);
+  doc.documentElement.style.setProperty("--header-clearance", `${Math.ceil(clearanceFor(bars))}px`);
 }
 /** Keeps the clearance current while the page changes size. */
 export function useFooterClearance(): void {

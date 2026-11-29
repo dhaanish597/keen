@@ -7,3 +7,8 @@ export async function axeIssues(page: Page): Promise<string[]> {
   const result = await new AxeBuilder({ page }).withTags([...WCAG_TAGS]).analyze();
   return result.violations.map((v) => `${v.id} (${v.impact ?? "n/a"}): ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ")}`);
 }
+/** Rules outside the WCAG tags that a screen reader user depends on: a skip link that works, landmarks and one heading. */
+export async function axeStructureIssues(page: Page): Promise<string[]> {
+  const result = await new AxeBuilder({ page }).withRules(["skip-link", "region", "landmark-one-main", "page-has-heading-one", "landmark-unique"]).analyze();
+  return result.violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ")}`);
+}

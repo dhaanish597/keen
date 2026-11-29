@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { resolveRoute } from "../routes.ts";
 import { useSettings } from "../settings/SettingsProvider.tsx";
 import { Announcer } from "./Announcer.tsx";
+import { useFallbackLangMarks } from "./fallback-lang.ts";
 import { useFooterClearance } from "./focus-return.ts";
 import { ScreenTools } from "./ScreenTools.tsx";
 import { SkipLink } from "./SkipLink.tsx";
@@ -18,6 +19,7 @@ function showTools(route: ReturnType<typeof resolveRoute>, consented: boolean): 
 export function AppChrome({ children }: Readonly<{ children: ReactNode }>) {
   const { settings } = useSettings();
   useFooterClearance();
+  useFallbackLangMarks();
   const route = resolveRoute(window.location.pathname);
   return (
     <>

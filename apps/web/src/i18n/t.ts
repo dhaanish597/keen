@@ -13,6 +13,8 @@ export type TranslateOptions = Readonly<{
   pending: ReadonlySet<string>;
   /** When false, a pending string is skipped and English is used (the demo build). */
   showPending: boolean;
+  /** Called with the English text of a string that had to fall back (a11y/fallback-lang.ts marks it). */
+  onFallback?: (text: string) => void;
 }>;
 
 const PLACEHOLDER = /\{([A-Za-z_][A-Za-z0-9_]*)\}/g;
@@ -37,7 +39,9 @@ export function interpolate(template: string, params: Params = {}): string {
 function resolveWith(options: TranslateOptions, key: string, params?: Params): ResolvedText {
   const { lang, bundle, pending, showPending } = options;
   const found = resolveText(bundle, pending, lang, key, showPending);
-  return { text: interpolate(found.text, params), lang: found.lang };
+  const text = interpolate(found.text, params);
+  if (found.lang !== lang) options.onFallback?.(text);
+  return { text, lang: found.lang };
 }
 export function createT(options: TranslateOptions): TFunction {
   return (key, params) => resolveWith(options, key, params).text;

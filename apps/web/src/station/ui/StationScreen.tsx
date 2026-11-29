@@ -122,7 +122,7 @@ export function StationScreen(props: StationScreenProps) {
         <StationKeen hasSecret={props.hasSecret} hangupRequested={station.keenHangup} onClose={props.onCloseKeen} />
       ) : (
         <>
-          <h1 className={isPressure(station.displayedStage) ? "sr-only" : "font-heading text-[32px] font-semibold"}>
+          <h1 className={isPressure(station.displayedStage) ? "sr-only" : "font-wordmark text-[32px] font-semibold"}>
             {t("station.app")}
           </h1>
           <Panels {...props} />

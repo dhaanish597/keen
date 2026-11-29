@@ -1,0 +1,50 @@
+import { useEffect } from "react";
+import { useI18n } from "../i18n/I18nProvider.tsx";
+import { clearFallbacks, fallbackTexts } from "../i18n/fallbacks.ts";
+// WCAG 3.1.2: English text on a screen whose language is Hindi or Tamil needs lang="en", or a screen
+// reader speaks it with the wrong voice. `T` does it for one string; most screens draw strings with a
+// plain `t()`, so the provider records every string that fell back to English and this marks the
+// element that holds exactly that text.
+const MARK = "data-fallback-lang";
+export { clearFallbacks };
+const EDGE = /^[\s·•|,;:–—-]+|[\s·•|,;:–—-]+$/g;
+/** True when the element holds only text, and every piece of it that has letters is a recorded fallback. */
+function madeOfFallbacks(el: Element, texts: ReadonlySet<string>): boolean {
+  if (el.childNodes.length === 0 || [...el.childNodes].some((n) => n.nodeType !== Node.TEXT_NODE)) return false;
+  const pieces = [...el.childNodes].map((n) => (n.textContent ?? "").replace(EDGE, "")).filter((piece) => /\p{L}/u.test(piece));
+  return pieces.length > 0 && pieces.every((piece) => texts.has(piece));
+}
+/** Sets lang="en" on an element made only of recorded fallback strings; removes a mark that no longer fits. */
+export function markFallbackLang(root: ParentNode, texts: ReadonlySet<string> = fallbackTexts()): void {
+  for (const el of root.querySelectorAll<HTMLElement>(`[${MARK}]`)) {
+    if (!madeOfFallbacks(el, texts)) {
+      el.removeAttribute("lang");
+      el.removeAttribute(MARK);
+    }
+  }
+  const walker = document.createTreeWalker(root as Node, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+    const el = node.parentElement;
+    if (el === null || el.hasAttribute("lang") || !madeOfFallbacks(el, texts)) continue;
+    el.setAttribute("lang", "en");
+    el.setAttribute(MARK, "");
+  }
+}
+/** Keeps the marks current while a Hindi or Tamil screen changes. English screens need none. */
+export function useFallbackLangMarks(): void {
+  const { lang } = useI18n();
+  useEffect(() => {
+    const root = document.getElementById("root") ?? document.body;
+    if (lang === "en") return;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const run = (): void => { timer = null; markFallbackLang(root); };
+    const schedule = (): void => { if (timer === null) timer = setTimeout(run, 0); };
+    const observer = new MutationObserver(schedule);
+    observer.observe(root, { childList: true, subtree: true, characterData: true });
+    schedule();
+    return () => {
+      observer.disconnect();
+      if (timer !== null) clearTimeout(timer);
+    };
+  }, [lang]);
+}

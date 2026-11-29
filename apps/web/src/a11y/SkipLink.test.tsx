@@ -21,4 +21,13 @@ describe("SkipLink", () => {
     render(<I18nProvider lang="en"><SkipLink /><p>no main</p></I18nProvider>);
     expect(() => screen.getByRole("link", { name: "Skip to main content" }).click()).not.toThrow();
   });
+  it("gives main the id the link points at, also when the route draws main later", async () => {
+    const view = render(<I18nProvider lang="en"><SkipLink /><div id="slot" /></I18nProvider>);
+    expect(document.getElementById("main")).toBeNull();
+    const main = document.createElement("main");
+    document.getElementById("slot")?.appendChild(main);
+    await new Promise((r) => setTimeout(r, 20));
+    expect(main.id).toBe("main");
+    view.unmount();
+  });
 });

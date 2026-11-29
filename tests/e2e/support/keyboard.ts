@@ -23,3 +23,31 @@ export async function holdKey(page: Page, key: string, ms: number): Promise<void
   await page.waitForTimeout(ms);
   await page.keyboard.up(key);
 }
+/**
+ * Tabs through the page and returns each focused control that sits under a sticky or fixed bar, or
+ * past the bottom of the screen (WCAG 2.4.11, R4.3). Controls inside a modal dialog are skipped.
+ */
+export async function focusHiddenBySticky(page: Page, steps = 30): Promise<string[]> {
+  const hidden: string[] = [];
+  for (let i = 0; i < steps; i += 1) {
+    await page.keyboard.press("Tab");
+    const issue = await page.evaluate(() => {
+      const el = document.activeElement as HTMLElement | null;
+      // The skip link is drawn above everything on purpose (z-index 100).
+      if (el === null || el === document.body || el.classList.contains("skip-link")) return null;
+      const box = el.getBoundingClientRect();
+      const bars = [...document.querySelectorAll<HTMLElement>("body *")].filter((n) => {
+        const position = getComputedStyle(n).position;
+        return (position === "sticky" || position === "fixed") && !n.contains(el) && n.getBoundingClientRect().height > 0 && !n.classList.contains("skip-link");
+      });
+      for (const bar of bars) {
+        const b = bar.getBoundingClientRect();
+        const overlap = Math.min(box.bottom, b.bottom) - Math.max(box.top, b.top);
+        if (overlap > 1 && box.left < b.right && box.right > b.left) return `${el.tagName.toLowerCase()} "${(el.textContent ?? "").trim().slice(0, 24)}" under ${bar.tagName.toLowerCase()}.${String(bar.className).split(" ")[0]}`;
+      }
+      return null;
+    });
+    if (issue !== null) hidden.push(issue);
+  }
+  return hidden;
+}

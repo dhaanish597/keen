@@ -20,6 +20,12 @@
       "reason": "Returns the stored string to parseSettings(), which parses it with SettingsSchema."
     },
     {
+      "file": "apps/web/src/settings/viewer-store.ts",
+      "function": "readRaw",
+      "rule": "boundary",
+      "reason": "Returns the stored string to parseViewer(), which parses it with ViewerSettingsSchema."
+    },
+    {
       "file": "apps/web/src/setup/pair-api.ts",
       "function": "json",
       "rule": "boundary",

@@ -1,7 +1,7 @@
 // check-fonts (calm-accessibility 3.2): P55 glyph coverage of every locale character, the size budget
 // (D52), the licence beside each family, layout tables for the Indic fonts, and @font-face rules in
 // index.css that match the font table (swap, unicode-range, same-origin).
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { FONTS, FONT_BUDGET_BYTES, OUTPUT_DIR, scriptOf } from "./fonts.mjs";
 import { SETS } from "./locales.mjs";
@@ -111,5 +111,23 @@ export function checkFonts(root, { budget = FONT_BUDGET_BYTES } = {}) {
   const total = checkBudget(root, errors, budget);
   checkCss(root, errors);
   checkHtml(root, errors);
+  errors.push(...checkFellUse(root).errors);
   return { errors, total };
+}
+/** R2.4: IM Fell English SC only on the wordmark, never in the keen card or in body text. */
+export const WORDMARK_FILES = Object.freeze(["apps/web/src/station/ui/StationScreen.tsx"]);
+export function checkFellUse(root) {
+  const errors = [];
+  const walk = (dir) => readdirSync(dir).flatMap((name) => {
+    const full = join(dir, name);
+    return statSync(full).isDirectory() ? walk(full) : /\.(tsx?|css)$/.test(name) && !/\.test\./.test(name) ? [full] : [];
+  });
+  const src = join(root, "apps/web/src");
+  if (!existsSync(src)) return { errors };
+  for (const file of walk(src)) {
+    const rel = file.slice(root.length + 1);
+    if (rel === "apps/web/src/index.css") continue;
+    if (/font-wordmark|font-fell|IM Fell/.test(readFileSync(file, "utf8")) && !WORDMARK_FILES.includes(rel)) errors.push(`${rel}: IM Fell English SC is for the wordmark only (R2.4)`);
+  }
+  return { errors };
 }

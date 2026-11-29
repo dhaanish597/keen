@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { I18nProvider } from "../i18n/I18nProvider.tsx";
 import { HangupPrompt } from "../station/ui/HangupPrompt.tsx";
 import { clearanceFor, returnFocus, syncFooterClearance } from "./focus-return.ts";
-afterEach(() => { cleanup(); document.documentElement.style.removeProperty("--footer-clearance"); });
+afterEach(() => { cleanup(); document.documentElement.style.removeProperty("--footer-clearance"); document.documentElement.style.removeProperty("--header-clearance"); });
 function Host(props: Readonly<{ removeOpener?: boolean }>) {
   const [open, setOpen] = useState(false);
   const [hasOpener, setHasOpener] = useState(true);
@@ -81,5 +81,16 @@ describe("footer clearance (R4.3)", () => {
     footer.remove();
     syncFooterClearance(document);
     expect(document.documentElement.style.getPropertyValue("--footer-clearance")).toBe("0px");
+  });
+  it("sets --header-clearance from a sticky bar, so a focused element is not scrolled under it", () => {
+    const bar = document.createElement("aside");
+    bar.className = "sticky top-0";
+    document.body.appendChild(bar);
+    bar.getBoundingClientRect = () => ({ height: 61.2 }) as DOMRect;
+    syncFooterClearance(document);
+    expect(document.documentElement.style.getPropertyValue("--header-clearance")).toBe("62px");
+    bar.remove();
+    syncFooterClearance(document);
+    expect(document.documentElement.style.getPropertyValue("--header-clearance")).toBe("0px");
   });
 });

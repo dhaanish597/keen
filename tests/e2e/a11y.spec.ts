@@ -1,11 +1,12 @@
 // The accessibility sweep (calm-accessibility 5.2): every key route at 360 x 740 and 1280 x 800, in night
 // and day mode, against the built app on a local Worker. The projects set the viewport (playwright.config.ts).
 import { expect, test, type Page } from "@playwright/test";
-import { axeIssues } from "./support/axe";
+import { axeIssues, axeStructureIssues } from "./support/axe";
 import { pairProblems, shownPairs } from "./support/colours";
 import { watchCsp } from "./support/csp";
-import { holdKey, tabTo } from "./support/keyboard";
+import { focusHiddenBySticky, holdKey, tabTo } from "./support/keyboard";
 import { describeRegions, politeRegions } from "./support/live-region";
+import { unmarkedEnglish } from "./support/language";
 import { KEY_ROUTES } from "./support/routes";
 import { createDemo, openGuardian, openStation, stationSend, verdict } from "./support/seance";
 import { CALLER, mockService, prepareDevice, say } from "./support/station";
@@ -25,6 +26,7 @@ test.describe("key routes: axe, targets, live region, mode, contrast pairs and C
         await route.open(page, request);
         await page.waitForTimeout(450);
         expect.soft(await axeIssues(page), "axe (wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa)").toEqual([]);
+        expect.soft(await axeStructureIssues(page), "skip link, landmarks and one h1").toEqual([]);
         expect.soft(await smallTargets(page, route.minTarget), `targets of at least ${route.minTarget} px`).toEqual([]);
         const regions = await politeRegions(page);
         const announcers = regions.filter((r) => r.announcer);
@@ -52,15 +54,19 @@ test.describe("language, reduced motion and text zoom", () => {
         await seedScopes(page, { lang, calm: false });
         await route.open(page, request);
         await expect(page.locator("html")).toHaveAttribute("lang", lang);
+        // This build hides every unreviewed hi and ta string, so what shows is English and must say so.
+        if (lang !== "en") expect.soft(await unmarkedEnglish(page), `English text without lang="en" in ${lang}`).toEqual([]);
       }
     });
-    test(`${route.name}: no animation runs under prefers-reduced-motion, and none in calm mode`, async ({ page, request }) => {
-      await page.emulateMedia({ reducedMotion: "reduce" });
-      await seedScopes(page, { lang: "en", calm: false });
-      await route.open(page, request);
-      await page.waitForTimeout(500);
-      expect(await runningAnimations(page), "reduced motion").toEqual([]);
-    });
+    for (const [why, reduced, calm] of [["prefers-reduced-motion", true, false], ["calm mode", false, true]] as const) {
+      test(`${route.name}: no animation runs under ${why}`, async ({ page, request }) => {
+        await page.emulateMedia({ reducedMotion: reduced ? "reduce" : "no-preference" });
+        await seedScopes(page, { lang: "en", calm });
+        await route.open(page, request);
+        await page.waitForTimeout(500);
+        expect(await runningAnimations(page), why).toEqual([]);
+      });
+    }
     test(`${route.name}: no sideways scroll at 200% text on a 360 px phone`, async ({ page, request }, info) => {
       test.skip(info.project.name !== "a11y-phone", "the 360 px phone project only");
       await seedScopes(page, { lang: "en", calm: false });
@@ -96,6 +102,15 @@ async function closeByKeyboardHold(page: Page, name: RegExp | string): Promise<v
   await holdKey(page, "Space", 2_500);
   await expect(dialog, "a 2 s hold closes it").toHaveCount(0);
 }
+test.describe("focus is never hidden behind a sticky bar (R4.3)", () => {
+  for (const route of KEY_ROUTES.filter((r) => r.name === "replay" || r.name === "graveyard" || r.name === "station")) {
+    test(`${route.name}: tabbing through every control`, async ({ page, request }) => {
+      await seedScopes(page, { lang: "en", calm: false });
+      await route.open(page, request);
+      expect(await focusHiddenBySticky(page, 30)).toEqual([]);
+    });
+  }
+});
 test.describe("dialogs: the hang-up prompt and the keen card", () => {
   test("station: the hang-up prompt, then the keen card", async ({ page }) => {
     await prepareDevice(page);
@@ -152,5 +167,30 @@ test.describe("the judge path, by keyboard alone", () => {
     await page.bringToFront();
     await expectAlertDialog(page, "Please hang up now.");
     await closeByKeyboardHold(page, "Please hang up now.");
+  });
+});
+test.describe("the keen card looks the same in both modes (R1.4)", () => {
+  test("séance: the card's colours, border and sizes are equal in night and day", async ({ context, request }) => {
+    const looks: string[] = [];
+    for (const calm of [false, true]) {
+      const demo = await createDemo(request);
+      const station = await context.newPage();
+      await openStation(station, demo);
+      const page = await context.newPage();
+      await seedScopes(page, { lang: "en", calm });
+      await page.goto(`${demo.path}${demo.hash}`);
+      await expect(page.locator("h1").first()).toBeVisible();
+      await stationSend(station, verdict(5, 90));
+      const dialog = page.getByRole("alertdialog");
+      await expect(dialog).toBeVisible();
+      await page.waitForTimeout(450);
+      looks.push(await dialog.evaluate((el) => {
+        const pick = (e: Element): string => { const s = getComputedStyle(e); return [s.color, s.backgroundColor, s.borderTopColor, s.borderTopWidth, s.fontSize, s.fontFamily].join("|"); };
+        return [el, el.querySelector("h2"), ...el.querySelectorAll("button")].filter((e): e is Element => e !== null).map(pick).join("\n");
+      }));
+      await station.close();
+      await page.close();
+    }
+    expect(looks[1]).toBe(looks[0]);
   });
 });

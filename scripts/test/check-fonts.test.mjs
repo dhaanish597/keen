@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
-import { checkFonts, localeValues } from "../lib/check-fonts.mjs";
+import { checkFellUse, checkFonts, localeValues } from "../lib/check-fonts.mjs";
 import { FONTS, FONT_BUDGET_BYTES, OUTPUT_DIR, inRanges, parseRanges } from "../lib/fonts.mjs";
 import { buildWoff2 } from "./helpers/woff2-fixture.mjs";
 const REAL = resolve(import.meta.dirname, "../..");
@@ -105,5 +105,21 @@ describe("check-fonts on this repo", () => {
   });
   test("each family folder holds an OFL.txt (R10.1)", () => {
     for (const font of FONTS) expect(readFileSync(join(REAL, OUTPUT_DIR, font.dir, "OFL.txt"), "utf8")).toMatch(/SIL OPEN FONT LICENSE/i);
+  });
+});
+describe("IM Fell English SC use (R2.4)", () => {
+  const withSource = (files) => {
+    const root = repo();
+    for (const [rel, text] of Object.entries(files)) { mkdirSync(dirname(join(root, rel)), { recursive: true }); writeFileSync(join(root, rel), text); }
+    return root;
+  };
+  test("is allowed on the station wordmark and nowhere else, the keen card included", () => {
+    expect(checkFellUse(withSource({ "apps/web/src/station/ui/StationScreen.tsx": '<h1 className="font-wordmark">' })).errors).toEqual([]);
+    const bad = text(checkFellUse(withSource({ "apps/web/src/keen/KeenCard.tsx": '<h2 className="font-wordmark">', "apps/web/src/a/Body.tsx": 'style={{ fontFamily: "IM Fell English SC" }}' })));
+    expect(bad).toContain("keen/KeenCard.tsx");
+    expect(bad).toContain("a/Body.tsx");
+  });
+  test("this repo uses it only on the wordmark", () => {
+    expect(checkFellUse(REAL).errors).toEqual([]);
   });
 });
