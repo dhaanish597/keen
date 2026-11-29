@@ -7,7 +7,7 @@ import {
   type SocketRef,
 } from "../../../src/room/state.ts";
 export const T0 = 1_700_000_000_000;
-export const SID = "sess-aaaaaaaaaaaa";
+export const SID = "sess-aaaaaaaaaaa";
 export const ST = "station-aaaaaaaa";
 export const META: RoomMeta = {
   sessionId: SID, stationId: ST, nickname: "Amma", mode: "live", lang: "en",
