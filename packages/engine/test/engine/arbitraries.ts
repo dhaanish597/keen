@@ -128,17 +128,30 @@ export function phrasesOf(lists: Readonly<Record<string, readonly string[] | und
 export const FIXTURE_PHRASE_POOL: readonly string[] = Object.values(FIXTURE_PHRASES).flatMap((lists) => phrasesOf(lists));
 
 // Utterance text that mixes neutral words, lexicon phrases and PII.
-export function utteranceTextOf(phrasePool: readonly string[]): fc.Arbitrary<string> {
+export function utteranceTextOf(phrasePool: readonly string[], phraseWeight = 3): fc.Arbitrary<string> {
   const piece = fc.oneof(
     { weight: 4, arbitrary: fc.constantFrom(...CODE_MIXED_WORDS) },
     { weight: 2, arbitrary: noiseWord },
-    { weight: 3, arbitrary: fc.constantFrom(...phrasePool) },
+    { weight: phraseWeight, arbitrary: fc.constantFrom(...phrasePool) },
     { weight: 1, arbitrary: fc.oneof(shortRun, longRun, email, upi) },
   );
   return fc.array(piece, { minLength: 1, maxLength: 8 }).map((parts) => parts.join(" "));
 }
 
-export const utteranceText: fc.Arbitrary<string> = utteranceTextOf(FIXTURE_PHRASE_POOL);
+// Dense text reaches the thresholds quickly; sparse text keeps sessions at lower stages for
+// longer, so both the climb and the plateau are exercised.
+const DENSE_WEIGHT = 3;
+const SPARSE_WEIGHT = 1;
+const SPARSE_SHARE = 4;
+export const utteranceText: fc.Arbitrary<string> = fc.oneof(
+  { weight: 1, arbitrary: utteranceTextOf(FIXTURE_PHRASE_POOL, DENSE_WEIGHT) },
+  { weight: SPARSE_SHARE, arbitrary: sparseText() },
+);
+function sparseText(): fc.Arbitrary<string> {
+  return fc
+    .array(fc.oneof({ weight: 12, arbitrary: fc.constantFrom(...CODE_MIXED_WORDS) }, { weight: SPARSE_WEIGHT, arbitrary: fc.constantFrom(...FIXTURE_PHRASE_POOL) }), { minLength: 1, maxLength: 6 })
+    .map((parts) => parts.join(" "));
+}
 
 // 1 to 6 utterances with unique ids u1..un (R11.2).
 export function windowOf(text: fc.Arbitrary<string>): fc.Arbitrary<StepInput["window"]> {
@@ -193,7 +206,11 @@ export function sessionOf(text: fc.Arbitrary<string>, maxSteps = 30): fc.Arbitra
     .array(stepInputOf(text), { minLength: 1, maxLength: maxSteps })
     .map((inputs) => inputs.map((input, i) => ({ ...input, now: (i + 1) * 1000 })));
 }
-export const session: fc.Arbitrary<StepInput[]> = sessionOf(utteranceText);
+const SHORT_SESSION = 3;
+export const session: fc.Arbitrary<StepInput[]> = fc.oneof(
+  sessionOf(utteranceText),
+  sessionOf(sparseText(), SHORT_SESSION),
+);
 
 // Windows that the Matcher reads as neutral or LEGIT_MARKER only (R8.8's domain).
 export function legitTextOf(legitPhrases: readonly string[]): fc.Arbitrary<string> {

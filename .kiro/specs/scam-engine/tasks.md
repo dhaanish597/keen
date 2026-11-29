@@ -134,7 +134,7 @@ task 11.6 waits for it.
     - Implement: `packages/engine/src/step.ts`; export the public surface from `src/index.ts`
       and add the `window`, `candidates` and `session` generators to `arbitraries.ts`
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 6.4_
-  - [ ] 10.2 Property P04: stage never goes down; stage 5 is absorbing
+  - [x] 10.2 Property P04: stage never goes down; stage 5 is absorbing
     - `packages/engine/test/engine/p04-stage-monotone.test.ts`, test name `P04 · R7.2 …`, 300 runs
     - _Requirements: 7.1, 7.2, 7.3_
   - [ ] 10.3 Property P03: authority plus payment means stage 5 and risk ≥ 85
