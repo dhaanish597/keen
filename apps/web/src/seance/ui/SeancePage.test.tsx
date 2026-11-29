@@ -97,6 +97,7 @@ describe("SeancePage (seance-view R4 to R7, R10.3)", () => {
     fireEvent.click(within(card).getByRole("button", { name: "Hang up now" }));
     expect(ws().sent.filter((m) => m.includes("hangup_request"))).toHaveLength(1);
     expect(within(card).getByText("Sent. Keen is asking Amma to hang up.")).toBeDefined();
+    expect(screen.getAllByRole("status").filter((el) => el.textContent?.includes("Sent. Keen is asking"))).toHaveLength(0);
   });
   it("the keen card closes only after the 2 s hold, and never by itself", () => {
     mount();

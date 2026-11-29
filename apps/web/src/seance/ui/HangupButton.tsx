@@ -5,6 +5,8 @@ export type HangupButtonProps = Readonly<{
   status: HangupStatus;
   availability: HangupAvailability;
   onPress: () => void;
+  /** False while the keen card is open: its own second line announces the same status. */
+  announce?: boolean;
 }>;
 const STATUS_KEY: Readonly<Record<Exclude<HangupStatus, "idle">, string>> = {
   sent: "seance.hangup.sent", seen: "seance.hangup.seen", unconfirmed: "seance.hangup.unconfirmed",
@@ -27,7 +29,7 @@ export function HangupButton(props: HangupButtonProps) {
       >
         {t("seance.hangup.action")}
       </button>
-      <p role="status" aria-live="polite" className="min-h-6 text-lg">{key === null ? "" : t(key, { nickname: props.nickname })}</p>
+      <p {...(props.announce === false ? {} : { role: "status", "aria-live": "polite" as const })} className="min-h-6 text-lg">{key === null ? "" : t(key, { nickname: props.nickname })}</p>
     </div>
   );
 }

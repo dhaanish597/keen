@@ -118,7 +118,7 @@ thing to cut; Telegram covers closed pages. Task group 7 is optional and blocked
     - _Requirements: 2.1–2.3, 9.1–9.4, 10.1, 10.3_
 
 - [ ] 5. End to end and device
-  - [ ] 5.1 Séance E2E (Playwright + axe)
+  - [x] 5.1 Séance E2E (Playwright + axe)
     - Demo session from Replay, demo link in a second tab, stages 0 → 5, banner, Hang up now seen on
       the station, session end shows the deleted state; axe at stages 0, 3, 4, 5 in both modes;
       360 px; reduced motion emulated; no `seance` text in `localStorage`

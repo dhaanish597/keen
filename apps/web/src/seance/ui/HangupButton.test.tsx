@@ -52,4 +52,9 @@ describe("HangupButton (seance-view R7.1 to R7.5)", () => {
     show({ status: "seen", availability: "wait" });
     expect(document.body.textContent).not.toMatch(/hung up|call ended|disconnected/i);
   });
+  it("stays silent for screen readers when told the keen card announces the same status", () => {
+    show({ status: "sent", availability: "wait", announce: false });
+    expect(screen.queryByRole("status")).toBeNull();
+    expect(screen.getByText("Sent. Keen is asking Amma to hang up.")).toBeDefined();
+  });
 });

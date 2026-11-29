@@ -66,7 +66,7 @@ export function SeancePage(props: SeancePageProps) {
         <SeanceMenu showPairOffer={state.mode === "live" && state.selfGid !== null && !hasKey} />
       </header>
       <TaarBanner taar={state.taar} nickname={state.nickname} onRendered={seance.bannerRendered} />
-      <HangupButton nickname={nickname} status={state.hangup.status} availability={seance.availability} onPress={seance.pressHangup} />
+      <HangupButton nickname={nickname} status={state.hangup.status} availability={seance.availability} onPress={seance.pressHangup} announce={!keen.state.open} />
       <SeanceMeter stage={state.displayedStage} />
       <RiskPanel risk={state.risk} explanation={state.explanation} />
       <Switchboard jacks={state.jacks} ring={atmosphere.ringJacks} still={settings.calm || reduced} />
