@@ -21,13 +21,13 @@ out, ship Atkinson Next and the two Noto fallbacks only and record the cut in DE
     - Files: `apps/web/src/theme/{contrast,pairs}.ts`, tests, `apps/web/src/index.css`,
       `scripts/check-tokens.mjs`, `scripts/test/check-tokens.test.mjs`, `package.json`, CI
     - _Requirements: 2.1, 2.2, 3.1, 3.2, 3.3, 4.1_
-  - [ ] 1.2 Viewer scope, `ScopeProvider` and `ModeProvider`
+  - [x] 1.2 Viewer scope, `ScopeProvider` and `ModeProvider`
     - Test first: viewer parse and reset; scope by route; a change in one scope leaves the other
       unchanged (storage event); `data-mode` follows calm
     - Files: `apps/web/src/settings/{viewer-store.ts,ScopeProvider.tsx}`,
       `apps/web/src/theme/ModeProvider.tsx`, tests
     - _Requirements: 1.1, 1.2, 8.5_
-  - [ ] 1.3 Boot script
+  - [x] 1.3 Boot script
     - Test first (jsdom): the script sets `data-mode` and `lang` from each scope, survives bad JSON
       and missing storage, stays under 600 bytes; hand its hash to ops-hardening's `check-csp`
     - Files: `apps/web/index.html`, `apps/web/src/theme/boot.test.ts`

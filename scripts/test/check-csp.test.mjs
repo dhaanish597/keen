@@ -7,7 +7,10 @@ import { join, resolve } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import { checkCsp, hashOf } from "../lib/check-csp.mjs";
 
-const REAL_HEADERS = readFileSync(resolve(import.meta.dirname, "../../apps/web/public/_headers"), "utf8");
+const COMMITTED_HEADERS = readFileSync(resolve(import.meta.dirname, "../../apps/web/public/_headers"), "utf8");
+// The committed file also carries the hash of the boot script in index.html (calm-accessibility 1.3).
+// The fixtures below add and remove inline code themselves, so they start from the file without it.
+const REAL_HEADERS = COMMITTED_HEADERS.replace(/ 'sha256-[A-Za-z0-9+/=]+'/g, "");
 const made = [];
 afterEach(() => {
   while (made.length > 0) rmSync(made.pop(), { recursive: true, force: true });
@@ -33,6 +36,12 @@ const withStyleSrc = (extra) => REAL_HEADERS.replace("style-src 'self'", `style-
 const text = (r) => r.errors.join("\n");
 
 describe("the committed _headers", () => {
+  test("carries exactly the hash of the boot script in apps/web/index.html (calm-accessibility 1.3)", () => {
+    const page = readFileSync(resolve(import.meta.dirname, "../../apps/web/index.html"), "utf8");
+    const inline = [...page.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => hashOf(m[1]));
+    expect(inline).toHaveLength(1);
+    expect(COMMITTED_HEADERS).toContain(inline[0]);
+  });
   test("passes against a build with no inline script", () => {
     expect(checkCsp(dist()).errors).toEqual([]);
   });
