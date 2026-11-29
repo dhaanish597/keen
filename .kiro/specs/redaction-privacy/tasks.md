@@ -6,7 +6,7 @@ tasks. Run `pnpm --filter @keen/engine test`, `pnpm typecheck` and `pnpm check-s
 commit. This spec comes before scam-engine, which depends on `redact`.
 
 - [ ] 1. Redaction data and its schema
-  - [ ] 1.1 Config error type and redaction schema
+  - [x] 1.1 Config error type and redaction schema
     - Test first: `packages/engine/test/redaction/config.test.ts` (a valid sample parses; empty
       word, word with a separator, conflicting values, `minDigitRun: 5`, `maxDigits: 20` each fail
       with `EngineConfigError` naming the path and not the value)
