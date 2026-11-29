@@ -1,11 +1,15 @@
 // A paired browser waits for its next call: it asks each stored key whether a call is live, at most
 // every 20 s and only while the page is visible (seance-view R2.1, R2.4, D24).
-import { useEffect, useRef, useState, type Dispatch, type MutableRefObject, type SetStateAction } from "react";
+import { useCallback, useEffect, useRef, useState, type Dispatch, type MutableRefObject, type SetStateAction } from "react";
 import { clearGuardian, listGuardians, type StoredGuardian } from "../switchboard/guardian-store.ts";
 import { MAX_STATIONS_PER_BROWSER, afterPoll, nextPolls } from "./standby.ts";
 import { fetchLive } from "./standby-client.ts";
 export type LiveOffer = Readonly<{ stationId: string; nickname: string; sessionId: string; token: string; expiresAt: number }>;
-export type UseStandby = Readonly<{ keys: readonly StoredGuardian[]; live: readonly LiveOffer[]; unpaired: boolean }>;
+export type UseStandby = Readonly<{
+  keys: readonly StoredGuardian[]; live: readonly LiveOffer[]; unpaired: boolean;
+  /** Stops watching a station after this browser unpaired itself from it. */
+  forget: (stationId: string) => void;
+}>;
 type Options = Readonly<{ storage?: Storage; fetchFn?: typeof fetch; now?: () => number }>;
 type Poller = Readonly<{
   options: MutableRefObject<Options>; keys: MutableRefObject<readonly StoredGuardian[]>;
@@ -59,5 +63,10 @@ export function useStandby(options: Options): UseStandby {
       document.removeEventListener("visibilitychange", run);
     };
   }, []);
-  return { keys, live, unpaired };
+  const forget = useCallback((stationId: string): void => {
+    keysRef.current = keysRef.current.filter((k) => k.stationId !== stationId);
+    setKeys(keysRef.current);
+    setLive((offers) => without(offers, stationId));
+  }, []);
+  return { keys, live, unpaired, forget };
 }

@@ -51,7 +51,8 @@ function useForgetUnpaired(state: SeanceState, ids: Ids): void {
 function SeanceHeader(props: Readonly<{ state: SeanceState }>) {
   const { t } = useI18n();
   const { state } = props;
-  const hasKey = state.selfGid !== null && listGuardians(window.localStorage).some((g) => g.gid === state.selfGid);
+  const own = state.selfGid === null ? null : listGuardians(window.localStorage).find((g) => g.gid === state.selfGid) ?? null;
+  const hasKey = own !== null;
   return (
     <header className="flex flex-col gap-2">
       <h1 className="font-heading text-2xl font-semibold">
@@ -59,7 +60,7 @@ function SeanceHeader(props: Readonly<{ state: SeanceState }>) {
       </h1>
       {state.mode === "demo" ? <p className="border-2 border-current px-2 py-1 text-base font-semibold">{t("seance.demo.label")}</p> : null}
       <ConnectionNote state={state} />
-      <SeanceMenu showPairOffer={state.mode === "live" && state.selfGid !== null && !hasKey} />
+      <SeanceMenu showPairOffer={state.mode === "live" && state.selfGid !== null && !hasKey} guardian={own} />
     </header>
   );
 }

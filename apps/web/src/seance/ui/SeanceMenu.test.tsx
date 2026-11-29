@@ -55,3 +55,18 @@ describe("SeanceMenu (seance-view R2.3, R10.1)", () => {
     expect(screen.getByText(/Join future calls from this browser/)).toBeDefined();
   });
 });
+describe("SeanceMenu: unpair this browser (redaction-privacy: delete controls)", () => {
+  const guardian = { stationId: "abcdefghijklmnop", gid: "guardian0001", guardianKey: `v1.gk.abcdefghijklmnop.guardian0001.${"m".repeat(43)}`, nickname: "Amma", lang: "en" as const };
+  const showWith = (g: typeof guardian | null) => render(<AppProviders store={store}><SeanceMenu showPairOffer={false} guardian={g} /></AppProviders>);
+  it("offers it inside the opened menu when this browser holds a key", () => {
+    showWith(guardian);
+    expect(screen.queryByRole("button", { name: "Unpair this browser" })).toBeNull();
+    fireEvent.click(toggle());
+    expect(screen.getByRole("button", { name: "Unpair this browser" })).toBeDefined();
+  });
+  it("does not offer it without a key", () => {
+    showWith(null);
+    fireEvent.click(toggle());
+    expect(screen.queryByRole("button", { name: "Unpair this browser" })).toBeNull();
+  });
+});

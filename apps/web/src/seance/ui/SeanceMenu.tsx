@@ -1,16 +1,21 @@
 import { useId, useState } from "react";
+import { useAnnounceMessages } from "../../a11y/Announcer.tsx";
 import { useI18n } from "../../i18n/I18nProvider.tsx";
 import { useSettings } from "../../settings/SettingsProvider.tsx";
 import { SoundSetting } from "../../settings/SoundSetting.tsx";
 import type { Lang } from "@keen/engine";
+import type { StoredGuardian } from "../../switchboard/guardian-store.ts";
+import { UnpairBrowser } from "./UnpairBrowser.tsx";
 const LANGS: readonly Lang[] = ["en", "hi", "ta"];
 /** Language, calm mode, sound and (only when asked) the pair offer. It sits in a menu, never in the main action area. */
-export function SeanceMenu(props: Readonly<{ showPairOffer: boolean }>) {
+export function SeanceMenu(props: Readonly<{ showPairOffer: boolean; /** This browser's own key for the station, when it has one. */ guardian?: StoredGuardian | null }>) {
   const { t, lang } = useI18n();
   const { settings, update } = useSettings();
   const [open, setOpen] = useState(false);
   const panel = useId();
   const name = useId();
+  const [unpaired, setUnpaired] = useState<string | null>(null);
+  useAnnounceMessages([unpaired === null ? null : { id: "menu:unpaired", say: (tr) => tr("seance.unpair.done", { nickname: unpaired }) }]);
   return (
     <div className="flex flex-col gap-3">
       <button
@@ -40,6 +45,9 @@ export function SeanceMenu(props: Readonly<{ showPairOffer: boolean }>) {
           </label>
           <SoundSetting />
           {props.showPairOffer ? <p>{t("seance.pair.offer")}</p> : null}
+          {unpaired !== null ? <p>{t("seance.unpair.done", { nickname: unpaired })}</p> : props.guardian ? (
+            <UnpairBrowser guardian={props.guardian} onDone={(g) => setUnpaired(g.nickname)} />
+          ) : null}
         </div>
       ) : null}
     </div>

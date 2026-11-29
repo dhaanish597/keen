@@ -67,8 +67,9 @@ describe("SeanceStandby (seance-view R2.1 to R2.4)", () => {
     const join = vi.fn();
     const live = vi.fn(async (_u: string, init: RequestInit) => new Response(JSON.stringify({ ok: true, live: true, sessionId: String((init.headers as Record<string, string>).authorization).includes("station000000002") ? "bbbbbbbbbbbbbbbb" : "aaaaaaaaaaaaaaaa", guardianToken: "tok", expiresAt: Date.now() + 60_000 })));
     render(wrap(<SeanceStandby fetchFn={live as unknown as typeof fetch} join={join} />));
-    const buttons = await screen.findAllByRole("button");
+    const buttons = await screen.findAllByRole("button", { name: /^Join / });
     expect(buttons.map((b) => b.textContent).sort()).toEqual(["Join Amma's call", "Join Bapu's call"]);
+    expect(screen.getAllByRole("button", { name: "Unpair this browser" })).toHaveLength(2); // one per watched station
     expect(join).not.toHaveBeenCalled();
     expect((buttons[0] as HTMLElement).style.minHeight).toBe("56px");
     fireEvent.click(screen.getByRole("button", { name: "Join Bapu's call" }));
