@@ -75,7 +75,7 @@ task 11.6 waits for it.
     - Implement: `packages/engine/src/grounding.ts`
     - _Requirements: 4.2, 4.3_
 
-- [ ] 6. Fusion
+- [x] 6. Fusion
   - [x] 6.1 Total order and `fuse`
     - Test first: `packages/engine/test/engine/fusion.test.ts` (ties on confidence resolved by
       source, then id, then evidence; key order fixed)
@@ -88,7 +88,7 @@ task 11.6 waits for it.
   - [x] 6.3 Property P06 (sets): fusion is idempotent
     - `packages/engine/test/engine/p06-fusion-idempotent.test.ts`, test name `P06 · R6.3 …`
     - _Requirements: 6.3_
-  - [ ] 6.4 Property P23: fusion is associative
+  - [x] 6.4 Property P23: fusion is associative
     - `packages/engine/test/engine/p23-fusion-associative.test.ts`, test name `P23 · R6.3 …`
     - _Requirements: 6.3_
 
