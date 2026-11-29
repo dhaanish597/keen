@@ -115,7 +115,7 @@ export function checkFonts(root, { budget = FONT_BUDGET_BYTES } = {}) {
   return { errors, total };
 }
 /** R2.4: IM Fell English SC only on the wordmark, never in the keen card or in body text. */
-export const WORDMARK_FILES = Object.freeze(["apps/web/src/station/ui/StationScreen.tsx"]);
+export const WORDMARK_FILES = Object.freeze(["apps/web/src/station/ui/StationScreen.tsx", "apps/web/src/art/KeenMark.tsx"]);
 export function checkFellUse(root) {
   const errors = [];
   const walk = (dir) => readdirSync(dir).flatMap((name) => {
