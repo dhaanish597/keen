@@ -30,6 +30,7 @@ function setup() {
         onTrace: (trace) => traces.push(trace),
         beforeClear: (end) => ends.push(end),
         limits: { maxAnalyze: 8 },
+        callLang: "hi",
       }),
     { wrapper },
   );
@@ -57,6 +58,21 @@ describe("useStationRuntime injection", () => {
     await act(async () => hook.result.current.stop());
     expect(ends).toHaveLength(1);
     expect(ends[0]?.token).toBe("tok-1");
+    expect(ends[0]?.lang).toBe("hi");
     expect(ends[0]?.summary?.maxStage).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe("useStationRuntime without a private store", () => {
+  it("does not open IndexedDB when the store is switched off", async () => {
+    const open = vi.fn(() => { throw new Error("must not open"); });
+    vi.stubGlobal("indexedDB", { open });
+    try {
+      const { hook } = setup();
+      await act(async () => hook.result.current.start());
+      expect(open).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

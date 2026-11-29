@@ -4,7 +4,7 @@ import type { Lang } from "@keen/engine";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import { audioHub } from "../audio/context.ts";
 import { useI18n } from "../i18n/I18nProvider.tsx";
-import type { PrivateStore } from "../private/store.ts";
+import { createUnavailablePrivateStore, type OpenedStore, type PrivateStore } from "../private/store.ts";
 import { usePrivateStore } from "../private/usePrivateStore.ts";
 import { useSettings } from "../settings/SettingsProvider.tsx";
 import type { SoundSetting } from "../settings/settings-store.ts";
@@ -36,6 +36,8 @@ export type UseStationRuntimeOptions = Readonly<{
   onTrace?: (trace: EngineTrace) => void;
   /** Called once when a call that opened a session ends, before its memory is dropped. */
   beforeClear?: (end: CallEnd) => void;
+  /** The language of the call, when it is not the screen's (a Hindi replay on an English screen). */
+  callLang?: Lang;
   /** Replay asks the model at most 8 times; a live station keeps the scheduler's limit. */
   limits?: Readonly<{ maxAnalyze: number }>;
 }>;
@@ -60,6 +62,7 @@ type Bridge = {
   manifest: VoiceManifest;
 };
 
+const NO_PRIVATE_STORE: OpenedStore = { store: createUnavailablePrivateStore(), available: false };
 const browserFetch: typeof fetch = (...args) => fetch(...args);
 const newId = (): string => crypto.randomUUID().replaceAll("-", "").slice(0, 16);
 
@@ -145,7 +148,7 @@ function useCreated(options: UseStationRuntimeOptions, bridge: RefObject<Bridge>
     const room = options.room ?? createRoom({ fetchFn, storage: window.localStorage, location: window.location });
     const effects = options.effects ?? buildEffects(bridge, fetchFn, live);
     return createStationRuntime({
-      now: () => Date.now(), lang: () => live.lang.current, room, fetchFn, effects, newId,
+      now: () => Date.now(), lang: () => latest.current.callLang ?? live.lang.current, room, fetchFn, effects, newId,
       sessionStorage: window.sessionStorage,
       onTrace: (trace) => latest.current.onTrace?.(trace),
       beforeClear: (end) => latest.current.beforeClear?.(end),
@@ -157,7 +160,8 @@ function useCreated(options: UseStationRuntimeOptions, bridge: RefObject<Bridge>
 }
 
 export function useStationRuntime(options: UseStationRuntimeOptions = {}): UseStationRuntime {
-  const opened = usePrivateStore();
+  // `privateStore: null` (Replay) means no private store at all: it is not even opened (requirement 4.2).
+  const opened = usePrivateStore(options.privateStore === null ? NO_PRIVATE_STORE : undefined);
   const store = options.privateStore === undefined ? (opened?.available ? opened.store : null) : options.privateStore;
   const bridge = useRef<Bridge>({ pause: () => undefined, resume: () => undefined, speech: null, store, manifest: EMPTY_MANIFEST });
   const runtime = useCreated(options, bridge);

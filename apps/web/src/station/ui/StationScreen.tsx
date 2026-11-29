@@ -19,6 +19,10 @@ export type StationScreenProps = Readonly<{
   onStop: () => void;
   onDismissHangup: () => void;
   onCloseKeen: () => void;
+  /** Replay: its own controls take the place of Start and Stop listening and of the settings link. */
+  controls?: ReactNode;
+  /** Shown under the controls: the offer to bury a script once a call is over. */
+  extra?: ReactNode;
 }>;
 function Notes({ listening }: Readonly<{ listening: StationViewState }>) {
   const { t } = useI18n();
@@ -78,6 +82,14 @@ function SettingsLink() {
     </a>
   );
 }
+function ReplayLink() {
+  const { t } = useI18n();
+  return (
+    <a href="/replay" className="station-secondary inline-flex items-center self-start">
+      {t("replay.link")}
+    </a>
+  );
+}
 function Panels(props: StationScreenProps): ReactNode {
   const { listening, view } = props;
   const { station } = view;
@@ -91,8 +103,10 @@ function Panels(props: StationScreenProps): ReactNode {
       <FamilyNotes view={view} />
       {quiet ? null : <Transcript lines={view.transcript} />}
       <Notes listening={listening} />
-      <Controls listening={listening} onStart={props.onStart} onStop={props.onStop} />
-      {quiet ? null : <SettingsLink />}
+      {props.controls ?? <Controls listening={listening} onStart={props.onStart} onStop={props.onStop} />}
+      {props.extra}
+      {quiet || props.controls ? null : <SettingsLink />}
+      {quiet || props.controls || listening.phase === "listening" ? null : <ReplayLink />}
     </>
   );
 }
