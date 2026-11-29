@@ -60,7 +60,7 @@ operator lines (4.3 falls back to `speechSynthesis`) before cutting anything els
       60 s, 401 stops, 8 s timeout, schema failure counts as failed, Bearer header, no text in logs
     - Files: `apps/web/src/station/analyze/{scheduler,client}.ts`, tests next to them
     - _Requirements: 5.4, 5.6, 6.1_
-  - [ ] 3.3 Local step and candidate step
+  - [x] 3.3 Local step and candidate step
     - Test first: a final runs `step` at once with no candidates; a response runs `step` with the
       sent window; candidates for an utterance outside that window are dropped by the engine
     - Files: `apps/web/src/station/pipeline/engine-bridge.ts`, test next to it
