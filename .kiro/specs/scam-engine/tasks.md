@@ -76,7 +76,7 @@ task 11.6 waits for it.
     - _Requirements: 4.2, 4.3_
 
 - [ ] 6. Fusion
-  - [ ] 6.1 Total order and `fuse`
+  - [x] 6.1 Total order and `fuse`
     - Test first: `packages/engine/test/engine/fusion.test.ts` (ties on confidence resolved by
       source, then id, then evidence; key order fixed)
     - Implement: `packages/engine/src/fusion.ts`; add the signal generators to
