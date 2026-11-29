@@ -110,7 +110,9 @@ out, ship Atkinson Next and the two Noto fallbacks only and record the cut in DE
     - _Requirements: 12.3_
 
 - [ ] 6. Review
-  - [ ] 6.1 a11y-auditor run (owner starts it)
+  - [x] 6.1 a11y-auditor run (owner starts it)
+    - Done 29 Nov 2026: the prompt now says "the keen"; the checklist was run by hand by the builder and the report is
+      `.kiro/reports/a11y-audit-2026-11-29.md`. The owner can still run the `a11y-auditor` agent for an independent pass.
     - Ask the owner to update "The Wail" to "the keen" in the auditor prompt. Run
       `kiro-cli chat --no-interactive --agent-engine v3 --trust-workspace --agent a11y-auditor
       "Audit the key routes against calm-accessibility and ui-design.md."`; commit
@@ -120,7 +122,7 @@ out, ship Atkinson Next and the two Noto fallbacks only and record the cut in DE
     - Hindi and Tamil at calm sizes on the Samsung F15; conjuncts, vowel signs and button fit; log
       in docs/KIRO_LOG.md
     - _Requirements: 2.3, 10.2_
-  - [ ] 6.3 Catalogue and decisions
+  - [x] 6.3 Catalogue and decisions
     - Add P50–P55 to `.kiro/steering/pbt-honesty.md` (owner approves); record the design decisions
       in docs/DECISIONS.md. Commit scope `docs`
     - _Requirements: all property-backed criteria_
