@@ -89,7 +89,7 @@ deadline; leave a day to fix what they find.
       `api.error.rate_limited`; client key from `CF-Connecting-IP` only (`X-Forwarded-For` ignored)
     - Files: `apps/worker/test/limits/matrix.test.ts`
     - _Requirements: 4.1, 4.2_
-  - [ ] 4.3 Local limit smoke
+  - [x] 4.3 Local limit smoke
     - Test first: refuses a non-local base URL. Run once against `wrangler dev`; log the result
     - Files: `scripts/smoke-limits.mjs`, `scripts/test/smoke-limits.test.mjs`
     - _Requirements: 4.4_
