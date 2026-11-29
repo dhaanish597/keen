@@ -15,6 +15,7 @@ import { CALLER, mockService, prepareDevice, say } from "./support/station";
 import { answerAnalyzeLexiconOnly, keepHttpOnLocalhost, seedScopes } from "./support/server";
 import { overflowCulprits, overflowX, runningAnimations, smallTargets, zoomText } from "./support/targets";
 import { fullyInViewport } from "./support/touch";
+import { CREAM, pageBackground, smallText } from "./support/visual";
 const MODES = [["night", false], ["day", true]] as const;
 test.describe("key routes: axe, targets, live region, mode, contrast pairs and CSP", () => {
   for (const route of KEY_ROUTES) {
@@ -41,6 +42,11 @@ test.describe("key routes: axe, targets, live region, mode, contrast pairs and C
         expect.soft(await page.locator("html").getAttribute("lang")).toBe("en");
         expect.soft(await page.locator("[tabindex]").evaluateAll((els) => els.filter((e) => Number(e.getAttribute("tabindex")) > 0).length), "no positive tabindex").toBe(0);
         expect.soft(pairProblems(await shownPairs(page)), "colour pairs in use").toEqual([]);
+        // ui-design visual rules 1 and 2, at the phone width: a bright page, and no text below 18 px (16 px Mono).
+        if ((page.viewportSize()?.width ?? 0) <= 400) {
+          expect.soft(await pageBackground(page), "the page is cream").toBe(CREAM);
+          expect.soft(await smallText(page), "text below 18 px (16 px Mono)").toEqual([]);
+        }
         expect.soft(() => csp.assertNone(route.name)).not.toThrow();
       });
     }

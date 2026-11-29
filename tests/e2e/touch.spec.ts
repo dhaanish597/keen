@@ -11,6 +11,7 @@ import { answerAnalyzeLexiconOnly, seedScopes } from "./support/server";
 import { CALLER, mockService, prepareDevice, say } from "./support/station";
 import { fullyInViewport, touchHold, touchSideEffects, watchTouchSideEffects } from "./support/touch";
 import { overflowCulprits, overflowX } from "./support/targets";
+import { CREAM, pageBackground, smallText } from "./support/visual";
 const PAYMENT = "Please transfer the money to this safe account right now.";
 const HOLD_MS = 2_000;
 const keenCard = (page: Page) => page.getByRole("alertdialog");
@@ -155,7 +156,22 @@ test.describe("no sideways scroll at 360 px on every route", () => {
         await route.open(page, request);
         await page.waitForTimeout(450);
         expect(await overflowX(page), (await overflowCulprits(page)).join("; ")).toBe(0);
+        expect.soft(await pageBackground(page), "the page is cream").toBe(CREAM);
+        expect.soft(await smallText(page), "text below 18 px (16 px Mono)").toEqual([]);
       });
     }
   }
+});
+test.describe("the visual check itself", () => {
+  test("reports small text and a dark page, and ignores screen-reader-only and hidden text", async ({ page }) => {
+    await page.setContent(`<body style="background:#111;font-size:20px">
+      <p id="a" style="font-size:14px">too small</p><p id="b" style="font-size:15px;font-family:'Atkinson Hyperlegible Mono',monospace">mono small</p>
+      <p style="font-size:16px;font-family:ui-monospace,monospace">mono fine</p><p style="font-size:18px">fine</p>
+      <p class="sr-only" style="font-size:8px">read aloud only</p><p hidden style="font-size:8px">hidden</p></body>`);
+    const found = (await smallText(page)).map((entry) => entry.what);
+    expect(found).toHaveLength(2);
+    expect(found[0]).toContain("too small");
+    expect(found[1]).toContain("mono small");
+    expect(await pageBackground(page)).not.toBe(CREAM);
+  });
 });
