@@ -11,7 +11,7 @@ Depends on: scam-engine (`step`, `initialState`, bundled config, `explain`), red
 4 (red-team) and 6 (Power) are cheap once 3 exists. 7 (hook demo) is last; cut it before cutting
 the red-team run. Budget: about 1.5 days for one builder.
 
-- [ ] 1. Foundations
+- [x] 1. Foundations
   - [x] 1.1 Spike: SDK validation text, cwd and process start (no commit except the log)
     - Call a tool with invalid arguments through `InMemoryTransport`; record whether the SDK's
       error text echoes values. Start `node packages/mcp/src/index.ts` from Kiro with a relative
@@ -29,7 +29,7 @@ the red-team run. Budget: about 1.5 days for one builder.
       `REFUSALS`; a static test scans `packages/mcp/src` for network imports and `fetch`
     - Files: `packages/mcp/src/result.ts`, `packages/mcp/test/{result,no-network}.test.ts`
     - _Requirements: 1.2, 1.3, 1.6_
-  - [ ] 1.4 Type declarations for the evaluator helpers
+  - [x] 1.4 Type declarations for the evaluator helpers
     - Test first: a typecheck-only test imports `ScriptSchema`, `simulateScript`, `scoreScript`,
       `aggregate` with types
     - Files: `scripts/lib/corpus-schema.d.mts`, `scripts/lib/eval-metrics.d.mts`,
