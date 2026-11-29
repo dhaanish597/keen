@@ -348,5 +348,6 @@
   "graveyard.page.note": "कार्ड में कॉल का एक भी शब्द नहीं है।",
   "graveyard.card.stage_line": "चरण {n}: {label}",
   "graveyard.card.buried": "दफ़न",
-  "graveyard.card.more": "और"
+  "graveyard.card.more": "और",
+  "seance.transcript.hidden": "छिपा हुआ"
 }

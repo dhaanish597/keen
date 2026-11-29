@@ -30,7 +30,7 @@ test.describe("the séance on a 360 px phone", () => {
     await expect(guardian.getByText("Nothing worrying heard yet.").first()).toBeVisible();
     expect(await axeIssues(guardian), "stage 0").toEqual([]);
     await say(station, "This is the Cyber Crime Branch calling about your account 9876543210", 1);
-    await expect(guardian.getByText("This is the Cyber Crime Branch calling about your account [NUM]")).toBeVisible();
+    await expect(guardian.getByText("This is the Cyber Crime Branch calling about your account hidden")).toBeVisible();
     for (const [stage, risk, label] of stages) {
       await stationSend(station, verdict(stage, risk));
       // The room sends one alert per guardian per 60 s (switchboard R10), so only the first shows a banner.

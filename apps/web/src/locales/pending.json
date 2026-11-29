@@ -692,5 +692,7 @@
   "hi.graveyard.card.buried",
   "ta.graveyard.card.buried",
   "hi.graveyard.card.more",
-  "ta.graveyard.card.more"
+  "ta.graveyard.card.more",
+  "hi.seance.transcript.hidden",
+  "ta.seance.transcript.hidden"
 ]

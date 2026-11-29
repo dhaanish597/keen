@@ -348,5 +348,6 @@
   "graveyard.page.note": "அட்டையில் அழைப்பின் எந்தச் சொல்லும் இல்லை.",
   "graveyard.card.stage_line": "நிலை {n}: {label}",
   "graveyard.card.buried": "புதைக்கப்பட்டது",
-  "graveyard.card.more": "மேலும்"
+  "graveyard.card.more": "மேலும்",
+  "seance.transcript.hidden": "மறைக்கப்பட்டது"
 }

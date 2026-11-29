@@ -45,6 +45,12 @@ describe("Switchboard (seance-view R6.1, R6.2)", () => {
     rerender(<I18nProvider lang="en" showPending><Switchboard jacks={jacks} ring={null} still={false} /></I18nProvider>);
     expect(container.querySelectorAll("[data-ringing]")).toHaveLength(0);
   });
+  it("draws a jack lamp and a cord for every guardian: lit and seated only when a page is open, a loose cord otherwise", () => {
+    const { container } = show({ ring: { hz: 0.5, cycles: 4 } });
+    const items = [...container.querySelectorAll("li")];
+    expect(items.map((li) => li.querySelector("svg[data-state]")?.getAttribute("data-state"))).toEqual(["off", "lit", "ringing"]);
+    expect(items.map((li) => li.querySelector("svg[data-seated]")?.getAttribute("data-seated"))).toEqual(["false", "true", "false"]);
+  });
   it("shows at most five jacks", () => {
     const many = Array.from({ length: 7 }, (_, i): Jack => ({ gid: `guardian${i}xxx`, channel: "seance", joined: false, self: false }));
     show({ jacks: many });

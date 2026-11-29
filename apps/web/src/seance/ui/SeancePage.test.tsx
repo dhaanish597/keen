@@ -49,7 +49,8 @@ describe("SeancePage (seance-view R4 to R7, R10.3)", () => {
     expect(screen.getByText("Stage 3 of 5")).toBeDefined();
     expect(screen.getByText("Risk 62 of 100")).toBeDefined();
     expect(screen.getByText("The caller is pushing to act fast.")).toBeDefined();
-    expect(screen.getByText("keep this secret [NUM]")).toBeDefined();
+    expect(document.querySelector("[data-line-text]")?.textContent, "the number is a bar, with a hidden label").toBe("keep this secret hidden");
+    expect(document.querySelector(".seance-redaction")?.getAttribute("data-token")).toBe("[NUM]");
     expect(screen.getByRole("heading", { name: "Family on the line" })).toBeDefined();
     expect(screen.getByText("Numbers are hidden. Everything here is deleted when the call ends.")).toBeDefined();
     expect(screen.getByRole("contentinfo")).toBeDefined();
@@ -166,7 +167,7 @@ describe("SeancePage (seance-view R4 to R7, R10.3)", () => {
     receive(snapshot({ verdict: verdict(3, 60) }));
     act(() => store.update({ calm: true }));
     expect(document.querySelectorAll("[data-layer]").length).toBe(0);
-    expect(document.querySelectorAll("[data-lamp]").length).toBe(5);
+    expect(document.querySelectorAll("[data-lamp]").length, "5 stage lamps and 2 guardian jacks").toBe(7);
   });
   it("session_ended shows the ended screen with the help footer and no hang-up button", () => {
     mount();

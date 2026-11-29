@@ -348,5 +348,6 @@
   "graveyard.page.note": "A card holds no words from the call.",
   "graveyard.card.stage_line": "Stage {n}: {label}",
   "graveyard.card.buried": "Buried",
-  "graveyard.card.more": "More"
+  "graveyard.card.more": "More",
+  "seance.transcript.hidden": "hidden"
 }

@@ -1,24 +1,36 @@
 import type { Stage } from "@keen/engine";
+import { Board, StagePictogram, lampsForStage } from "../../art/index.ts";
 import { useI18n } from "../../i18n/I18nProvider.tsx";
 const STAGES = [1, 2, 3, 4, 5] as const;
-/** Five stage lamps. Plain label first, the folklore name smaller; reached is also written as text. The page's Announcer speaks stage changes. */
+/**
+ * The hero of the séance: the switchboard with one lamp per stage, lit up to the stage reached, and below it
+ * the five stages as a ladder. The plain label comes first, the folklore name is the smaller secondary label;
+ * reached is written as text too, and an unreached row is dashed. The page's Announcer speaks stage changes.
+ */
 export function SeanceMeter({ stage }: Readonly<{ stage: Stage }>) {
   const { t } = useI18n();
   return (
-    <section aria-labelledby="seance-meter-title" className="flex flex-col gap-3">
-      <h2 id="seance-meter-title" className="font-heading text-xl font-semibold">{t("seance.meter.title")}</h2>
-      <p className="text-lg">{stage === 0 ? t("seance.meter.none") : t("seance.meter.stage", { stage })}</p>
+    <section aria-labelledby="seance-meter-title" className="plate flex flex-col gap-3">
+      <h2 id="seance-meter-title">{t("seance.meter.title")}</h2>
+      <Board lamps={lampsForStage(stage)} className="mx-auto w-full max-w-md" />
+      {stage === 0 ? <p className="text-center text-[1.15em] font-bold">{t("seance.meter.none")}</p> : null}
       <ol className="flex flex-col gap-2">
         {STAGES.map((n) => {
           const reached = stage >= n;
           return (
-            <li key={n} className="flex flex-wrap items-center gap-x-3 gap-y-1" data-reached={reached}>
-              <span aria-hidden="true" data-lamp="" className={`h-5 w-5 shrink-0 rounded-full border-2 border-current ${reached ? "bg-lamp [[data-calm=true]_&]:bg-amber-deep" : "bg-transparent"}`} />
-              <span className="flex flex-col">
-                <span className="text-lg font-semibold">{t(`stage.${n}.plain`)}</span>
-                <span className="text-sm opacity-80">{t(`stage.${n}.folklore`)}</span>
+            <li
+              key={n} data-reached={reached}
+              className={`flex items-center gap-3 rounded-lg border-[3px] px-3 py-2 ${reached ? "border-ink bg-plate" : "border-dashed border-line text-muted"}`}
+            >
+              <span aria-hidden="true" className="w-5 shrink-0 text-center font-mono font-bold">{n}</span>
+              <StagePictogram stage={n} size={44} className="shrink-0" />
+              <span className="flex min-w-0 flex-col">
+                <span className="font-bold">{t(`stage.${n}.plain`)}</span>
+                <span className="flex flex-wrap items-baseline gap-x-3">
+                  <span className="seance-small text-muted">{t(`stage.${n}.folklore`)}</span>
+                  <span className={`seance-small ${reached ? "font-bold text-ink" : "text-muted"}`}>{reached ? t("seance.meter.lamp.on") : t("seance.meter.lamp.off")}</span>
+                </span>
               </span>
-              <span className="ml-auto text-sm opacity-80">{reached ? t("seance.meter.lamp.on") : t("seance.meter.lamp.off")}</span>
             </li>
           );
         })}

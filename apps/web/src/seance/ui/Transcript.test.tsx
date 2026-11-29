@@ -43,10 +43,30 @@ describe("Transcript (seance-view R5.1, R5.2, R5.4, R5.5)", () => {
   });
   it("the underline only wraps the phrase: the visible words are the line, unchanged", () => {
     const { container } = render(wrap([line(1, "please act now ok")], true));
-    const li = container.querySelector("li") as HTMLElement;
-    const clone = li.cloneNode(true) as HTMLElement;
+    const text = container.querySelector("[data-line-text]") as HTMLElement;
+    const clone = text.cloneNode(true) as HTMLElement;
     clone.querySelectorAll(".sr-only").forEach((n) => n.remove());
     expect(clone.textContent).toBe("please act now ok");
+  });
+  it("shows each line as a tape row with its time in the mono face", () => {
+    const { container } = render(wrap([line(1, "hello"), { id: "u2", t: 75_000, seq: 2, text: "again" }]));
+    const rows = [...container.querySelectorAll("li")];
+    expect(rows).toHaveLength(2);
+    expect(rows[1]?.querySelector(".seance-mono")?.textContent).toBe("01:15");
+    expect(container.querySelector(".seance-tape")).not.toBeNull();
+  });
+  it("draws a redaction token as an ink bar with a hidden label, and the token text itself is not shown", () => {
+    const { container } = render(wrap([line(1, "account [NUM] and [UPI] ok")]));
+    const bars = [...container.querySelectorAll(".seance-redaction")];
+    expect(bars.map((b) => b.getAttribute("data-token"))).toEqual(["[NUM]", "[UPI]"]);
+    expect(bars[0]?.querySelector(".sr-only")?.textContent).toBe("hidden");
+    expect(container.textContent).not.toContain("[NUM]");
+    expect(container.querySelector("[data-line-text]")?.textContent).toBe("account hidden and hidden ok");
+  });
+  it("underlines the pressure phrase in rust and keeps a token in the same line as a bar", () => {
+    const { container } = render(wrap([line(1, "send [NUM] you must act now")], true));
+    expect(container.querySelector("mark")?.className).toContain("decoration-rust");
+    expect(container.querySelectorAll(".seance-redaction")).toHaveLength(1);
   });
   it("follows new lines at the bottom, and offers 'Jump to latest' when scrolled up", () => {
     const { rerender } = render(wrap([line(1, "a")]));

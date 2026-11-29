@@ -1,37 +1,31 @@
-/* Séance motion (seance-view R6.2, R8; ui-design Motion). Everything here is decoration: it stays
-   outside the text plate, under 8% opacity, and stops in calm mode and under reduced motion. */
-@keyframes seance-cord-plug {
-  0% { transform: translateY(-14px); }
-  75% { transform: translateY(3px); }
-  100% { transform: translateY(0); }
+/* Séance motion and atmosphere (seance-view R6.2, R8; ui-design Escalation and Motion). Bright palette: a faint
+   paper grain, and a scorched edge in rust and amber. All of it is decoration that stays outside the text
+   plates, under 8% opacity, in loops of 20 s or more, and is gone in calm mode and under reduced motion. */
+/* Secondary text is never below 18 px: 0.9 em of the 20 px body (25 px, so 22.5 px, in calm mode). */
+.seance-small {
+  font-size: 0.9em;
+  line-height: 1.4;
 }
-.seance-cord-plug {
-  animation: seance-cord-plug 400ms ease-out both;
+.seance-mono {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
 }
-@keyframes seance-ring {
-  0%, 100% { opacity: 0.55; }
-  50% { opacity: 1; }
-}
-.seance-ring {
-  animation-name: seance-ring;
-  animation-timing-function: ease-in-out;
+/* A ringing jack lamp breathes at the rate the page asks for (0.5 Hz, four rings); the art kit's glow does the
+   drawing, these variables only set its pace. A seated cord settles in 400 ms through the art kit's transition. */
+.seance-jack[data-ringing] .jack-glow {
+  animation-duration: var(--ring-s, 2s);
+  animation-iteration-count: var(--ring-n, 4);
 }
 @media (prefers-reduced-motion: reduce) {
-  .seance-cord-plug,
-  .seance-ring {
-    animation: none;
-  }
+  .seance-jack[data-ringing] .jack-glow { animation: none; }
 }
-[data-calm="true"] .seance-cord-plug,
-[data-calm="true"] .seance-ring {
-  animation: none;
-}
-/* Ambient layers (R8): behind the text plate, at most 8% opaque, loops of 20 s or more. */
+[data-calm="true"] .seance-jack[data-ringing] .jack-glow { animation: none; }
+/* Ambient layers (R8): behind the text plates, at most 8% opaque, loops of 20 s or more. */
 @keyframes seance-grain-drift {
   from { background-position: 0 0; }
   to { background-position: 120px 80px; }
 }
-@keyframes seance-fog-drift {
+@keyframes seance-scorch-drift {
   from { transform: translateX(-4%); }
   to { transform: translateX(4%); }
 }
@@ -40,24 +34,54 @@
   50% { transform: scale(1.02); }
 }
 .seance-grain {
+  color: var(--color-ink);
   background-image: radial-gradient(circle at 1px 1px, currentColor 1px, transparent 0);
   background-size: 6px 6px;
   animation: seance-grain-drift linear infinite;
 }
 .seance-vignette {
-  background: radial-gradient(ellipse at center, transparent 55%, var(--color-mourning) 100%);
+  background: radial-gradient(ellipse at center, transparent 50%, var(--color-rust) 100%);
   animation: seance-vignette-breathe ease-in-out infinite;
 }
-.seance-fog {
-  background: radial-gradient(ellipse at 30% 70%, var(--color-bone) 0%, transparent 60%);
-  animation: seance-fog-drift ease-in-out infinite alternate;
+.seance-scorch {
+  background: radial-gradient(ellipse at 25% 85%, var(--color-amber) 0%, transparent 55%);
+  animation: seance-scorch-drift ease-in-out infinite alternate;
 }
 .seance-backdrop[data-paused="true"] * {
   animation-play-state: paused;
 }
 @media (prefers-reduced-motion: reduce) {
-  .seance-grain, .seance-vignette, .seance-fog { animation: none; }
+  .seance-grain, .seance-vignette, .seance-scorch { animation: none; }
 }
 [data-calm="true"] .seance-grain,
 [data-calm="true"] .seance-vignette,
-[data-calm="true"] .seance-fog { display: none; }
+[data-calm="true"] .seance-scorch { display: none; }
+/* A cord only settles when the page allows motion (not calm, not reduced motion): otherwise it is just seated. */
+[data-cord]:not(.seance-cord-plug) .cord-plug { transition: none; }
+/* The transcript tape (G2): a white paper strip with dashed ink edges, one ruled row per line, time in Mono. */
+.seance-tape {
+  background: var(--color-plate);
+  color: var(--color-ink);
+  border: 3px solid var(--color-ink);
+  border-top-style: dashed;
+  border-bottom-style: dashed;
+}
+.seance-tape-row {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  column-gap: 0.75rem;
+  padding: 0.5rem 1rem;
+  border-bottom: 2px solid var(--color-line);
+}
+.seance-tape-row:last-child {
+  border-bottom: 0;
+}
+/* A redaction token: a solid ink bar as wide as a short word. The redaction itself happened before. */
+.seance-redaction {
+  display: inline-block;
+  width: 3.2em;
+  height: 0.9em;
+  vertical-align: -0.1em;
+  background: var(--color-ink);
+  border-radius: 3px;
+}

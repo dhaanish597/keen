@@ -15,7 +15,7 @@ describe("SeanceMeter (seance-view R4.1)", () => {
     const plain = within(third).getByText("Told to keep it secret");
     const folklore = within(third).getByText("Isolation");
     expect(plain.compareDocumentPosition(folklore) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(folklore.className).toMatch(/text-(sm|base)/);
+    expect(folklore.className).toContain("seance-small");
   });
   it("marks reached lamps in text as well as colour", () => {
     render(wrap(2));
@@ -32,6 +32,16 @@ describe("SeanceMeter (seance-view R4.1)", () => {
   it("has no live region of its own: the page's Announcer speaks stage changes (R6.1)", () => {
     render(wrap(4));
     expect(document.querySelectorAll('[aria-live], [role="status"], [role="log"]')).toHaveLength(0);
+  });
+  it("draws the switchboard as the hero, with lamps 1 to the stage lit and the rest off", () => {
+    const { container } = render(wrap(3));
+    const lamps = [...container.querySelectorAll("svg [data-lamp]")].map((g) => g.getAttribute("data-lamp"));
+    expect(lamps).toEqual(["lit", "lit", "lit", "off", "off"]);
+    expect(container.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
+  });
+  it("shows a pictogram for every stage, so no stage is told by colour alone", () => {
+    const { container } = render(wrap(0));
+    expect(container.querySelectorAll("li svg[data-stage]")).toHaveLength(5);
   });
   it("is a labelled group", () => {
     render(wrap(1));
