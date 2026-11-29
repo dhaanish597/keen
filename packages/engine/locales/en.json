@@ -127,5 +127,11 @@
   "keen.guardian.folklore": "The keen",
   "seance.keen.line": "Keen can ask {nickname} to hang up. It cannot end the call.",
   "seance.keen.close": "Hold to close if this is a false alarm",
-  "seance.title": "Séance"
+  "seance.title": "Séance",
+  "settings.sound.label": "Sound",
+  "settings.sound.hint": "This is the alert sound. Calm is quieter.",
+  "settings.sound.calm": "Calm",
+  "settings.sound.full": "Full",
+  "settings.sound.off": "Off",
+  "settings.sound.off_note": "Sound is off. The alert card and messages still appear."
 }

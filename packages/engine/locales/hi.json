@@ -127,5 +127,11 @@
   "keen.guardian.folklore": "कीन",
   "seance.keen.line": "Keen {nickname} से फ़ोन काटने को कह सकता है। वह कॉल खुद खत्म नहीं कर सकता।",
   "seance.keen.close": "अगर यह गलत अलार्म है तो बंद करने के लिए दबाए रखें",
-  "seance.title": "सीयांस"
+  "seance.title": "सीयांस",
+  "settings.sound.label": "आवाज़",
+  "settings.sound.hint": "यह चेतावनी की आवाज़ है। शांत में आवाज़ धीमी होती है।",
+  "settings.sound.calm": "शांत",
+  "settings.sound.full": "पूरी",
+  "settings.sound.off": "बंद",
+  "settings.sound.off_note": "आवाज़ बंद है। चेतावनी का कार्ड और संदेश फिर भी दिखेंगे।"
 }

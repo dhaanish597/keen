@@ -94,7 +94,7 @@ line then plays instead.
       hold; nickname in the headline
     - Files: `apps/web/src/seance/{seance-keen.ts,SeanceKeen.tsx}`, tests next to them
     - _Requirements: 1.3, 7.1, 7.2, 7.3, 7.4, 7.5_
-  - [ ] 6.2 Sound setting
+  - [x] 6.2 Sound setting
     - Test first: defaults by setup answer, stored in `keen.settings`, off note shown
     - Files: `apps/web/src/settings/SoundSetting.tsx`, test
     - _Requirements: 8.4_

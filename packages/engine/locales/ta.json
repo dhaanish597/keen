@@ -127,5 +127,11 @@
   "keen.guardian.folklore": "கீன்",
   "seance.keen.line": "அழைப்பை முடிக்கும்படி Keen {nickname} அவர்களிடம் கேட்கலாம். அது அழைப்பைத் தானாக முடிக்காது.",
   "seance.keen.close": "இது தவறான எச்சரிக்கை என்றால் மூட அழுத்திப் பிடியுங்கள்",
-  "seance.title": "சீயான்ஸ்"
+  "seance.title": "சீயான்ஸ்",
+  "settings.sound.label": "ஒலி",
+  "settings.sound.hint": "இது எச்சரிக்கை ஒலி. அமைதி என்றால் மெதுவாக இருக்கும்.",
+  "settings.sound.calm": "அமைதி",
+  "settings.sound.full": "முழு",
+  "settings.sound.off": "நிறுத்து",
+  "settings.sound.off_note": "ஒலி நிறுத்தப்பட்டுள்ளது. எச்சரிக்கை அட்டையும் செய்திகளும் இன்னும் தெரியும்."
 }

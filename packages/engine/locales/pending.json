@@ -256,5 +256,17 @@
   "hi.seance.keen.close",
   "ta.seance.keen.close",
   "hi.seance.title",
-  "ta.seance.title"
+  "ta.seance.title",
+  "hi.settings.sound.label",
+  "ta.settings.sound.label",
+  "hi.settings.sound.hint",
+  "ta.settings.sound.hint",
+  "hi.settings.sound.calm",
+  "ta.settings.sound.calm",
+  "hi.settings.sound.full",
+  "ta.settings.sound.full",
+  "hi.settings.sound.off",
+  "ta.settings.sound.off",
+  "hi.settings.sound.off_note",
+  "ta.settings.sound.off_note"
 ]
