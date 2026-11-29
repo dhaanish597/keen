@@ -362,5 +362,7 @@
   "lab.ladder.label": "Keen உதவியாளர்களிடம் கேட்கும் வரிசை",
   "lab.table.open": "அட்டவணையைப் பாருங்கள்",
   "lab.more": "மேலும்",
-  "keen.station.speaking": "Keen பேசுகிறது"
+  "keen.station.speaking": "Keen பேசுகிறது",
+  "seance.more": "மேலும்",
+  "seance.standby.none_short": "இந்த உலாவி இன்னும் இணைக்கப்படவில்லை."
 }

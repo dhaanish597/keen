@@ -48,6 +48,18 @@ describe("SeanceStandby (seance-view R2.1 to R2.4)", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Waiting for a call" })).toBeDefined();
     expect(screen.getByText(/ask for the pairing link in the station's Family settings\. Telegram alone is also enough/)).toBeDefined();
   });
+  it("keeps the long pairing help behind a More disclosure, with one short line visible", () => {
+    const { container } = render(wrap(<SeanceStandby fetchFn={idle()} />));
+    expect(screen.getByText("This browser is not paired yet.")).toBeDefined();
+    const details = container.querySelector("details") as HTMLDetailsElement;
+    expect(details.open).toBe(false);
+    expect(details.querySelector("summary")?.textContent).toBe("More");
+    expect(details.textContent).toMatch(/Telegram alone is also enough/);
+  });
+  it("draws the board at rest as its one illustration", () => {
+    const { container } = render(wrap(<SeanceStandby fetchFn={idle()} />));
+    expect(container.querySelectorAll("[data-art='guardian-standby']")).toHaveLength(1);
+  });
   it("names each paired station while it waits", () => {
     saveGuardian(window.localStorage, key);
     render(wrap(<SeanceStandby fetchFn={idle()} />));
@@ -61,7 +73,7 @@ describe("SeanceStandby (seance-view R2.1 to R2.4)", () => {
     await vi.waitFor(() => expect(join).toHaveBeenCalledTimes(1));
     expect(join.mock.calls[0]?.[0]).toMatchObject({ sessionId: "abcdefghijklmnop", token: "tok.en" });
   });
-  it("two live calls ask the guardian to choose, with 56 px buttons", async () => {
+  it("two live calls ask the guardian to choose, with 64 px plate buttons", async () => {
     saveGuardian(window.localStorage, key);
     saveGuardian(window.localStorage, { ...key, stationId: "station000000002", gid: "gid000000002", guardianKey: "v1.gk.station000000002.gid000000002.mac", nickname: "Bapu" });
     const join = vi.fn();
@@ -71,7 +83,7 @@ describe("SeanceStandby (seance-view R2.1 to R2.4)", () => {
     expect(buttons.map((b) => b.textContent).sort()).toEqual(["Join Amma's call", "Join Bapu's call"]);
     expect(screen.getAllByRole("button", { name: "Unpair this browser" })).toHaveLength(2); // one per watched station
     expect(join).not.toHaveBeenCalled();
-    expect((buttons[0] as HTMLElement).style.minHeight).toBe("56px");
+    expect((buttons[0] as HTMLElement).style.minHeight).toBe("64px");
     fireEvent.click(screen.getByRole("button", { name: "Join Bapu's call" }));
     expect(join).toHaveBeenCalledWith(expect.objectContaining({ sessionId: "bbbbbbbbbbbbbbbb" }));
   });

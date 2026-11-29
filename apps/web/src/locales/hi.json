@@ -362,5 +362,7 @@
   "lab.ladder.label": "Keen सहायकों से इस क्रम में पूछता है",
   "lab.table.open": "तालिका देखिए",
   "lab.more": "और",
-  "keen.station.speaking": "Keen बोल रहा है"
+  "keen.station.speaking": "Keen बोल रहा है",
+  "seance.more": "और देखें",
+  "seance.standby.none_short": "यह ब्राउज़र अभी जुड़ा नहीं है।"
 }

@@ -720,5 +720,9 @@
   "hi.lab.more",
   "ta.lab.more",
   "hi.keen.station.speaking",
-  "ta.keen.station.speaking"
+  "ta.keen.station.speaking",
+  "hi.seance.more",
+  "ta.seance.more",
+  "hi.seance.standby.none_short",
+  "ta.seance.standby.none_short"
 ]

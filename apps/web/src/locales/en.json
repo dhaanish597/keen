@@ -362,5 +362,7 @@
   "lab.ladder.label": "The order Keen asks the helpers",
   "lab.table.open": "See the table",
   "lab.more": "More",
-  "keen.station.speaking": "Keen is speaking"
+  "keen.station.speaking": "Keen is speaking",
+  "seance.more": "More",
+  "seance.standby.none_short": "This browser is not paired yet."
 }

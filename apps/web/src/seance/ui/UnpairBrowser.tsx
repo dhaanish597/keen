@@ -7,6 +7,7 @@ import { useI18n } from "../../i18n/I18nProvider.tsx";
 import { clearGuardian, type StoredGuardian } from "../../switchboard/guardian-store.ts";
 import { unpairBrowser } from "../unpair-client.ts";
 const TARGET = { minHeight: 56 } as const;
+const PRIMARY = { minHeight: 64 } as const;
 type Phase = "idle" | "asking" | "working" | "failed";
 export type UnpairBrowserProps = Readonly<{
   guardian: StoredGuardian;
@@ -31,10 +32,10 @@ export function UnpairBrowser({ guardian, onDone, fetchFn = liveFetch, storage }
     return (
       <div className="flex flex-col gap-3">
         <p>{t("seance.unpair.confirm", { nickname: guardian.nickname })}</p>
-        <button type="button" disabled={phase === "working"} onClick={() => void confirm()} className="station-button" style={TARGET}>
+        <button type="button" disabled={phase === "working"} onClick={() => void confirm()} className="btn-plate w-full" style={PRIMARY}>
           {t("seance.unpair.yes")}
         </button>
-        <button type="button" onClick={() => setPhase("idle")} className="station-secondary self-start" style={TARGET}>
+        <button type="button" onClick={() => setPhase("idle")} className="plate w-full font-bold" style={TARGET}>
           {t("seance.unpair.no")}
         </button>
       </div>
@@ -42,8 +43,8 @@ export function UnpairBrowser({ guardian, onDone, fetchFn = liveFetch, storage }
   }
   return (
     <div className="flex flex-col gap-3">
-      {phase === "failed" ? <p>{t("seance.unpair.failed")}</p> : null}
-      <button type="button" onClick={() => setPhase("asking")} className="station-secondary self-start" style={TARGET}>
+      {phase === "failed" ? <p className="font-bold">{t("seance.unpair.failed")}</p> : null}
+      <button type="button" onClick={() => setPhase("asking")} className="plate w-full font-bold" style={TARGET}>
         {t("seance.unpair.action")}
       </button>
     </div>

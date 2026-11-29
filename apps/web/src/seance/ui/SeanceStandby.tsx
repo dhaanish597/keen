@@ -1,5 +1,7 @@
 // Standby for a paired browser (seance-view R2): names each station, polls for a live call and joins it.
 import { useEffect, useState } from "react";
+import { GuardianStandbyArt } from "../../art/guardian-standby.tsx";
+import { Family } from "../../art/index.ts";
 import { useAnnounceMessages } from "../../a11y/Announcer.tsx";
 import { useI18n } from "../../i18n/I18nProvider.tsx";
 import type { StoredGuardian } from "../../switchboard/guardian-store.ts";
@@ -14,6 +16,29 @@ export const joinCall: JoinFn = (offer) => {
   saveToken(window.sessionStorage, offer.sessionId, offer.token, offer.expiresAt, false);
   window.location.assign(`/seance/${offer.sessionId}`);
 };
+/** The long explanation of pairing: one short line is visible, the rest sits behind a big "More". */
+function PairingHelp() {
+  const { t } = useI18n();
+  return (
+    <div className="flex flex-col gap-3">
+      <p className="flex items-center gap-3 font-bold"><Family size={36} className="shrink-0 text-exchange" />{t("seance.standby.none_short")}</p>
+      <details className="plate">
+        <summary className="flex cursor-pointer items-center font-bold" style={{ minHeight: 56 }}>{t("seance.more")}</summary>
+        <p className="pt-2">{t("seance.pair.none")}</p>
+      </details>
+    </div>
+  );
+}
+function Watching(props: Readonly<{ guardian: StoredGuardian; onDone: (g: StoredGuardian) => void } & StandbyProps>) {
+  const { t } = useI18n();
+  const { guardian, onDone, fetchFn, storage } = props;
+  return (
+    <div className="plate flex flex-col gap-3">
+      <p className="flex items-center gap-3 font-bold"><Family size={36} className="shrink-0 text-exchange" />{t("seance.standby.watching", { nickname: guardian.nickname })}</p>
+      <UnpairBrowser guardian={guardian} onDone={onDone} {...(fetchFn ? { fetchFn } : {})} {...(storage ? { storage } : {})} />
+    </div>
+  );
+}
 export function StandbyBody(props: StandbyProps) {
   const { t } = useI18n();
   const { keys, live, unpaired, forget } = useStandby({ ...(props.fetchFn ? { fetchFn: props.fetchFn } : {}), ...(props.storage ? { storage: props.storage } : {}) });
@@ -32,24 +57,21 @@ export function StandbyBody(props: StandbyProps) {
   useEffect(() => { if (only !== undefined) join(only); }, [only, join]);
   return (
     <div className="flex flex-col gap-4">
-      {unpaired ? <p>{t("seance.unpaired")}</p> : null}
-      {done.map((nickname, i) => <p key={`${i}:${nickname}`}>{t("seance.unpair.done", { nickname })}</p>)}
-      {keys.length === 0 ? <p>{t("seance.pair.none")}</p> : keys.map((k) => (
-        <div key={k.stationId} className="flex flex-col gap-3">
-          <p>{t("seance.standby.watching", { nickname: k.nickname })}</p>
-          <UnpairBrowser guardian={k} onDone={unpairedHere} {...(props.fetchFn ? { fetchFn: props.fetchFn } : {})} {...(props.storage ? { storage: props.storage } : {})} />
-        </div>
-      ))}
       {live.length > 1 ? (
-        <>
-          <p>{t("seance.standby.choose")}</p>
+        <div className="flex flex-col gap-3">
+          <p className="font-bold">{t("seance.standby.choose")}</p>
           {live.map((offer) => (
-            <button key={offer.stationId} type="button" className="station-button" style={{ minHeight: 56 }} onClick={() => join(offer)}>
+            <button key={offer.stationId} type="button" className="btn-plate w-full" style={{ minHeight: 64 }} onClick={() => join(offer)}>
               {t("seance.standby.join", { nickname: offer.nickname })}
             </button>
           ))}
-        </>
+        </div>
       ) : null}
+      {unpaired ? <p className="plate font-bold">{t("seance.unpaired")}</p> : null}
+      {done.map((nickname, i) => <p key={`${i}:${nickname}`} className="plate font-bold">{t("seance.unpair.done", { nickname })}</p>)}
+      {keys.length === 0 ? <PairingHelp /> : keys.map((k) => (
+        <Watching key={k.stationId} guardian={k} onDone={unpairedHere} {...(props.fetchFn ? { fetchFn: props.fetchFn } : {})} {...(props.storage ? { storage: props.storage } : {})} />
+      ))}
     </div>
   );
 }
@@ -57,7 +79,10 @@ export function SeanceStandby(props: StandbyProps) {
   const { t } = useI18n();
   return (
     <SeanceFrame>
-      <h1 className="font-heading text-2xl font-semibold">{t("seance.standby.title")}</h1>
+      <section className="plate flex flex-col gap-4">
+        <h1>{t("seance.standby.title")}</h1>
+        <GuardianStandbyArt />
+      </section>
       <StandbyBody {...props} />
     </SeanceFrame>
   );
