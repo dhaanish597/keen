@@ -1,0 +1,60 @@
+// Incoming socket messages: rate limits, parsing, the role table and each message's effect.
+import { redact } from "@keen/engine";
+import type { ClientMessage, ServerMessage } from "@keen/engine/switchboard";
+import { TRANSCRIPT_MAX } from "@keen/engine/switchboard";
+import { parseClientMessage } from "./roles.ts";
+import {
+  CLOSE, MAX_INVALID, MAX_PER_MINUTE, hasSocket,
+  type Effect, type Session, type SocketRef, type SocketStats, type StepEnv, type StepOut,
+} from "./state.ts";
+const WINDOW_MS = 60_000;
+export function bumpStats(stats: SocketStats, now: number, valid: boolean): SocketStats {
+  const fresh = now - stats.windowStart >= WINDOW_MS;
+  return {
+    invalid: stats.invalid + (valid ? 0 : 1),
+    windowStart: fresh ? now : stats.windowStart,
+    count: fresh ? 1 : stats.count + 1,
+  };
+}
+const reply = (socket: SocketRef, message: ServerMessage): Effect => ({ kind: "send", to: { socket: socket.id }, message });
+const closeSocket = (socket: SocketRef, code: number): Effect => ({ kind: "close", to: { socket: socket.id }, code });
+export type Handled = Readonly<{ session: Session; effects: readonly Effect[] }>;
+/** Sends to every guardian that has an open socket. Telegram-only guardians get nothing here. */
+export function toOpenGuardians(session: Session, env: StepEnv, message: ServerMessage): Effect[] {
+  return session.guardians.filter((g) => hasSocket(env.sockets, g.gid)).map((g) => ({ kind: "send", to: { gid: g.gid }, message }));
+}
+function onUtterance(session: Session, m: Extract<ClientMessage, { type: "utterance" }>, env: StepEnv): Handled {
+  const text = redact(m.text).slice(0, 500);
+  const transcript = [...session.transcript, { id: m.id, t: m.t, text }].slice(-TRANSCRIPT_MAX);
+  return { session: { ...session, transcript }, effects: toOpenGuardians(session, env, { type: "utterance", id: m.id, t: m.t, text }) };
+}
+function onVerdict(session: Session, m: Extract<ClientMessage, { type: "verdict" }>, env: StepEnv): Handled {
+  const message: ServerMessage = { type: "verdict", id: m.id, at: env.now, verdict: m.verdict };
+  return { session: { ...session, verdict: m.verdict }, effects: toOpenGuardians(session, env, message) };
+}
+export type Dispatch = (session: Session, socket: SocketRef, message: ClientMessage, env: StepEnv) => Handled | null;
+/** Later tasks add alert, hangup, ack and end handling through this table. */
+export const EXTRA_HANDLERS: { current: Dispatch } = { current: () => null };
+function dispatch(session: Session, socket: SocketRef, message: ClientMessage, env: StepEnv): Handled {
+  switch (message.type) {
+    case "utterance": return onUtterance(session, message, env);
+    case "verdict": return onVerdict(session, message, env);
+    default: return EXTRA_HANDLERS.current(session, socket, message, env) ?? { session, effects: [] };
+  }
+}
+export function handleMessage(session: Session, socket: SocketRef, raw: string, env: StepEnv): StepOut {
+  if (socket.sessionId !== session.meta.sessionId) return { state: session, effects: [closeSocket(socket, CLOSE.ended)] };
+  if (socket.role === "guardian" && !session.guardians.some((g) => g.gid === socket.gid)) {
+    return { state: session, effects: [closeSocket(socket, CLOSE.unpaired)] };
+  }
+  const parsed = parseClientMessage(raw, socket.role);
+  const stats = bumpStats(socket.stats, env.now, parsed.ok);
+  const statsEffect: Effect = { kind: "socket_stats", socket: socket.id, stats };
+  if (stats.count > MAX_PER_MINUTE || stats.invalid >= MAX_INVALID) {
+    const effects = parsed.ok ? [] : [reply(socket, { type: "error", code: parsed.code })];
+    return { state: session, effects: [statsEffect, ...effects, closeSocket(socket, CLOSE.policy)] };
+  }
+  if (!parsed.ok) return { state: session, effects: [statsEffect, reply(socket, { type: "error", code: parsed.code })] };
+  const handled = dispatch(session, socket, parsed.message, env);
+  return { state: handled.session, effects: [statsEffect, ...handled.effects] };
+}

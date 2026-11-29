@@ -1,0 +1,68 @@
+// Room lifecycle events: init, guardians added and removed, sockets connecting and leaving.
+import type { ServerMessage } from "@keen/engine/switchboard";
+import {
+  CLOSE, MAX_GUARDIANS, channelOf, hasSocket, isReachable, seedToGuardian,
+  type Effect, type GuardianSeed, type RoomGuardian, type RoomMeta, type Session, type SocketRef, type StepEnv,
+} from "./state.ts";
+export const toStation = (message: ServerMessage): Effect => ({ kind: "send", to: "station", message });
+const toSocket = (id: string, message: ServerMessage): Effect => ({ kind: "send", to: { socket: id }, message });
+const presence = (g: Pick<RoomGuardian, "gid" | "kind">, state: "joined" | "left" | "paired" | "unpaired"): Effect =>
+  toStation({ type: "presence", gid: g.gid, channel: channelOf(g.kind), state });
+export function newSession(meta: RoomMeta, seeds: readonly GuardianSeed[]): Session {
+  const unique = seeds.filter((s, i) => seeds.findIndex((o) => o.gid === s.gid) === i).slice(0, MAX_GUARDIANS);
+  return {
+    meta, guardians: unique.map(seedToGuardian), verdict: null, highestCrossedStage: 0,
+    notified: false, transcript: [], hangups: [],
+  };
+}
+export function addGuardian(session: Session, seed: GuardianSeed): { session: Session; effects: Effect[] } {
+  if (session.guardians.length >= MAX_GUARDIANS || session.guardians.some((g) => g.gid === seed.gid)) {
+    return { session, effects: [] };
+  }
+  const next = { ...session, guardians: [...session.guardians, seedToGuardian(seed)] };
+  return { session: next, effects: [presence(seed, "paired")] };
+}
+export function removeGuardian(session: Session, gid: string): { session: Session; effects: Effect[] } {
+  const gone = session.guardians.find((g) => g.gid === gid);
+  if (gone === undefined) return { session, effects: [] };
+  const next: Session = {
+    ...session,
+    guardians: session.guardians.filter((g) => g.gid !== gid),
+    hangups: session.hangups.filter((h) => h.gid !== gid),
+  };
+  return { session: next, effects: [{ kind: "close", to: { gid }, code: CLOSE.unpaired }, presence(gone, "unpaired")] };
+}
+function snapshotFor(session: Session, socket: SocketRef, env: StepEnv): ServerMessage {
+  const base = { type: "snapshot" as const, verdict: session.verdict, notified: session.notified };
+  if (socket.role === "guardian") {
+    const utterances = session.transcript.map((u) => ({ type: "utterance" as const, ...u }));
+    return { ...base, utterances, guardians: [] };
+  }
+  const guardians = session.guardians.map((g) => ({
+    gid: g.gid, channel: channelOf(g.kind), reachable: isReachable(g, env.sockets),
+  }));
+  return { ...base, utterances: [], guardians };
+}
+export type Connected = Readonly<{ session: Session; effects: readonly Effect[]; guardian: RoomGuardian | null }>;
+export function connectSocket(session: Session, socket: SocketRef, env: StepEnv): Connected {
+  const reject = (code: number): Connected => ({ session, guardian: null, effects: [{ kind: "close", to: { socket: socket.id }, code }] });
+  if (socket.sessionId !== session.meta.sessionId) return reject(CLOSE.ended);
+  const effects: Effect[] = [];
+  if (socket.role === "station") {
+    for (const old of env.sockets.filter((s) => s.role === "station" && s.id !== socket.id)) {
+      effects.push({ kind: "close", to: { socket: old.id }, code: CLOSE.replaced });
+    }
+    effects.push(toSocket(socket.id, snapshotFor(session, socket, env)));
+    return { session, effects, guardian: null };
+  }
+  const guardian = session.guardians.find((g) => g.gid === socket.gid) ?? null;
+  if (guardian === null) return reject(CLOSE.unpaired);
+  effects.push(toSocket(socket.id, snapshotFor(session, socket, env)), presence(guardian, "joined"));
+  return { session, effects, guardian };
+}
+export function disconnectSocket(session: Session, socket: SocketRef, env: StepEnv): Effect[] {
+  if (socket.role !== "guardian" || socket.gid === null) return [];
+  const guardian = session.guardians.find((g) => g.gid === socket.gid);
+  if (guardian === undefined || hasSocket(env.sockets, guardian.gid)) return [];
+  return [presence(guardian, "left")];
+}
