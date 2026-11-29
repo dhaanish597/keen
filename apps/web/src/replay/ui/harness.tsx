@@ -2,6 +2,7 @@
 // a socket the test opens, a caller voice that ends at once, and station effects the test finishes.
 import { act, render } from "@testing-library/react";
 import { vi } from "vitest";
+import { z } from "zod";
 import { AppProviders } from "../../AppProviders.tsx";
 import { createSettingsStore } from "../../settings/settings-store.ts";
 import { fakeEffects, memoryStorage, type FakeEffects } from "../../station/test/fakes.ts";
@@ -29,7 +30,7 @@ export function makeHarness(over: { sessions?: () => Response; analyze?: () => R
   const copy = vi.fn(async () => undefined);
   const fetchFn = (async (url: string, init?: RequestInit) => {
     const headers = (init?.headers ?? {}) as Record<string, string>;
-    calls.push({ url, body: init?.body ? JSON.parse(String(init.body)) : null, auth: headers.authorization ?? null });
+    calls.push({ url, body: init?.body ? z.unknown().parse(JSON.parse(String(init.body))) : null, auth: headers.authorization ?? null });
     if (url === "/api/sessions") return over.sessions?.() ?? new Response(JSON.stringify(demo));
     if (url === "/api/graveyard") return new Response(JSON.stringify({ ok: true, id: "AbCdEfGhIjKl", status: "pending" }), { status: 201 });
     if (url === "/api/analyze") return over.analyze?.() ?? new Response(JSON.stringify(lexicon));
