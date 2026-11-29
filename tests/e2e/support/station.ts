@@ -55,6 +55,11 @@ export async function prepareDevice(page: Page, options: StationOptions = {}): P
       const result = Object.assign([{ transcript: text, confidence: 0.9 }], { isFinal: true });
       rec?.onresult?.({ resultIndex: 0, results: [result] });
     };
+    // The recogniser fails the way Chrome reports it: a code such as "audio-capture" or "not-allowed".
+    w.__fail = (code: string): void => {
+      const rec = (w.__recognizers as FakeRecognition[]).at(-1);
+      rec?.onerror?.({ error: code, message: "" });
+    };
   }, { calm: options.calm ?? false, lang: options.lang ?? "en" });
 }
 
@@ -70,6 +75,10 @@ export async function say(page: Page, text: string): Promise<void> {
   await page.evaluate((line) => (window as unknown as { __say: (t: string) => void }).__say(line), text);
 }
 
+/** The microphone fails with a recogniser error code. */
+export async function failRecognition(page: Page, code: string): Promise<void> {
+  await page.evaluate((c) => (window as unknown as { __fail: (code: string) => void }).__fail(c), code);
+}
 /** Mocks sessions, analyze and the room socket. Nothing leaves the machine. */
 export async function mockService(page: Page, options: StationOptions = {}): Promise<Service> {
   const sent: Record<string, unknown>[] = [];
