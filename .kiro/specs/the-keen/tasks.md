@@ -55,7 +55,7 @@ line then plays instead.
       word stays); property P36 (mask part) with Latin, Devanagari and Tamil words
     - Files: `apps/web/src/private/mask.ts`, `apps/web/src/private/mask.prop.test.ts`
     - _Requirements: 6.3_
-  - [ ] 4.2 Private store and recorder
+  - [x] 4.2 Private store and recorder
     - Test first: memory store contract; `openPrivateStore` against the same contract in
       Playwright (jsdom has no IndexedDB); `pickMimeType` order; recorder stops at 15 s and stops
       the tracks; quota and denial errors surface as calm states
