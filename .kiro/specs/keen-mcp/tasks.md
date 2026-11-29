@@ -90,7 +90,7 @@ the red-team run. Budget: about 1.5 days for one builder.
     - _Requirements: all property-backed criteria_
 
 - [ ] 4. Red-team agent
-  - [ ] 4.1 Candidates folder and validator
+  - [x] 4.1 Candidates folder and validator
     - Test first on fixture folders: schema, `cand-` IDs, PII change, overlap with `data/all/` by
       hash, duplicate IDs; messages without text. Add `packages/corpus/candidates/README.md` and
       `pnpm validate-candidates` to `package.json` and `.github/workflows/ci.yml`
