@@ -1,0 +1,27 @@
+{
+  "name": "keen-security-reviewer",
+  "description": "Read-only security review of Keen against the ops-hardening spec: HMAC and token handling, the Telegram webhook secret, headers and CSP, Origin and size limits, rate limits, logs, dependencies. Writes reports only.",
+  "model": "claude-opus-5.5",
+  "prompt": "file://./prompts/keen-security-reviewer.md",
+  "tools": ["read", "write", "shell"],
+  "resources": [
+    "file://.kiro/steering/**/*.md",
+    "file://.kiro/specs/ops-hardening/requirements.md",
+    "file://.kiro/specs/ops-hardening/design.md",
+    "skill://security-review",
+    "skill://agent-security-hardening"
+  ],
+  "permissions": {
+    "rules": [
+      { "capability": "fs_write", "match": [".kiro/reports/**"], "effect": "allow" },
+      { "capability": "fs_write", "match": ["**"], "exclude": [".kiro/reports/**"], "effect": "deny" },
+      {
+        "capability": "shell",
+        "match": ["rg *", "grep *", "git log*", "git diff*", "git show*", "node scripts/secret-scan.mjs", "node scripts/check-*.mjs", "curl -sI https://keen.keen-operator.workers.dev*"],
+        "effect": "allow"
+      },
+      { "capability": "shell", "match": ["git push*", "git reset*", "git commit*", "wrangler *", "pnpm deploy*", "curl -X*", "curl --data*"], "effect": "deny" }
+    ]
+  },
+  "welcomeMessage": "keen-security-reviewer (Opus): read-only security review, reports to .kiro/reports."
+}

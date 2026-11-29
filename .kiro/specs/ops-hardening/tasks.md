@@ -125,7 +125,7 @@ deadline; leave a day to fix what they find.
     - _Requirements: 10.1, 10.2_
 
 - [ ] 7. Audits
-  - [ ] 7.1 Security reviewer agent
+  - [x] 7.1 Security reviewer agent
     - Write the agent and prompt from the design; `kiro-cli agent validate`; confirm which agent
       runs when a global one has the same name
     - Files: `.kiro/agents/security-reviewer.json`, `.kiro/agents/prompts/security-reviewer.md`
