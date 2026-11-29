@@ -67,7 +67,7 @@ thing to cut; Telegram covers closed pages. Task group 7 is optional and blocked
       lexicon `URGENCY_THREAT` phrases in en, Hinglish and Tanglish; spans never change the reducer
     - Files: `apps/web/src/seance/core/{risk-band,pressure-spans}.ts`, tests next to them
     - _Requirements: 4.3, 5.4_
-  - [ ] 2.7 Standby poll schedule
+  - [x] 2.7 Standby poll schedule
     - Test first: ≤ 1 poll per key per 20 s, none while hidden, at most 3 keys, 401 removes the key
     - Files: `apps/web/src/seance/standby.ts`, test next to it
     - _Requirements: 2.1, 2.4_
