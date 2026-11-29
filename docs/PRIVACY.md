@@ -20,7 +20,10 @@ not legal advice.
 The Worker redacts the text again before it goes to a model and before the room stores it. A model
 only proposes signals from a closed list. It does not decide anything.
 
-The consent screen says this before the first listen, in English, Hindi or Tamil.
+The consent screen says this before the first listen. It is shown in English for now: the Hindi and
+Tamil consent text is awaiting review by a fluent speaker, so a station set to Hindi or Tamil shows
+the English text, marked as English, until that review is done. The consent screen also says that
+paired family members can read the redacted text of the call while it lasts.
 
 ## What is stored
 
@@ -30,7 +33,8 @@ The consent screen says this before the first listen, in English, Hindi or Tamil
 - The displayed stage and the cut-in and keen flags for the current call, in `sessionStorage`, so
   a reload does not repeat the cut-in (D30). No transcript and no engine state are stored, because
   engine state holds quotes of the call.
-- The secret word and the family's recorded voice line, in the browser's IndexedDB.
+- The secret word (up to three spellings of it) and the family's recorded voice line, in the browser's
+  IndexedDB. The recording is the only audio Keen keeps, and it stays on this device.
 
 ### On a guardian's device
 
@@ -38,11 +42,15 @@ The consent screen says this before the first listen, in English, Hindi or Tamil
   removes the key.
 - A live séance token in `sessionStorage` until the call ends or the token expires. A demo token is
   held in memory only. The token is removed from the address bar when the page opens (D57).
+- The séance page's own state for a call, in `sessionStorage` (`keen.seance.state.<session>`): the
+  highest stage shown, the time of the last Hang up now request and the IDs of alerts already
+  acknowledged. Numbers and IDs only, no text.
 
 ### In the session room (Cloudflare Durable Object)
 
 The room keeps the latest 50 redacted lines of the call (at most 500 characters each) and the call
-state. It deletes all of its storage when the call ends, or on an alarm when the session expires
+state. The call state includes the station nickname and, for a guardian paired over Telegram, that
+guardian's Telegram chat ID, for this call only. The room deletes all of its storage when the call ends, or on an alarm when the session expires
 60 minutes after it was created, whichever comes first. If the delete fails, the room first records that
 the call has ended. From then on nobody can connect to it, not even a family member whose link has not
 expired, and it tries the delete again every 60 seconds until it works.
@@ -58,26 +66,48 @@ expired, and it tries the delete again every 60 seconds until it works.
 | `telemetry` | Time, route, provider, model, latency, ok, degraded, retry, outcome | Kept; it holds no content |
 | `tombstones` | A scam family, stages, explanation keys, a language, a day and a source. No words (D85) | Approved rows stay. Pending rows are deleted after 30 days |
 
-D1 holds no transcript, no caller number, no caller name, no session ID tied to a station and no
-call time.
+D1 holds no transcript, no caller number, no caller name and no session ID tied to a station. It does
+hold times, and they are not tied to a station either:
+- `rate_limits` rows named for a random session ID hold the minute a per-minute counter started, and
+  the moment (to the millisecond) the first model call of that session was counted, plus 2 days. From
+  those, someone with access to D1 can tell when model calls were made during a call and group them by
+  session for up to 2 days. Nothing in D1 links that session ID to a station or a person.
+- `telemetry` rows hold the time of each model call to the millisecond and are kept.
 
 ### Logs
 
-Worker logs use a closed set of fields: event name, route, provider, model, outcome, latency or an
-error name. They never hold caller text, tokens or request bodies (D81, property P59).
+Every line the Worker writes goes through one function, `log()`, which accepts a closed set of fields:
+an event name from a fixed list, a route, an error name or reason, an HTTP status, the provider, the
+model, an outcome, a latency, a count and, for a damaged graveyard row, its random server ID. Free
+text does not match the field patterns, and a test fails if any file other than `log.ts` calls
+`console` (D81, properties P59, the `log-sites` test). They never hold caller text, tokens or request
+bodies. Cloudflare's own platform logs are covered below.
 
 Open item: Cloudflare's Workers Logs are enabled. Whether its invocation logs record request
 headers, where tokens travel, has not yet been checked on the dashboard. If they do, they will be
 turned off (privacy audit finding P1).
 
-## What never leaves the station
+## What stays on the station
 
 - **Audio.** Keen sends no audio anywhere it controls. The only audio path is the browser's own
   speech service.
-- **The secret word.** It is masked as `[WORD]` before any other processing, so it cannot reach a
-  model or a séance even if it is said near the station (D34).
+- **The secret word.** The station replaces it with `[WORD]` before any other processing, so a model,
+  the room and a séance see `[WORD]` (D34). This is a mask, not a guarantee. The setup step keeps up to
+  three spellings (as typed, in Hindi, in Tamil) and all of them are masked.
+  - Masked: the word in any case and with or without accents on Latin letters; a word with one wrong
+    letter, when the stored word has 5 letters or more; the same word written in another script when
+    its consonant sounds match through a small fixed table (`neelam`, `नीलम` and `நீலம்` match);
+    a two-word secret split across two sentences, when the second follows within 2 seconds.
+  - Not reliably masked: a word the speech service writes very differently from every stored spelling
+    (the table is for Indian words and names as they are romanised, and it can miss, for example Tamil
+    spellings of a word with an `h` that Tamil writes as `க`); a pause of 2 seconds or more between
+    the two words of a two-word secret (the first word is sent as it is and the second is masked); and
+    a word that is not typed in setup at all.
+  - If the stored word cannot be read, the station sends no call text to the model or the room until a
+    read succeeds, and says so on the screen. It keeps listening and warning on the device.
 - **The family's recording.** It is recorded on the station and played there. It is never uploaded
-  (D35).
+  (D35). It plays through the station's speaker, which sits beside a phone on speaker, so the caller
+  can hear it too. Keep the message short and leave out names.
 
 Replay does not open the private store at all (D90).
 
@@ -170,12 +200,14 @@ only safeguard.
   `[NUM]`. This is accepted so that numbers are not leaked.
 - **Digit-word lists under review.** The Hindi and Tamil digit-word lists are marked pending
   until a fluent speaker reviews them. A spelling that is not in a list is not counted.
-Keen stores no audio. Redaction applies to text only.
+Keen stores no call audio. The only audio it keeps is the family message you record, on the
+station. Redaction applies to text only.
 
 ## Honest limits
 
 - Keen hears the call only through the phone's speaker, on a second device.
-- On Chrome, live speech recognition runs through Google's speech service. Keen stores no audio.
+- On Chrome, live speech recognition runs through Google's speech service. Keen stores no call audio.
+- The secret-word mask can miss a word that is heard very differently from the spellings you gave.
 - Keen warns and can be wrong. It never hangs up for you.
 - It is not legal advice and does not replace reporting to 1930 or cybercrime.gov.in.
 

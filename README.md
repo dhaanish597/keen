@@ -103,7 +103,7 @@ One Worker on the Cloudflare free plan serves the web app, the API and the sessi
 ## Honest limits
 
 - Keen hears the call only through the phone's speaker, on a second device.
-- On Chrome, live speech recognition runs through Google's speech service. Keen stores no audio.
+- On Chrome, live speech recognition runs through Google's speech service. Keen stores no call audio. The only audio it keeps is the family message you record, on the station.
 - It warns and can be wrong. It never hangs up for the user.
 - It is not legal advice and does not replace reporting to 1930 or cybercrime.gov.in.
 - Redaction is a set of fixed rules and can miss things. The known gaps are listed in
