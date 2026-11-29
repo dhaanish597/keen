@@ -234,7 +234,7 @@ task 11.6 waits for it.
     - _Requirements: 12.3, 12.4, 12.5_
 
 - [ ] 15. Decisions
-  - [ ] 15.1 Record the design decisions
+  - [x] 15.1 Record the design decisions
     - Append the proposed decisions from `design.md` to `docs/DECISIONS.md`
     - Commit as `docs: T15.1 engine decisions [scam-engine]`
     - _Requirements: 2.3, 3.6, 6.2, 6.4_

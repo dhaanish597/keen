@@ -322,3 +322,47 @@ Keen will count them as measured. Dev has only 7 benign scripts, so a 0% false-k
 weak estimate.
 Rejected: raising the stage 1 and 2 weights so that two or three mild signals reach risk 50.
 It would lengthen the lead on paper, and dev gives no way to price the extra false cut-ins.
+## D43. Fusion is cumulative over the session
+Stage and risk come from the fused set of the whole session, so a signal stays present after its
+utterance leaves the six-line window, and a re-sent line counts once.
+Rejected: risk from the current window only, which falls as lines scroll out and counts re-sent
+lines twice.
+## D44. Phrases match as token sequences with offsets
+The matcher normalises tokens and compares sequences, keeping each token's offsets in the
+original text so evidence is a verbatim slice.
+Rejected: a regular expression over a normalised copy, which cannot return verbatim evidence; and
+substring matching, which finds "pin" in "spinning".
+## D45. A LEGIT_MARKER match cancels an overlapping scam match
+In one utterance, a scam match that shares a token with a `LEGIT_MARKER` match is dropped, so
+"we will never ask for your OTP" is not a credential request.
+Rejected: no suppression, which gives that sentence a risk floor of 70 and a keen on a genuine
+bank call.
+## D46. Thresholds and the model confidence bar are fixed in the weights schema
+Cut-in and taar at stage 3 or risk 50, the keen at stage 5 or risk 70, and `llmMinConfidence`
+0.6 cannot be edited in `weights.json`. Dev tuning moves weights, bonuses and the legit
+discount only.
+Rejected: tunable thresholds, which let tuning quietly move the warning bar.
+## D47. Fusion ties break on source, utterance id and evidence
+Signals are ordered by confidence, then source (lexicon above llm), then utterance id, then
+evidence, by code-unit comparison. The greatest one is unique, so fusion is commutative,
+associative and idempotent.
+Rejected: maximum confidence only, which is not commutative when two signals tie with different
+evidence.
+## D48. Event ids are `<sessionId>-<type>`
+`step` takes its time from `input.now` and has no randomness. Each of `cut_in`, `taar` and
+`keen` fires once, so the session id and type identify it.
+Rejected: random event ids, which break purity and replay.
+## D49. Grounding and confirmation are separate functions
+`groundSignals` checks that a candidate quotes the redacted text. The Worker calls it with no
+confidence filter. `confirmSignals` applies the 0.6 bar and needs the lexicon pass, so it runs
+only inside `step`.
+Rejected: one function, which would make the Worker filter by confidence.
+## D50. Evaluation replays scripts through the lexicon only
+`eval.mjs` runs `step` with no model candidates, so every number is reproducible and spends no
+free quota. The model path is measured by the telemetry of the ai-signal-layer spec.
+Rejected: evaluating through live models, which costs quota and cannot be repeated.
+## D51. Corpus tools live in `scripts/` with the root `zod` and `vitest`
+The validator, splitter, evaluator and claims writer are plain Node scripts tested with Vitest.
+`zod` 4.6.7 and `vitest` 4.1.12 are root devDependencies at the engine's pinned versions. The
+evaluator imports the engine source directly.
+Rejected: a corpus schema inside `@keen/engine`, which mixes tooling into the pure package.
