@@ -114,4 +114,19 @@ describe("SeancePage (seance-view R4 to R7, R10.3)", () => {
     receive(snapshot({ verdict: verdict(4, 60), utterances: [{ type: "utterance", id: "u1", t: 1, text: "you must act now sir" }] }));
     expect(document.querySelector("mark")?.textContent).toBe("act now");
   });
+  it("draws the atmosphere behind the text plate, never inside it", () => {
+    mount();
+    act(() => { ws().open(); });
+    receive(snapshot({ verdict: verdict(3, 60) }));
+    expect(document.querySelectorAll("[data-layer]").length).toBe(3);
+    expect(document.querySelector("[data-plate] [data-layer]")).toBeNull();
+  });
+  it("calm mode removes the layers and keeps the lamps", () => {
+    const { store } = mount();
+    act(() => { ws().open(); });
+    receive(snapshot({ verdict: verdict(3, 60) }));
+    act(() => store.update({ calm: true }));
+    expect(document.querySelectorAll("[data-layer]").length).toBe(0);
+    expect(document.querySelectorAll("[data-lamp]").length).toBe(5);
+  });
 });

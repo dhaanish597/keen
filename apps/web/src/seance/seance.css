@@ -26,3 +26,38 @@
 [data-calm="true"] .seance-ring {
   animation: none;
 }
+/* Ambient layers (R8): behind the text plate, at most 8% opaque, loops of 20 s or more. */
+@keyframes seance-grain-drift {
+  from { background-position: 0 0; }
+  to { background-position: 120px 80px; }
+}
+@keyframes seance-fog-drift {
+  from { transform: translateX(-4%); }
+  to { transform: translateX(4%); }
+}
+@keyframes seance-vignette-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.02); }
+}
+.seance-grain {
+  background-image: radial-gradient(circle at 1px 1px, currentColor 1px, transparent 0);
+  background-size: 6px 6px;
+  animation: seance-grain-drift linear infinite;
+}
+.seance-vignette {
+  background: radial-gradient(ellipse at center, transparent 55%, #000 100%);
+  animation: seance-vignette-breathe ease-in-out infinite;
+}
+.seance-fog {
+  background: radial-gradient(ellipse at 30% 70%, #cfcabb 0%, transparent 60%);
+  animation: seance-fog-drift ease-in-out infinite alternate;
+}
+.seance-backdrop[data-paused="true"] * {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .seance-grain, .seance-vignette, .seance-fog { animation: none; }
+}
+[data-calm="true"] .seance-grain,
+[data-calm="true"] .seance-vignette,
+[data-calm="true"] .seance-fog { display: none; }

@@ -105,7 +105,7 @@ thing to cut; Telegram covers closed pages. Task group 7 is optional and blocked
       dispatches `hangup_pressed` through the same gate
     - Files: `apps/web/src/seance/ui/HangupButton.tsx`, `apps/web/src/seance/ui/SeancePage.tsx`, tests
     - _Requirements: 7.1–7.5, 8.1_
-  - [ ] 4.5 Atmosphere layers and calm mode
+  - [x] 4.5 Atmosphere layers and calm mode
     - Test first: layers rendered from `atmosphereFor` outside the text plate; calm toggle and
       `prefers-reduced-motion` remove them; layers pause while hidden; no sound outside the-keen
     - Files: `apps/web/src/seance/ui/Atmosphere.tsx`, `apps/web/src/index.css`, test

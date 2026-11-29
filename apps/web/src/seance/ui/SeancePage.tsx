@@ -5,6 +5,7 @@ import { useI18n } from "../../i18n/I18nProvider.tsx";
 import { SeanceKeen } from "../SeanceKeen.tsx";
 import { useSeance, type UseSeanceOptions } from "../useSeance.ts";
 import { useSeanceKeen } from "../useSeanceKeen.ts";
+import { Atmosphere } from "./Atmosphere.tsx";
 import { HangupButton } from "./HangupButton.tsx";
 import { RiskPanel } from "./RiskPanel.tsx";
 import { SeanceFrame } from "./SeanceFrame.tsx";
@@ -42,7 +43,7 @@ export function SeancePage(props: SeancePageProps) {
   const nickname = state.nickname ?? "";
   const atmosphere = atmosphereFor(state.displayedStage, { calm: settings.calm, reducedMotion: reduced });
   return (
-    <SeanceFrame>
+    <SeanceFrame backdrop={<Atmosphere atmosphere={atmosphere} />}>
       <header className="flex flex-col gap-2">
         <h1 className="font-heading text-2xl font-semibold">
           {state.nickname === null ? t("seance.title") : t("seance.header", { nickname })}
