@@ -3,4 +3,5 @@
 export * from "./families.ts";
 export * from "./family-guess.ts";
 export * from "./schema.ts";
+export * from "./summary.ts";
 export * from "../demo/index.ts";

@@ -113,7 +113,7 @@ if time runs out. Task 8 is blocked. Group 10 is optional.
       free string rejected
     - Files: `packages/engine/src/graveyard/schema.ts`, `packages/engine/test/graveyard/schema.test.ts`
     - _Requirements: 7.2, 8.2_
-  - [ ] 5.2 Stage trail and call summary
+  - [x] 5.2 Stage trail and call summary
     - Test first: trail order of first appearance, LEGIT_MARKER ignored, stage-5 types; property P43
       (summary part) with marker strings in Latin, Devanagari and Tamil
     - Files: `packages/engine/src/graveyard/summary.ts`, `packages/engine/test/graveyard/summary.prop.test.ts`
