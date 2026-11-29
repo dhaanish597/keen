@@ -63,7 +63,7 @@ task 11.6 waits for it.
     - _Requirements: 3.6_
 
 - [ ] 5. Grounding
-  - [ ] 5.1 `groundSignals`
+  - [x] 5.1 `groundSignals`
     - Test first: `packages/engine/test/engine/grounding.test.ts` (unknown utterance id, evidence
       not a substring, evidence that quotes `&lt;`, `source: "lexicon"`, each dropped)
     - Implement: `packages/engine/src/grounding.ts`
