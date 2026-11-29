@@ -84,7 +84,7 @@ commit. This spec comes before scam-engine, which depends on `redact`.
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5_
 
 - [ ] 6. `escapeTranscript()`
-  - [ ] 6.1 Escaper
+  - [x] 6.1 Escaper
     - Test first: `packages/engine/test/redaction/escape.test.ts` (`</transcript>`,
       `</TRANSCRIPT >`, `&lt;/transcript&gt;`, text without `& < >` unchanged)
     - Implement: `packages/engine/src/redaction/escape.ts`; export from `src/index.ts`
