@@ -187,3 +187,32 @@ The switchboard spec names `apps/worker/src/auth/`. The parallel-lane assignment
 switchboard lane `signing/` instead, so the credential, key, token and pairing-code modules and
 their tests sit there and the design's `auth/*` paths map one to one. `verifyToken` imports from
 `apps/worker/src/signing/tokens.ts`.
+## D28. The station is three layers with pure cores
+Adapters talk to the browser (speech, Web Audio, wake lock, storage, fetch, socket). Pure cores
+decide: the pipeline (mask, hold-back, window), the analyze scheduler and `stationStep`. Screens
+render state and run effects. Every rule that P29 to P32 check lives in a pure core, so the
+properties run without a browser.
+Rejected: rules spread across React hooks, which cannot be tested for P30 and P31.
+## D29. The local `step` runs before the hold-back
+A final reaches the engine at once, with no candidates. Only text that leaves the device waits
+for the hold-back (D15), so the meter never lags by 2 s because a number was spoken.
+Rejected: holding back from the engine too.
+## D30. Stage and fired flags go to `sessionStorage`
+The displayed stage, the cut-in status and the keen flags (numbers, booleans and the session ID)
+survive a reload, so a reload neither repeats the cut-in nor lowers the meter. Transcripts and
+engine state are never stored, because engine state holds evidence, which is transcript text.
+Rejected: no persistence (a reload repeats the cut-in and drops the meter) and storing engine state.
+## D31. Self-echo finals are dropped, not flagged
+The station hears its own speaker. A final captured while the station speaks, or one with at
+least 3 words of which at least 50% appear in the line just spoken, is dropped. The spike only
+flagged echoes. A final shortly after speech with low overlap is kept.
+Rejected: dropping every final within 1.5 s of speech, which would lose the caller's words.
+## D32. Operator lines are static assets with a manifest
+Lines the owner records ship in `public/voice/<lang>/<key>.webm` with a manifest. A line plays
+from the asset, else from `speechSynthesis` with a voice for the language, else shows as text.
+Rejected: `speechSynthesis` only, because Hindi and Tamil voices are missing on some Android phones.
+## D33. One language choice for screen and listening
+The setup asks for one language, used for the screen and for recognition. Tamil recognition stays
+off until the device check passes (`LIVE_SPEECH_LANGS.ta`); until then a Tamil screen listens in
+`en-IN` and says so (`station.speech.ta_pending`).
+Rejected for now: separate screen and listening languages, which adds a setup step.
