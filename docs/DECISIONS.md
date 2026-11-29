@@ -466,3 +466,44 @@ lines and one action.
   `--agent-engine v3 --trust-workspace --no-interactive` stay required for hooks and agents (D9).
 - The `fs_write` deny rule of `red-team-scammer` is not yet shown to fire: the one headless run
   did not try a forbidden write. Candidate files go through `pnpm validate-candidates` instead.
+
+## D71. The hold-back keeps a chain and a tail, so a number cannot escape in pieces
+`holdOnFinal` holds a text that ends in a digit unit and, while each next text also ends in one,
+keeps the chain (at most 4) to redact together. `tail` remembers the last released texts that end
+in a digit unit; the next final is redacted with them as context and only its own part leaves. The
+design's rule (hold one text, release both) let `98765 | 43210 12 | 345` through in pieces, and a
+timer release let a later final finish a number. P32 covers consecutive pairs; the chain and tail
+also keep three-way splits from forming a run.
+Rejected: the design's single held text, which fails P32 on a second digit-ending final.
+## D72. `endsInDigitUnit` asks the engine's redaction
+It redacts the text with six digits appended and compares with the text redacted alone, so the
+digit-word lists stay in the engine (answers open question 1 of live-station). It costs two
+redactions per final.
+Rejected: a copy of the word lists in the web app.
+## D73. A reload restores the stage and the one-shot flags, and never speaks a line it owed
+A restored snapshot sets `displayedStage`, the cut-in status and the keen flags. A cut-in that was
+still waiting at the reload counts as spoken, and an open keen card reopens silently (the-keen
+1.2). So P30 and P33 say "exactly once" only for histories without a reload after the first event.
+Stop listening clears the snapshot; a new Start after a reload keeps it until Stop.
+Rejected: speaking owed lines after a reload, which would play a cut-in on a later call.
+## D74. The station is a plain runtime class behind one hook
+`createStationRuntime` holds the pipeline, the scheduler, `stationStep` and the room, with the
+browser as injected effects; `useStationRuntime` wires it to React. The privacy property (P36, spy
+part) runs the runtime with the real room, the real browser effects and spies, because a hook adds
+nothing the property checks. `useStation` stays the listening controller.
+Rejected: one large hook, which the 40-line function limit and the tests both resist.
+## D75. The pairing QR uses `uqr` 0.1.3
+Zero dependencies, MIT, published 3 Apr 2026, about 2 KB of code used. The test reads the drawn
+modules back and compares them with the library's own matrix for the pairing URL. No decoder
+dependency was added, so the matrix is not decoded to text.
+Rejected: `qrcode-generator` (older API, larger) and a local encoder (real work for no gain).
+## D76. `/` opens setup until the device has been through it
+`keen.setup.done` in `localStorage`, or any stored `keen.station`, means setup is done. Finishing
+setup, from `/` or `/setup`, writes the flag. The consent screen follows the browser's language
+before the first consent and offers en, hi and ta (D52).
+Rejected: a field in `keen.settings`, which other screens build by hand.
+## D77. Station E2E fakes the recogniser, not the app
+Playwright installs a fake `SpeechRecognition` and no voices before the page loads, so the real
+recogniser, echo guard, pipeline, engine and screens run, and `/api` and the room socket are
+answered by `page.route` and `page.routeWebSocket`. There is no test hook in the shipped code.
+Rejected: `window.__keenTestRecognizer`, which puts test code in the build.
