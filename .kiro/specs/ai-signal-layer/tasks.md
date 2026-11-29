@@ -111,13 +111,13 @@ guardian-switchboard depends on tasks 4.3 and 4.4 here.
       `apps/worker/wrangler.jsonc`, `apps/worker/test/limits/cleanup.test.ts`
     - _Requirements: 6.7_
 
-- [ ] 5. Health and lab
+- [x] 5. Health and lab
   - [x] 5.1 Provider configuration in `/api/health`
     - Test first: update `apps/worker/test/health.test.ts`; configured flags; no secret value or
       length in the body; no provider call (fake `fetch` never invoked)
     - Files: `apps/worker/src/routes/health.ts`, `apps/worker/test/health.test.ts`
     - _Requirements: 8.1, 8.2, 8.3_
-  - [ ] 5.2 `/api/lab` aggregates
+  - [x] 5.2 `/api/lab` aggregates
     - Test first: `summarise` percentiles and per-outcome counts, empty provider → nulls,
       5,000-row cap, 60/hour limit
     - Files: `apps/worker/src/lab/summary.ts`, `apps/worker/src/routes/lab.ts`,
