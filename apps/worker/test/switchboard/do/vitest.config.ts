@@ -29,6 +29,7 @@ export default defineConfig({
       // Only the files Node cannot load; everything else is measured by apps/worker/vitest.config.ts.
       include: ["src/index.ts", "src/session-room.ts", "src/room/socket-registry.ts"],
       reporter: ["text-summary", "text", "json-summary"],
+      thresholds: { statements: 89, branches: 81, functions: 92, lines: 92 },
     },
   },
 });

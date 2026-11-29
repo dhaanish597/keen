@@ -8,6 +8,7 @@ import { configDefaults, defineConfig } from "vitest/config";
 //   src/index.ts                  Worker default export and cron handler
 //   src/session-room.ts           SessionRoom Durable Object class
 //   src/room/socket-registry.ts   maps hibernatable WebSockets to room state
+// Thresholds are the level reached on 29 Nov 2026, rounded down. Raise them, never lower them.
 export default defineConfig({
   test: {
     exclude: [...configDefaults.exclude, "test/switchboard/do/**"],
@@ -16,6 +17,7 @@ export default defineConfig({
       include: ["src/**/*.ts"],
       exclude: ["src/**/*.test.ts", "src/index.ts", "src/session-room.ts", "src/room/socket-registry.ts"],
       reporter: ["text-summary", "text", "json-summary"],
+      thresholds: { statements: 97, branches: 94, functions: 96, lines: 98 },
     },
   },
 });
