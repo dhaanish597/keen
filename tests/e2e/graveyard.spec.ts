@@ -70,7 +70,7 @@ test("bury a Replay, approve it as the owner, and see its card on /graveyard", a
     await page.goto("/graveyard");
     const card = page.locator("article", { hasText: "From a Replay" }).first();
     await expect(card).toBeVisible();
-    await expect(card.getByText("Furthest it went: Asking for money or codes")).toBeVisible();
+    await expect(card.getByText("Stage 5: Asking for money or codes")).toBeVisible();
     await expect(card.locator("time")).toHaveText(/^\d{4}-\d{2}-\d{2}$/);
     expect(await card.textContent()).not.toMatch(/Cyber Crime|aadhaar|parcel|safe account/i);
     expect(await axeIssues(page), "/graveyard with a card").toEqual([]);

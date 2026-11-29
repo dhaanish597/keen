@@ -35,6 +35,8 @@ test.describe("Replay on a 360 px phone", () => {
     await labelVisible(page);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.locator("[data-script]").first()).toHaveAttribute("data-script", "demo-digital_arrest-en-01");
+    // The notice sits behind a disclosure (ui-design rule 2: longer text goes behind "More"); it must still be one tap away.
+    await page.locator("details > summary").first().click();
     await expect(page.getByText(/Groq or Workers AI/).first()).toBeVisible();
     await expect(page.getByRole("button", { name: /I agree|Start listening/ })).toHaveCount(0);
     expect(await axeIssues(page), "picker").toEqual([]);

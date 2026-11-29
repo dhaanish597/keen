@@ -32,6 +32,12 @@ async function axeIssues(page: Page): Promise<string[]> {
   const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
   return result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`);
 }
+/** Enamel Exchange keeps the numbers as tiles and bars; the table sits in a "See the table" disclosure (ui-design rule 3). */
+async function showTable(page: Page): Promise<void> {
+  const summary = page.getByText("See the table", { exact: true });
+  await summary.click();
+  await expect(page.getByRole("table")).toBeVisible();
+}
 const noBrokenNumbers = async (page: Page): Promise<void> => {
   expect(await page.locator("body").innerText()).not.toMatch(/NaN|undefined|null|Infinity/);
 };
@@ -39,6 +45,7 @@ for (const calm of [false, true]) {
   test.describe(`/lab on a 360 px phone, ${calm ? "calm" : "night"} mode`, () => {
     test("shows the table with its caption and scopes, loads once, and is axe clean", async ({ page }) => {
       const calls = await open(page, [{ status: 200, body: BUSY }], calm);
+      await showTable(page);
       const table = page.getByRole("table", { name: "Calls to each helper in the last 24 hours" });
       await expect(table).toBeVisible();
       await expect(page.locator("html")).toHaveAttribute("data-mode", calm ? "day" : "night");
@@ -65,14 +72,14 @@ for (const calm of [false, true]) {
       await expect(page.getByRole("table")).toHaveCount(0);
       expect(await axeIssues(page), "empty").toEqual([]);
       await page.getByRole("button", { name: "Refresh" }).click();
-      await expect(page.getByRole("table")).toBeVisible();
+      await showTable(page);
       expect(calls()).toBe(4);
     });
   });
 }
 test("never polls: a quiet minute makes no second request, and Refresh is one request", async ({ page }) => {
   const calls = await open(page, [{ status: 200, body: BUSY }]);
-  await expect(page.getByRole("table")).toBeVisible();
+  await showTable(page);
   await page.waitForTimeout(1_500);
   expect(calls()).toBe(1);
   await page.getByRole("button", { name: "Refresh" }).click();
@@ -90,8 +97,10 @@ test("in Hindi and Tamil the page shows no raw key and no broken number", async 
     const fresh = await browser.newContext({ viewport: { width: 360, height: 780 } });
     const p = await fresh.newPage();
     await open(p, [{ status: 200, body: BUSY }], false, lang);
-    await expect(p.getByRole("table")).toBeVisible();
     await expect(p.locator("html")).toHaveAttribute("lang", lang);
+    await expect(p.locator("main details").first().locator("summary")).toBeVisible();
+    await p.locator("main details").first().locator("summary").click();
+    await expect(p.getByRole("table")).toBeVisible();
     expect(await p.locator("body").innerText()).not.toMatch(/\blab\.[a-z_.]+\b/);
     await noBrokenNumbers(p);
     await fresh.close();
@@ -106,7 +115,7 @@ test.describe("against the real local Worker", () => {
     const answer = page.waitForResponse((r) => new URL(r.url()).pathname === "/api/lab");
     await page.goto("/lab");
     expect((await answer).status()).toBe(200);
-    await expect(page.getByRole("table").or(page.locator("main").getByText("Nothing has been asked of the helpers in the last 24 hours."))).toBeVisible();
+    await expect(page.getByText("See the table", { exact: true }).or(page.locator("main").getByText("Nothing has been asked of the helpers in the last 24 hours."))).toBeVisible();
     await noBrokenNumbers(page);
     expect(await axeIssues(page), "real data").toEqual([]);
   });

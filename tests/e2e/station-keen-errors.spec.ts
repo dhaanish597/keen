@@ -43,8 +43,12 @@ test.describe("the keen card and the hang-up prompt through a microphone error a
     await expect(card(page)).toBeVisible();
     await pointerHold(page, 2_100);
     await expect(card(page)).toHaveCount(0);
+    // The call is over: the toll ticket (call report, S5) comes first, and Done returns to the idle station.
+    await expect(page.getByRole("heading", { level: 1, name: "How the call went" })).toBeVisible();
+    await page.getByRole("button", { name: "Done" }).click();
     await expect(page.getByRole("button", { name: "Start listening" })).toBeVisible();
-    await expect(page.getByTestId("meter-live")).toContainText("Nothing worrying heard yet");
+    await expect(page.getByTestId("meter-live")).toHaveCount(0);
+    await expect(page.locator(".station-frame")).toHaveCSS("border-top-width", "0px");
   });
   test("the hang-up prompt survives a microphone error too, and holding it closed ends the stop (H1)", async ({ page }) => {
     await prepareDevice(page, {});
@@ -72,7 +76,9 @@ test.describe("the keen card and the hang-up prompt through a microphone error a
     await expect(card(page)).toHaveCount(0);
     await page.reload();
     await expect(page.getByRole("button", { name: "Start listening" })).toBeVisible();
-    await expect(page.getByTestId("meter-live")).toContainText("Nothing worrying heard yet");
+    // Idle shows the board with every lamp off (the hero), not a meter from the last call.
+    await expect(page.getByTestId("station-hero")).toBeVisible();
+    await expect(page.getByTestId("meter-live")).toHaveCount(0);
     await expect(page.locator(".station-frame")).toHaveCSS("border-top-width", "0px");
   });
   test("a call after a reload gets its own cut-in and keen, even though the last call's keen was closed (H2)", async ({ page }) => {
