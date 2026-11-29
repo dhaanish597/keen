@@ -82,7 +82,7 @@ describe("KeenCard structure", () => {
     expect(KEEN_ACTION_MIN_PX).toBe(64);
     expect(screen.getByRole("heading").style.fontSize).toBe("44px");
     expect(dialog().style.borderWidth).toBe("16px");
-    expect(dialog().style.borderColor).toBe("rgb(0, 0, 0)");
+    expect(dialog().className).toContain("border-mourning"); // --color-mourning is #000000 (pairs.prop.test.ts)
     expect(action().style.minHeight).toBe("64px");
   });
   it("moves focus to the action when it opens", () => {

@@ -14,7 +14,7 @@ evidence judges can check. Fonts (3) cost the most time for the least judging va
 out, ship Atkinson Next and the two Noto fallbacks only and record the cut in DECISIONS.
 
 - [ ] 1. Tokens, modes and scopes
-  - [ ] 1.1 Semantic tokens, contrast and the token check
+  - [x] 1.1 Semantic tokens, contrast and the token check
     - Test first: `contrastRatio` against WCAG reference values; property P50 over `TOKEN_PAIRS`;
       `check-tokens` fails on a hex literal in a fixture `.tsx`. Add the semantic tokens, the
       `day` variant, the lamp outline token and the focus ring to `index.css`

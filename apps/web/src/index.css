@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
-/* Night Exchange tokens (dark) and calm/Wail tokens (light).
-   Contrast ratios are recorded in the design spec. Fonts arrive with it. */
-@theme {
+/* Night Exchange (dark) and Day Exchange (calm mode, light). Contrast is checked in
+   theme/pairs.prop.test.ts (P50), which also reads the hex values below. */
+@custom-variant day (&:where([data-mode="day"], [data-mode="day"] *));
+@theme static {
   --color-bakelite: #0e0c0a;
   --color-walnut: #1c1612;
   --color-cabinet: #2a211b;
@@ -24,16 +25,83 @@
   --color-dress-deep: #1e6b3a;
   --color-amber-deep: #8a5300;
   --color-focus-day: #0b57d0;
-  /* Self-hosted OFL fonts arrive later; until then these fall back to system fonts. */
+  /* Self-hosted OFL fonts (see the @font-face rules below); system fonts are the fallback. */
   --font-body: "Atkinson Hyperlegible Next", "Noto Sans Devanagari", "Noto Sans Tamil", system-ui, sans-serif;
   --font-heading: "Tiro Devanagari Hindi", "Tiro Tamil", "Noto Serif Devanagari", "Noto Serif Tamil", Georgia, serif;
   --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
 }
 
+/* Semantic tokens: what a component means, not which colour it is. Night is the default; the boot
+   script (index.html) sets data-mode on <html> before first paint. */
+:root {
+  color-scheme: dark;
+  --surface: var(--color-bakelite);
+  --raised: var(--color-cabinet);
+  --text: var(--color-bone);
+  --muted: var(--color-cloak);
+  --accent: var(--color-lamp);
+  --danger: var(--color-keen);
+  --safe: var(--color-dress);
+  --focus: var(--color-focus-night);
+  --lamp-line: var(--color-brass);
+}
+@theme inline {
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-danger: var(--danger);
+  --color-safe: var(--safe);
+  --color-focus: var(--focus);
+  --color-lamp-line: var(--lamp-line);
+}
+/* Day Exchange. The night colour names are remapped to their day pairs, so every screen that uses
+   bg-bakelite, text-bone, text-cloak, text-lamp and so on turns into paper and ink without its own
+   calm branch. The keen card uses paper, ink, graphite, keen-deep and mourning, which stay fixed. */
+[data-mode="day"] {
+  color-scheme: light;
+  --color-bakelite: var(--color-paper);
+  --color-walnut: var(--color-paper);
+  --color-cabinet: var(--color-paper);
+  --color-bone: var(--color-ink);
+  --color-cloak: var(--color-graphite);
+  --color-lamp: var(--color-amber-deep);
+  --color-brass: var(--color-graphite);
+  --color-dress: var(--color-dress-deep);
+  --color-keen: var(--color-keen-deep);
+  --color-focus-night: var(--color-focus-day);
+  --surface: var(--color-paper);
+  --raised: var(--color-paper);
+  --text: var(--color-ink);
+  --muted: var(--color-graphite);
+  --accent: var(--color-amber-deep);
+  --danger: var(--color-keen-deep);
+  --safe: var(--color-dress-deep);
+  --focus: var(--color-focus-day);
+  --lamp-line: var(--color-graphite);
+}
+
 body {
-  background-color: var(--color-bakelite);
-  color: var(--color-bone);
+  background-color: var(--surface);
+  color: var(--text);
   font-family: var(--font-body);
+}
+html {
+  /* Set from the height of the footer, so a focused element is never hidden behind it (R4.3). */
+  scroll-padding-bottom: var(--footer-clearance, 0px);
+}
+/* One focus ring everywhere: 3 px, 3:1 against the surface (R4.1). */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.sr-only-focusable:not(:focus-visible) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 /* Station sizes (ui-design): body 22 px, button labels 28 px bold, targets at least 56 px.
@@ -75,13 +143,8 @@ body {
 .station-text a:focus-visible,
 .station-text input:focus-visible,
 .station-text select:focus-visible {
-  outline: 3px solid var(--color-focus-night);
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
-}
-[data-calm="true"] .station-button:focus-visible,
-[data-calm="true"] a:focus-visible,
-[data-calm="true"] input:focus-visible {
-  outline-color: var(--color-focus-day);
 }
 
 /* The mourning card enters with a 300 ms cross-fade: opacity only, no zoom, shake or scale. */

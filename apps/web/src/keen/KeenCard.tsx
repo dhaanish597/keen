@@ -80,8 +80,8 @@ export function KeenCard(props: KeenCardProps) {
       aria-labelledby={`${id}-head`}
       aria-describedby={`${id}-l1 ${id}-l2`}
       onKeyDown={onKeyDown}
-      className={`fixed inset-0 z-50 flex flex-col justify-between gap-6 overflow-y-auto bg-paper p-6 text-ink${reduced ? "" : " keen-card-fade"}`}
-      style={{ borderStyle: "solid", borderWidth: 16, borderColor: "#000000" }}
+      className={`fixed inset-0 z-50 flex flex-col justify-between gap-6 overflow-y-auto border-mourning bg-paper p-6 text-ink${reduced ? "" : " keen-card-fade"}`}
+      style={{ borderStyle: "solid", borderWidth: 16 }}
     >
       <CardText {...props} id={id} />
       <div className="flex flex-col gap-4">

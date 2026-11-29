@@ -45,11 +45,11 @@
   animation: seance-grain-drift linear infinite;
 }
 .seance-vignette {
-  background: radial-gradient(ellipse at center, transparent 55%, #000 100%);
+  background: radial-gradient(ellipse at center, transparent 55%, var(--color-mourning) 100%);
   animation: seance-vignette-breathe ease-in-out infinite;
 }
 .seance-fog {
-  background: radial-gradient(ellipse at 30% 70%, #cfcabb 0%, transparent 60%);
+  background: radial-gradient(ellipse at 30% 70%, var(--color-bone) 0%, transparent 60%);
   animation: seance-fog-drift ease-in-out infinite alternate;
 }
 .seance-backdrop[data-paused="true"] * {

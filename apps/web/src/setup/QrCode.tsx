@@ -20,8 +20,8 @@ export function QrCode({ text }: Readonly<{ text: string }>) {
       shapeRendering="crispEdges"
       className="w-full max-w-72 self-center"
     >
-      <rect width={size} height={size} fill="#ffffff" />
-      <path transform={`translate(${QUIET} ${QUIET})`} d={qrPath(matrix)} fill="#000000" />
+      <rect width={size} height={size} style={{ fill: "var(--color-paper)" }} />
+      <path transform={`translate(${QUIET} ${QUIET})`} d={qrPath(matrix)} style={{ fill: "var(--color-mourning)" }} />
     </svg>
   );
 }
