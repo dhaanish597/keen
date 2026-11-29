@@ -111,8 +111,8 @@ task 11.6 waits for it.
     - Implement: `packages/engine/src/stage.ts`
     - _Requirements: 7.1, 7.2, 7.3_
 
-- [ ] 8. Explanations
-  - [ ] 8.1 `EXPLANATION_KEYS` and `explain`
+- [x] 8. Explanations
+  - [x] 8.1 `EXPLANATION_KEYS` and `explain`
     - Test first: `packages/engine/test/engine/explain.test.ts` (combination first, then stage
       descending, LEGIT last only when discounted, cap at `explanationMaxItems`, `explain.none`)
     - Implement: `packages/engine/src/explain.ts`
