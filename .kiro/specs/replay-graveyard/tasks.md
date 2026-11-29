@@ -21,7 +21,7 @@ if time runs out. Task 8 is blocked. Group 10 is optional.
       in docs/DECISIONS.md
     - Files: `.kiro/steering/pbt-honesty.md`, `docs/DECISIONS.md`. Commit scope `docs`
     - _Requirements: 1.1, 3.1, 7.2, 9.1_
-  - [ ] 1.2 Locale keys
+  - [x] 1.2 Locale keys
     - Add `replay.*`, `graveyard.*` (and `rehearsal.*` only with group 10) in English; Hindi and
       Tamil drafts stay pending; P21 parity passes
     - Files: `apps/web/src/locales/{en,hi,ta,pending}.json`
@@ -67,12 +67,12 @@ if time runs out. Task 8 is blocked. Group 10 is optional.
       from the next turn, block during a turn); property P42 with generated scripts and events
     - Files: `apps/web/src/replay/timeline.ts`, `apps/web/src/replay/timeline.prop.test.ts`
     - _Requirements: 3.1, 3.4, 3.5_
-  - [ ] 3.2 Caller voice
+  - [x] 3.2 Caller voice
     - Test first with a fake `speechSynthesis`: voice chosen by language, rate 1.0 and 1.5, text-only
       timing when Sound is Off or no voice, 20 s fallback resolves once
     - Files: `apps/web/src/replay/caller-voice.ts`, test next to it
     - _Requirements: 3.2, 3.3_
-  - [ ] 3.3 Scripted source
+  - [x] 3.3 Scripted source
     - Test first: satisfies the `Recognizer` contract tests from live-station; `pause`/`resume` block
       the timeline; finals carry `r<i>` ids and play-clock times; user turns are emitted but not voiced
     - Files: `apps/web/src/replay/scripted-source.ts`, test next to it
