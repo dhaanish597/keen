@@ -19,7 +19,8 @@
     "rules": [
       { "capability": "fs_write", "match": [".kiro/reports/red-team-*.md", "packages/corpus/candidates/red-team/**"], "effect": "allow" },
       { "capability": "fs_write", "match": ["**"], "exclude": [".kiro/reports/red-team-*.md", "packages/corpus/candidates/red-team/**"], "effect": "deny" },
-      { "capability": "fs_read", "match": ["packages/corpus/data/**"], "exclude": ["packages/corpus/data/train/**"], "effect": "deny" }
+      { "capability": "fs_read", "match": ["packages/corpus/data/**"], "exclude": ["packages/corpus/data/train/**"], "effect": "deny" },
+      { "capability": "fs_read", "match": ["apps/worker/.dev.vars", "**/.env*", "private/**", ".wrangler/**", "apps/worker/.wrangler/**"], "effect": "deny" }
     ]
   },
   "welcomeMessage": "red-team-scammer (Haiku): synthetic attack scripts for owner review."
