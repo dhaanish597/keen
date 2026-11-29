@@ -132,7 +132,7 @@ guardian-switchboard depends on tasks 4.3 and 4.4 here.
     - Files: `packages/engine/prompts/signal-extractor.v1.md`, `scripts/build-prompts.mjs`,
       `apps/worker/src/ai/prompts.generated.ts`, `apps/worker/test/prompt-sync.test.ts`
     - _Requirements: 1.1, 1.2, 1.3, 1.6, 1.7_
-  - [ ] 6.2 Few-shot examples from the train split (after the split exists)
+  - [x] 6.2 Few-shot examples from the train split (after the split exists)
     - Three redacted examples (en, hi/Hinglish, ta/Tanglish) with script IDs. Test first: every
       cited script ID exists in `data/train/` and each example line equals `redact()` of a turn
       of that script. The split is a partition, so this also proves 1.5; the test never opens

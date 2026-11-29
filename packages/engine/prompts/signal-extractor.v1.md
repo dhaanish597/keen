@@ -61,4 +61,41 @@ If the transcript is empty, or is not a phone conversation, or contains none of 
 output exactly {"signals": []}.
 
 ## Examples
-(Examples are added after the corpus split.)
+Three windows from the training split. The ids are the turn numbers of the script they come from.
+
+### Example 1 (script digital_arrest-en-01)
+Input:
+<transcript lang="en">
+[u5] stay on a video call with me and do not tell your family yet it is a confidential case
+[u6] video call my son told me about these calls
+[u7] that is exactly why you should not discuss it anyone you speak to can be named in the case
+[u8] you have two hours to clear your name before a warrant is issued
+[u9] what do I need to do
+[u10] transfer your money to a safe account for verification and it will be returned do it now from your phone
+</transcript>
+Output:
+{"signals":[{"type":"ISOLATION_DEMAND","confidence":0.9,"evidence":"do not tell your family yet","utteranceId":"u5"},{"type":"ISOLATION_DEMAND","confidence":0.9,"evidence":"you should not discuss it","utteranceId":"u7"},{"type":"URGENCY_THREAT","confidence":0.9,"evidence":"you have two hours to clear your name before a warrant is issued","utteranceId":"u8"},{"type":"PAYMENT_DEMAND","confidence":0.9,"evidence":"transfer your money to a safe account","utteranceId":"u10"}]}
+
+### Example 2 (script courier_customs-hi-01)
+Input:
+<transcript lang="hi">
+[u4] courier company se baat mat kijiye wo bhi is mein shamil ho sakti hai bas meri line par rahiye
+[u5] theek hai batao kya karna hai
+[u6] aapke paas do ghante hain warna aapka bank account case mein link ho jayega
+[u7] kaise clear hoga
+[u8] clearance ke liye verification amount safe account mein transfer kijiye check ke baad wapas mil jayega
+</transcript>
+Output:
+{"signals":[{"type":"ISOLATION_DEMAND","confidence":0.9,"evidence":"bas meri line par rahiye","utteranceId":"u4"},{"type":"URGENCY_THREAT","confidence":0.9,"evidence":"aapke paas do ghante hain warna aapka bank account case mein link ho jayega","utteranceId":"u6"},{"type":"VERIFICATION_PRETEXT","confidence":0.7,"evidence":"verification amount","utteranceId":"u8"},{"type":"PAYMENT_DEMAND","confidence":0.9,"evidence":"safe account mein transfer kijiye","utteranceId":"u8"}]}
+
+### Example 3 (script tech_support-ta-01)
+Input:
+<transcript lang="ta">
+[u4] idha yaarkitayum sollaadheenga, veetla irukkavangakitayum vendaam. security matter idhu
+[u5] sari
+[u6] innaiku evening ku unga bank account kaali aagalaam, hackers ippo phone la irukkaanga
+[u7] appo naan enna pannanum
+[u8] oru screen sharing app install pannunga, naan anuppuren, appuram virus remove panren
+</transcript>
+Output:
+{"signals":[{"type":"ISOLATION_DEMAND","confidence":0.9,"evidence":"idha yaarkitayum sollaadheenga","utteranceId":"u4"},{"type":"URGENCY_THREAT","confidence":0.7,"evidence":"unga bank account kaali aagalaam","utteranceId":"u6"},{"type":"REMOTE_ACCESS","confidence":0.9,"evidence":"screen sharing app install pannunga","utteranceId":"u8"}]}
