@@ -175,6 +175,8 @@ describe("runClaims", () => {
       heldoutPath: join(dir, "heldout.json"),
       manifestPath: join(dir, "split-manifest.json"),
       outPath: join(dir, "claims.json"),
+      repoFacts: null,
+      gitFacts: null,
     };
     writeFileSync(paths.manifestPath, JSON.stringify(MANIFEST));
     if (withHeldout) writeFileSync(paths.heldoutPath, JSON.stringify(heldout()));
@@ -211,5 +213,37 @@ describe("runClaims", () => {
     writeFileSync(paths.outPath, "{ broken");
     expect(runClaims(paths).code).toBe(1);
     expect(readFileSync(paths.outPath, "utf8")).toBe("{ broken");
+  });
+  test("injected repository and git facts become claims, and the corpus claims stay first", () => {
+    const paths = setup({ withHeldout: false });
+    const repoFacts = {
+      specs: { total: 2, feature: 1, requirementsFirst: 1, designFirst: 0, bugfix: 1 },
+      requirements: { total: 3, acceptanceCriteria: 5 },
+      properties: { total: 4 },
+      hooks: { files: 1, entries: 1, byTrigger: { SessionStart: 1 } },
+      steering: { total: 1, byInclusion: { always: 1 } },
+      agents: { total: 1, byModel: { m: 1 } },
+      mcp: { tools: 2 },
+      corpus: { families: 8 },
+    };
+    const gitFacts = { commit: "abc1234", total: 9, byTag: { one: 9 }, untagged: 0 };
+    expect(runClaims({ ...paths, repoFacts, gitFacts }).code).toBe(0);
+    const out = JSON.parse(readFileSync(paths.outPath, "utf8"));
+    expect(out.claims.slice(0, 4).map((c) => c.id)).toEqual(["corpus.total", "corpus.train", "corpus.dev", "corpus.heldout"]);
+    expect(out.claims.find((c) => c.id === "kiro.specs.total").value).toBe(2);
+    expect(out.claims.find((c) => c.id === "git.commit").value).toBe("abc1234");
+    expect(out.claims.at(-1)).toEqual(MANUAL);
+    const first = readFileSync(paths.outPath, "utf8");
+    runClaims({ ...paths, repoFacts, gitFacts });
+    expect(readFileSync(paths.outPath, "utf8")).toBe(first);
+  });
+  test("with no options for facts, the facts are collected from the root and a bad root stops the run", () => {
+    const paths = setup({ withHeldout: false });
+    const { repoFacts, gitFacts, ...rest } = paths;
+    const before = readFileSync(paths.outPath, "utf8");
+    const result = runClaims({ ...rest, root: mkdtempSync(join(tmpdir(), "keen-empty-")) });
+    expect(result.code).toBe(1);
+    expect(result.message).toMatch(/\.kiro\/specs/);
+    expect(readFileSync(paths.outPath, "utf8")).toBe(before);
   });
 });

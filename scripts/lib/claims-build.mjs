@@ -2,6 +2,7 @@
 // object. Performance claims come only from the heldout aggregate; corpus counts come from
 // the split manifest; hand-entered cited claims pass through unchanged.
 import { z } from "zod";
+import { gitClaims, repoClaims } from "./claims-facts.mjs";
 
 export const HELDOUT_FILE = "docs/eval/heldout.json";
 export const MANIFEST_FILE = "packages/corpus/data/split-manifest.json";
@@ -100,11 +101,17 @@ function manualClaims(existing, generatedIds) {
 }
 
 /**
- * Builds { claims } from the heldout aggregate (or null), the split manifest (or null) and the
- * claims already on file. Generated claims are rebuilt; the rest are kept as they are.
+ * Builds { claims } from the held-out aggregate (or null), the split manifest (or null), the
+ * repository facts and git facts (each optional or null) and the claims already on file.
+ * Generated claims are rebuilt; the rest are kept as they are.
  */
-export function buildClaims({ heldout, manifest, existing }) {
-  const generated = [...manifestClaims(manifest), ...heldoutClaims(heldout)];
+export function buildClaims({ heldout, manifest, existing, repoFacts = null, gitFacts = null }) {
+  const generated = [
+    ...manifestClaims(manifest),
+    ...heldoutClaims(heldout),
+    ...(repoFacts === null ? [] : repoClaims(repoFacts)),
+    ...(gitFacts === null ? [] : gitClaims(gitFacts)),
+  ];
   const manual = manualClaims(existing, new Set(generated.map((c) => c.id)));
   return { claims: [...generated, ...manual] };
 }

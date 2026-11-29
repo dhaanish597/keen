@@ -1,7 +1,9 @@
 #!/usr/bin/env node
-// Writes docs/claims.json from docs/eval/heldout.json and the split manifest.
+// Writes docs/claims.json from the held-out aggregate, the split manifest and the repository.
 //   node scripts/claims.mjs [--heldout <file>] [--manifest <file>] [--out <file>]
-// Performance claims come only from the heldout aggregate (none if the file is missing).
+// Performance claims come only from the held-out aggregate (none if the file is missing).
+// Repository facts (specs, hooks, steering, agents, tools, families) are counted from files, and
+// git facts (commits, per-spec tags, the commit they were computed at) from `git log`.
 // Hand-entered, cited claims already in the output file are kept unchanged.
 // Exit 0 done, 1 unreadable or invalid input. Messages never include claim values from sources
 // other than the files named.
@@ -9,12 +11,15 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { buildClaims } from "./lib/claims-build.mjs";
+import { collectGitFacts } from "./lib/git-facts.mjs";
+import { collectRepoFacts } from "./lib/repo-facts.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DEFAULTS = {
   heldoutPath: resolve(ROOT, "docs/eval/heldout.json"),
   manifestPath: resolve(ROOT, "packages/corpus/data/split-manifest.json"),
   outPath: resolve(ROOT, "docs/claims.json"),
+  root: ROOT,
 };
 
 function readJson(path, label) {
@@ -33,14 +38,23 @@ function existingClaims(path) {
   return file.claims;
 }
 
-/** Writes the claims file. Returns { code, message }. Paths are injectable for tests. */
+/** Facts are collected from `root` unless the caller passes them (or null to leave them out). */
+function factsFor(options, root) {
+  return {
+    repoFacts: options.repoFacts === undefined ? collectRepoFacts(root) : options.repoFacts,
+    gitFacts: options.gitFacts === undefined ? collectGitFacts(root) : options.gitFacts,
+  };
+}
+
+/** Writes the claims file. Returns { code, message }. Paths and facts are injectable for tests. */
 export function runClaims(options = {}) {
-  const { heldoutPath, manifestPath, outPath } = { ...DEFAULTS, ...options };
+  const { heldoutPath, manifestPath, outPath, root } = { ...DEFAULTS, ...options };
   try {
     const result = buildClaims({
       heldout: readJson(heldoutPath, "the heldout file"),
       manifest: readJson(manifestPath, "the split manifest"),
       existing: existingClaims(outPath),
+      ...factsFor(options, root),
     });
     mkdirSync(dirname(outPath), { recursive: true });
     writeFileSync(outPath, `${JSON.stringify(result, null, 2)}\n`);
