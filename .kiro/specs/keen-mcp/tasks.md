@@ -71,7 +71,7 @@ the red-team run. Budget: about 1.5 days for one builder.
       the diff reproduces the target
     - Files: `packages/mcp/src/diff.ts`, `packages/mcp/test/diff.test.ts`
     - _Requirements: 5.3_
-  - [ ] 3.3 `propose_lexicon_phrase`
+  - [x] 3.3 `propose_lexicon_phrase`
     - Test first: each rejection rule; accepted diff; `sources`, `version` and `review` updates;
       train impact counts; honesty note; property P48 with generated types, lists and phrases
       (Devanagari, Tamil, Hinglish, digits, duplicates) and a write spy
