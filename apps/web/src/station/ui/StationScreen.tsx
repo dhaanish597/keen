@@ -8,6 +8,7 @@ import { HangupPrompt } from "./HangupPrompt.tsx";
 import { DegradedBadge } from "./DegradedBadge.tsx";
 import { Meter } from "./Meter.tsx";
 import { RiteCard } from "./RiteCard.tsx";
+import { isPressure } from "./escalation.ts";
 import { StationFrame } from "./StationFrame.tsx";
 export type StationScreenProps = Readonly<{
   listening: StationViewState;
@@ -50,7 +51,7 @@ function Transcript({ lines }: Readonly<{ lines: readonly string[] }>) {
   const { t } = useI18n();
   if (lines.length === 0) return null;
   return (
-    <section aria-label={t("station.transcript.title")} className="flex flex-col gap-1 text-[20px]">
+    <section aria-label={t("station.transcript.title")} className="station-transcript flex flex-col gap-1">
       {lines.map((line, index) => (
         <p key={`${index}-${line}`}>{line}</p>
       ))}
@@ -69,9 +70,18 @@ function Controls(props: Readonly<Pick<StationScreenProps, "listening" | "onStar
     </section>
   );
 }
+function SettingsLink() {
+  const { t } = useI18n();
+  return (
+    <a href="/setup" className="station-secondary inline-flex items-center self-start">
+      {t("station.settings.link")}
+    </a>
+  );
+}
 function Panels(props: StationScreenProps): ReactNode {
   const { listening, view } = props;
   const { station } = view;
+  const quiet = isPressure(station.displayedStage);
   const badge = listening.phase === "listening" && (station.degraded || !view.sessionOpen);
   return (
     <>
@@ -79,9 +89,10 @@ function Panels(props: StationScreenProps): ReactNode {
       {badge ? <DegradedBadge /> : null}
       <RiteCard stage={station.displayedStage} />
       <FamilyNotes view={view} />
-      <Transcript lines={view.transcript} />
+      {quiet ? null : <Transcript lines={view.transcript} />}
       <Notes listening={listening} />
       <Controls listening={listening} onStart={props.onStart} onStop={props.onStop} />
+      {quiet ? null : <SettingsLink />}
     </>
   );
 }
@@ -92,12 +103,14 @@ export function StationScreen(props: StationScreenProps) {
   const { station } = view;
   const keenOpen = keenCardOpen(station.keen);
   return (
-    <StationFrame footer={!keenOpen}>
+    <StationFrame footer={!keenOpen} stage={station.keen.fired ? 5 : station.displayedStage}>
       {keenOpen ? (
         <StationKeen hasSecret={props.hasSecret} hangupRequested={station.keenHangup} onClose={props.onCloseKeen} />
       ) : (
         <>
-          <h1 className="font-heading text-[32px] font-semibold">{t("station.app")}</h1>
+          <h1 className={isPressure(station.displayedStage) ? "sr-only" : "font-heading text-[32px] font-semibold"}>
+            {t("station.app")}
+          </h1>
           <Panels {...props} />
           {station.hangupPrompt ? <HangupPrompt onDismiss={props.onDismissHangup} /> : null}
         </>

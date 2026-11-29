@@ -106,3 +106,18 @@ body {
 .station-secret-input {
   -webkit-text-security: disc;
 }
+
+/* The station's risk border is the one thing that animates, and only in night mode. */
+.station-frame[data-motion="border"] {
+  transition: border-width 300ms ease-out;
+}
+
+/* Station type scale: rite and meter lines 28 px, transcript 20 px, both grown by calm mode and by stage 4. */
+.station-large {
+  font-size: calc(28px * var(--station-scale, 1));
+  line-height: 1.4;
+}
+.station-transcript {
+  font-size: calc(20px * var(--station-scale, 1));
+  line-height: 1.5;
+}

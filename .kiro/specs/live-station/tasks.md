@@ -122,7 +122,7 @@ operator lines (4.3 falls back to `speechSynthesis`) before cutting anything els
       itself; a second request while open adds no dialog
     - Files: `apps/web/src/station/ui/HangupPrompt.tsx`, test
     - _Requirements: 9.1, 9.2, 9.3_
-  - [ ] 6.3 Escalation layout
+  - [x] 6.3 Escalation layout
     - Test first: border widths by stage, stage 4 hides the listed panels and adds 10% text, no
       animation under reduced motion or calm mode, one animated element at a time
     - Files: `apps/web/src/station/ui/StationScreen.tsx`, `apps/web/src/index.css`, test

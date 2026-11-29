@@ -18,7 +18,7 @@ export function Meter({ stage }: Readonly<{ stage: Stage }>) {
           />
         ))}
       </ol>
-      <p data-testid="meter-live" aria-live="polite" className="text-[28px] font-bold leading-snug">
+      <p data-testid="meter-live" aria-live="polite" className="station-large font-bold">
         {summary}
       </p>
     </section>

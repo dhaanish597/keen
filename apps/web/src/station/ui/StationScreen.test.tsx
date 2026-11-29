@@ -159,3 +159,41 @@ describe("hang-up prompt and the keen card (R9, the-keen R2.5, R3.5)", () => {
     expect(screen.getByTestId("meter-live").textContent).toContain("Asking for money or codes");
   });
 });
+describe("escalation layout (R7.4, R7.5, R7.6)", () => {
+  const frame = () => document.querySelector<HTMLElement>(".station-frame") as HTMLElement;
+  it.each([[0, "0px"], [1, "2px"], [2, "4px"], [3, "6px"], [4, "8px"]] as const)("stage %i has a %s border", (n, width) => {
+    show({ view: stage(n) });
+    expect(frame().style.borderWidth).toBe(width);
+  });
+  it("keeps the 16 px mourning border after the keen card is closed", () => {
+    show({ view: view({ displayedStage: 3, keen: { fired: true, closed: true } }) });
+    expect(frame().style.borderWidth).toBe("16px");
+  });
+  it("at stage 4 hides the transcript, the settings entry and the wordmark, and adds 10% to the text", () => {
+    show({ view: view({ displayedStage: 4 }, { transcript: ["hello caller"] }) });
+    expect(screen.queryByText("hello caller")).toBeNull();
+    expect(screen.queryByRole("link", { name: "Change settings" })).toBeNull();
+    expect(screen.getByRole("heading", { level: 1 }).className).toContain("sr-only");
+    expect(frame().style.getPropertyValue("--station-scale")).toBe("1.1");
+    expect(screen.getByRole("link", { name: /1930/ })).toBeDefined();
+  });
+  it("shows the transcript and the settings entry below stage 4, at normal size", () => {
+    show({ view: view({ displayedStage: 3 }, { transcript: ["hello caller"] }) });
+    expect(screen.getByText("hello caller")).toBeDefined();
+    expect(screen.getByRole("link", { name: "Change settings" }).getAttribute("href")).toBe("/setup");
+    expect(frame().style.getPropertyValue("--station-scale")).toBe("1");
+  });
+  it("animates only the border, and nothing in calm mode or under reduced motion", () => {
+    show({ view: stage(2) });
+    expect(frame().getAttribute("data-motion")).toBe("border");
+    expect(document.querySelectorAll("[class*=animate-], [data-animated]")).toHaveLength(0);
+    cleanup();
+    show({ view: stage(2) }, { calm: true });
+    expect(frame().getAttribute("data-motion")).toBe("none");
+    cleanup();
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("reduced-motion"), media: query, addEventListener: () => undefined, removeEventListener: () => undefined }));
+    show({ view: stage(2) });
+    expect(frame().getAttribute("data-motion")).toBe("none");
+    vi.unstubAllGlobals();
+  });
+});

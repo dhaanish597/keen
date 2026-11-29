@@ -7,7 +7,7 @@ export function RiteCard({ stage }: Readonly<{ stage: Stage }>) {
   return (
     <section aria-label={t("station.rite.title")} className="flex flex-col gap-1 border-l-8 border-current pl-4">
       <p className="opacity-80">{t("station.rite.title")}</p>
-      <p className="text-[28px] font-bold leading-snug">{t(`rite.${stage}`)}</p>
+      <p className="station-large font-bold">{t(`rite.${stage}`)}</p>
     </section>
   );
 }
