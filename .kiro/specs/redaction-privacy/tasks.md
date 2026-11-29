@@ -19,7 +19,7 @@ commit. This spec comes before scam-engine, which depends on `redact`.
       the Hindi and Tamil lists before the demo build
     - _Requirements: 2.2, 9.1_
 
-- [ ] 2. Digit units and runs
+- [x] 2. Digit units and runs
   - [x] 2.1 Unit scanner
     - Test first: `packages/engine/test/redaction/units.test.ts` (native digits; case-insensitive
       Latin words; "someone", "dono" and "nine's" give no unit; "ninety eight" is one unit "98";
@@ -32,7 +32,7 @@ commit. This spec comes before scam-engine, which depends on `redact`.
       non-Luhn 16 digits → `[NUM]`)
     - Implement: `packages/engine/src/redaction/runs.ts`
     - _Requirements: 3.1, 3.2, 3.3, 4.1, 4.2_
-  - [ ] 2.3 Test oracle and generators
+  - [x] 2.3 Test oracle and generators
     - Add: `packages/engine/test/redaction/oracle.ts`, `packages/engine/test/redaction/arbitraries.ts`
       (all generators in the design table)
     - Test first: `packages/engine/test/redaction/oracle.test.ts` pins the oracle on the 3.5 and
