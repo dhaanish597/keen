@@ -349,5 +349,6 @@
   "graveyard.card.stage_line": "Stage {n}: {label}",
   "graveyard.card.buried": "Buried",
   "graveyard.card.more": "More",
-  "seance.transcript.hidden": "hidden"
+  "seance.transcript.hidden": "hidden",
+  "station.cutin.spoke": "Keen spoke on the call"
 }

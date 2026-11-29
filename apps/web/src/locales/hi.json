@@ -349,5 +349,6 @@
   "graveyard.card.stage_line": "चरण {n}: {label}",
   "graveyard.card.buried": "दफ़न",
   "graveyard.card.more": "और",
-  "seance.transcript.hidden": "छिपा हुआ"
+  "seance.transcript.hidden": "छिपा हुआ",
+  "station.cutin.spoke": "Keen ने कॉल पर बात की"
 }

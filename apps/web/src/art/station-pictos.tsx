@@ -24,3 +24,7 @@ export const Padlock = picto(<><rect x="9" y="21" width="30" height="21" rx="4" 
 export const Reel = picto(<><circle cx="24" cy="24" r="18" /><circle cx="24" cy="24" r="4" fill="currentColor" /><circle cx="24" cy="12" r="3" /><circle cx="13.6" cy="30" r="3" /><circle cx="34.4" cy="30" r="3" /></>);
 /** A name tag: the station nickname. */
 export const NameTag = picto(<><rect x="5" y="9" width="38" height="30" rx="4" /><circle cx="17" cy="21" r="4" /><path d="M10 33 a7 5 0 0 1 14 0 M28 20 h10 M28 27 h8" /></>);
+/** A phone seen from the front: "checking on this device only". */
+export const Device = picto(<><rect x="12" y="4" width="24" height="40" rx="5" /><path d="M21 38 h6" /></>);
+/** A square: stop. */
+export const StopSquare = picto(<rect x="10" y="10" width="28" height="28" rx="5" fill="currentColor" />);

@@ -5,10 +5,12 @@ import { StationKeen } from "../../keen/StationKeen.tsx";
 import { useI18n } from "../../i18n/I18nProvider.tsx";
 import type { StationViewState } from "../station-controller.ts";
 import type { StationView } from "../runtime.ts";
+import { FamilyPlates } from "./FamilyPlates.tsx";
 import { HangupPrompt } from "./HangupPrompt.tsx";
 import { DegradedBadge } from "./DegradedBadge.tsx";
 import { Meter } from "./Meter.tsx";
 import { RiteCard } from "./RiteCard.tsx";
+import { ReplayLink, SettingsLink, StationControls, StationHero, ListeningStatus } from "./StationControls.tsx";
 import { isPressure } from "./escalation.ts";
 import { StationFrame } from "./StationFrame.tsx";
 import { SECRET_UNREADABLE_KEY, noteSpecs, stationMessages } from "./station-announce.ts";
@@ -31,81 +33,45 @@ export type StationScreenProps = Readonly<{
 /** Plain text: the screen's Announcer says each note once when it appears. */
 function Notes({ listening }: Readonly<{ listening: StationViewState }>) {
   const { t } = useI18n();
-  return <>{noteSpecs(listening).flatMap((spec) => (spec === null ? [] : [<p key={spec.key}>{t(spec.key, spec.params)}</p>]))}</>;
-}
-function FamilyNotes({ view }: Readonly<{ view: StationView }>) {
-  const { t } = useI18n();
-  const { station } = view;
-  const alerted = station.notified && (station.cutIn.status === "shown" || station.cutIn.line === "cutin.alerted");
-  const lines = [station.cutIn.line ? t(station.cutIn.line) : null, alerted ? t("station.family.alerted") : null, station.joined ? t("station.family.joined") : null];
-  const shown = lines.flatMap((line) => (line === null ? [] : [line]));
-  if (shown.length === 0) return null;
-  return (
-    <section data-testid="family-note" className="flex flex-col gap-1">
-      {shown.map((line) => (
-        <p key={line}>{line}</p>
-      ))}
-    </section>
-  );
+  return <>{noteSpecs(listening).flatMap((spec) => (spec === null ? [] : [<p key={spec.key} className="plate" style={{ padding: "0.75rem 1rem" }}>{t(spec.key, spec.params)}</p>]))}</>;
 }
 function Transcript({ lines }: Readonly<{ lines: readonly string[] }>) {
   const { t } = useI18n();
   if (lines.length === 0) return null;
   return (
-    <section aria-label={t("station.transcript.title")} className="station-transcript flex flex-col gap-1">
+    <section aria-label={t("station.transcript.title")} className="plate station-transcript flex flex-col gap-1" style={{ padding: "0.75rem 1rem" }}>
       {lines.map((line, index) => (
         <p key={`${index}-${line}`}>{line}</p>
       ))}
     </section>
   );
 }
-function Controls(props: Readonly<Pick<StationScreenProps, "listening" | "onStart" | "onStop">>) {
-  const { t } = useI18n();
-  const live = props.listening.phase === "listening";
-  return (
-    <section className="flex flex-col gap-3">
-      <p>{live ? t("station.listening") : t("station.idle")}</p>
-      <button type="button" onClick={live ? props.onStop : props.onStart} className="station-button">
-        {live ? t("station.stop") : t("station.start")}
-      </button>
-    </section>
-  );
-}
-function SettingsLink() {
-  const { t } = useI18n();
-  return (
-    <a href="/settings" className="station-secondary inline-flex items-center self-start">
-      {t("station.settings.link")}
-    </a>
-  );
-}
-function ReplayLink() {
-  const { t } = useI18n();
-  return (
-    <a href="/replay" className="station-secondary inline-flex items-center self-start">
-      {t("replay.link")}
-    </a>
-  );
-}
 function Panels(props: StationScreenProps): ReactNode {
   const { t } = useI18n();
   const { listening, view } = props;
   const { station } = view;
-  const quiet = isPressure(station.displayedStage);
-  const badge = listening.phase === "listening" && (station.degraded || !view.sessionOpen);
+  const stage = station.displayedStage;
+  const quiet = isPressure(stage);
+  const live = listening.phase === "listening";
+  const hero = !live && stage === 0 && !props.controls;
+  const breathing = live && stage === 0;
+  const badge = live && (station.degraded || !view.sessionOpen);
   return (
     <>
-      <Meter stage={station.displayedStage} />
+      {hero ? <StationHero /> : <Meter stage={stage} />}
+      {breathing ? <ListeningStatus breathing /> : null}
+      <RiteCard stage={stage} />
       {badge ? <DegradedBadge /> : null}
-      <RiteCard stage={station.displayedStage} />
-      <FamilyNotes view={view} />
+      <FamilyPlates view={view} />
       {quiet ? null : <Transcript lines={view.transcript} />}
       <Notes listening={listening} />
-      {view.secretUnreadable ? <p>{t(SECRET_UNREADABLE_KEY)}</p> : null}
-      {props.controls ?? <Controls listening={listening} onStart={props.onStart} onStop={props.onStop} />}
+      {view.secretUnreadable ? <p className="plate" style={{ padding: "0.75rem 1rem" }}>{t(SECRET_UNREADABLE_KEY)}</p> : null}
+      {props.controls ?? (
+        <StationControls listening={listening} onStart={props.onStart} onStop={props.onStop} status={breathing || stage >= 3 ? null : <ListeningStatus breathing={false} />} />
+      )}
       {props.extra}
       {quiet || props.controls ? null : <SettingsLink />}
-      {quiet || props.controls || listening.phase === "listening" ? null : <ReplayLink />}
+      {quiet || props.controls || live ? null : <ReplayLink />}
     </>
   );
 }
@@ -122,7 +88,7 @@ export function StationScreen(props: StationScreenProps) {
         <StationKeen hasSecret={props.hasSecret} hangupRequested={station.keenHangup} stopped={props.listening.stoppedOpen} onClose={props.onCloseKeen} />
       ) : (
         <>
-          <h1 className={isPressure(station.displayedStage) ? "sr-only" : "font-wordmark text-[32px] font-semibold"}>
+          <h1 className="sr-only">
             {t("station.app")}
           </h1>
           <Panels {...props} />

@@ -218,3 +218,17 @@
     transform: translateY(3px);
   }
 }
+/* The rite card line: 40 px (the visual centre from stage 1), grown by calm mode and by stage 4. The
+   heading face covers Devanagari and Tamil; Tiro has one weight, so Hindi and Tamil are not bolded. */
+.rite-line {
+  font-size: calc(40px * var(--station-scale, 1));
+  line-height: 1.25;
+}
+:lang(hi) .rite-line,
+:lang(ta) .rite-line {
+  font-weight: 400;
+  line-height: 1.6;
+}
+:lang(ta) .rite-line {
+  font-size: calc(36px * var(--station-scale, 1));
+}

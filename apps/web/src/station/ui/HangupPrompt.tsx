@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type KeyboardEvent } from "react";
+import { PhoneHandset } from "../../art/index.ts";
 import { useI18n } from "../../i18n/I18nProvider.tsx";
 import { returnFocus } from "../../a11y/focus-return.ts";
 import { trapTab } from "../../keen/focus-trap.ts";
@@ -31,7 +32,10 @@ export function HangupPrompt({ onDismiss }: Readonly<{ onDismiss: () => void }>)
       onKeyDown={onKeyDown}
       className="fixed inset-x-0 bottom-0 z-40 flex flex-col gap-4 border-t-8 border-mourning bg-paper p-5 text-ink"
     >
-      <h2 id={`${id}-title`} className="text-[32px] font-bold leading-tight">{t("hangup.prompt.title")}</h2>
+      <div className="flex items-center gap-3">
+        <PhoneHandset size={44} />
+        <h2 id={`${id}-title`} className="text-[32px] font-bold leading-tight">{t("hangup.prompt.title")}</h2>
+      </div>
       <p id={`${id}-body`} className="text-[28px]">{t("hangup.prompt.body")}</p>
       <HoldAction labelKey="hangup.prompt.action" onComplete={onDismiss} primary />
     </div>

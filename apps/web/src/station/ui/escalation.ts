@@ -7,6 +7,9 @@ const BORDER_PX: Readonly<Record<Stage, number>> = { 0: 0, 1: 2, 2: 4, 3: 6, 4: 
 /** Stage 4 and after add 10% to the text and hide the secondary panels. */
 export const PRESSURE_STAGE: Stage = 4;
 export const PRESSURE_SCALE = 1.1;
+/** The rim takes the stage colour (one CSS variable per stage, index.css); the keen card's border is black. */
+export const borderColour = (stage: Stage): string =>
+  stage === 0 ? "currentColor" : stage === 5 ? "var(--color-mourning)" : `var(--color-stage-${stage})`;
 export const borderPx = (stage: Stage): number => BORDER_PX[stage];
 export const isPressure = (stage: Stage): boolean => stage >= PRESSURE_STAGE;
 export const scaleFor = (calm: boolean, stage: Stage): number =>

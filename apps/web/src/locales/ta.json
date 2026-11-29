@@ -349,5 +349,6 @@
   "graveyard.card.stage_line": "நிலை {n}: {label}",
   "graveyard.card.buried": "புதைக்கப்பட்டது",
   "graveyard.card.more": "மேலும்",
-  "seance.transcript.hidden": "மறைக்கப்பட்டது"
+  "seance.transcript.hidden": "மறைக்கப்பட்டது",
+  "station.cutin.spoke": "Keen அழைப்பில் பேசியது"
 }
