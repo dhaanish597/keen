@@ -1,5 +1,9 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { fetchHealth, type HealthState } from "./health.ts";
+import { I18nProvider } from "./i18n/I18nProvider.tsx";
+import { resolveRoute } from "./routes.ts";
+import { SettingsProvider, useSettings } from "./settings/SettingsProvider.tsx";
+import { SetupFlow } from "./setup/SetupFlow.tsx";
 
 function healthLabel(health: HealthState): string {
   switch (health.status) {
@@ -39,14 +43,28 @@ function HealthShell() {
   );
 }
 
-// Minimal path switch until a router exists. /spike is hidden and not linked anywhere.
+function Screens() {
+  const { settings } = useSettings();
+  const route = resolveRoute(window.location.pathname);
+  return (
+    <I18nProvider lang={settings.lang}>
+      {route === "spike" ? (
+        <Suspense fallback={null}>
+          <SpikePage />
+        </Suspense>
+      ) : route === "setup" ? (
+        <SetupFlow />
+      ) : (
+        <HealthShell />
+      )}
+    </I18nProvider>
+  );
+}
+
 export function App() {
-  if (window.location.pathname === "/spike") {
-    return (
-      <Suspense fallback={null}>
-        <SpikePage />
-      </Suspense>
-    );
-  }
-  return <HealthShell />;
+  return (
+    <SettingsProvider>
+      <Screens />
+    </SettingsProvider>
+  );
 }

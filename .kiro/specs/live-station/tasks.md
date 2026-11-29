@@ -29,7 +29,7 @@ operator lines (4.3 falls back to `speechSynthesis`) before cutting anything els
       `.kiro/hooks/locale-parity.json`. If guardian-switchboard task 1.3 lands first with
       `packages/engine/locales/`, it adds the check instead and this task extends it
     - _Requirements: 10.1, 10.2_
-  - [ ] 1.3 Settings store and routes
+  - [x] 1.3 Settings store and routes
     - Test first: `SettingsSchema` parse and reset on bad JSON; path switch renders `/`, `/setup`
       and keeps `/spike`
     - Files: `apps/web/src/settings/settings-store.ts`, `apps/web/src/App.tsx`, tests next to them

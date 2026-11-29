@@ -1,4 +1,5 @@
 {
   "station.speech.ta_pending": "Tamil listening is not checked on this device yet. Keen will listen in English.",
-  "station.speech.unsupported": "This browser cannot listen. Please open Keen in Chrome or Edge."
+  "station.speech.unsupported": "This browser cannot listen. Please open Keen in Chrome or Edge.",
+  "setup.title": "Set up Keen"
 }

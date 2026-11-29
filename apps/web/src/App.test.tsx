@@ -4,6 +4,7 @@ import { App } from "./App.tsx";
 
 afterEach(() => {
   cleanup();
+  window.localStorage.clear();
   vi.unstubAllGlobals();
   window.history.pushState({}, "", "/");
 });
@@ -19,6 +20,17 @@ describe("App shell", () => {
     expect(await screen.findByText("Exchange online (v0.0.0)")).toBeDefined();
   });
 
+  it("shows the setup screen at /setup", async () => {
+    window.history.pushState({}, "", "/setup");
+    render(<App />);
+    expect(await screen.findByRole("heading", { name: "Set up Keen" })).toBeDefined();
+  });
+  it("shows the station shell for an unknown path", () => {
+    window.history.pushState({}, "", "/nowhere");
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ ok: true, version: "0.0.0" }))));
+    render(<App />);
+    expect(screen.getByRole("heading", { name: "Keen" })).toBeDefined();
+  });
   it("shows the hidden spike page only at /spike", async () => {
     window.history.pushState({}, "", "/spike");
     render(<App />);
