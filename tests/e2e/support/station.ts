@@ -9,6 +9,8 @@ export type StationOptions = Readonly<{
   /** What /api/analyze answers: a lexicon-only (degraded) answer, or a normal one. */
   analyze?: "degraded" | "good";
   lang?: "en" | "hi" | "ta";
+  /** A device that has not agreed or set up yet: only the fake recogniser and the silent voice are installed. */
+  fresh?: boolean;
 }>;
 export type Service = Readonly<{
   /** Messages the station sent over the room socket, parsed. */
@@ -26,7 +28,7 @@ const SESSION_ID = "abcdefghijklmnop";
 export async function prepareDevice(page: Page, options: StationOptions = {}): Promise<void> {
   await page.addInitScript((opts) => {
     const w = window as unknown as Record<string, unknown>;
-    if (!localStorage.getItem("keen.settings")) {
+    if (!opts.fresh && !localStorage.getItem("keen.settings")) {
       localStorage.setItem("keen.settings", JSON.stringify({
         consent: { version: 1, at: "2026-11-29T00:00:00.000Z" }, lang: opts.lang, forParent: opts.calm, calm: opts.calm, sound: "off",
       }));
@@ -60,7 +62,7 @@ export async function prepareDevice(page: Page, options: StationOptions = {}): P
       const rec = (w.__recognizers as FakeRecognition[]).at(-1);
       rec?.onerror?.({ error: code, message: "" });
     };
-  }, { calm: options.calm ?? false, lang: options.lang ?? "en" });
+  }, { calm: options.calm ?? false, lang: options.lang ?? "en", fresh: options.fresh ?? false });
 }
 
 /** The caller's lines. Each moves the meter one stage (verified against the engine). */
