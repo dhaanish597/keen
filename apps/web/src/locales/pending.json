@@ -740,5 +740,11 @@
   "hi.report.keen.silent",
   "ta.report.keen.silent",
   "hi.report.done",
-  "ta.report.done"
+  "ta.report.done",
+  "hi.settings.remove.short",
+  "ta.settings.remove.short",
+  "hi.settings.more",
+  "ta.settings.more",
+  "hi.settings.display.title",
+  "ta.settings.display.title"
 ]

@@ -372,5 +372,8 @@
   "report.length": "அழைப்பின் நேரம்",
   "report.family.none": "குடும்பத்துக்கு எச்சரிக்கை அனுப்பப்படவில்லை",
   "report.keen.silent": "Keen அழைப்பில் பேசவில்லை",
-  "report.done": "முடிந்தது"
+  "report.done": "முடிந்தது",
+  "settings.remove.short": "இது ஸ்டேஷனையும் அதன் குடும்பப் பட்டியலையும் நீக்கும்.",
+  "settings.more": "மேலும்",
+  "settings.display.title": "திரை"
 }

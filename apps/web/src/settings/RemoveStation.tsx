@@ -3,7 +3,9 @@ import { useAnnounceMessages } from "../a11y/Announcer.tsx";
 import { useI18n } from "../i18n/I18nProvider.tsx";
 import type { OpenedStore } from "../private/store.ts";
 import type { StoredStation } from "../setup/stations-client.ts";
+import { Trash } from "../art/yard-settings.tsx";
 import { HoldButton } from "./HoldButton.tsx";
+import { SettingSection } from "./SettingSection.tsx";
 import { removeStationOnServer } from "./station-api.ts";
 import { eraseStationData } from "./station-data.ts";
 type Phase = "idle" | "working" | "failed" | "done" | "partial";
@@ -35,16 +37,24 @@ export function RemoveStation(props: RemoveStationProps) {
   };
   const finished = phase === "done" || phase === "partial";
   return (
-    <section aria-labelledby="settings-remove" className="flex flex-col gap-3">
-      <h2 id="settings-remove" className="font-heading text-2xl font-semibold">{t("settings.remove.title")}</h2>
-      <p>{t("settings.remove.body")}</p>
-      {props.station === null ? <p>{t("settings.remove.no_station")}</p> : null}
-      {phase !== "idle" ? <p>{t(MESSAGE[phase])}</p> : null}
+    <SettingSection id="settings-remove" title={t("settings.remove.title")} picto={<Trash size={44} />}>
+      <p>{t("settings.remove.short")}</p>
+      <details className="group">
+        <summary className="flex cursor-pointer list-none items-center gap-2 font-bold [&::-webkit-details-marker]:hidden" style={{ minHeight: 56 }}>
+          {t("settings.more")}
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" className="transition-transform duration-200 group-open:rotate-180">
+            <path d="M5 9 L12 16 L19 9" />
+          </svg>
+        </summary>
+        <p>{t("settings.remove.body")}</p>
+      </details>
+      {props.station === null ? <p className="font-bold">{t("settings.remove.no_station")}</p> : null}
+      {phase !== "idle" ? <p className="font-bold">{t(MESSAGE[phase])}</p> : null}
       {finished ? (
-        <a href="/" className="station-button inline-flex items-center justify-center">{t("settings.remove.again")}</a>
+        <a href="/" className="btn-plate">{t("settings.remove.again")}</a>
       ) : (
         <HoldButton labelKey="settings.remove.hold" hintKey="settings.remove.hint" onComplete={() => void run()} disabled={phase === "working"} />
       )}
-    </section>
+    </SettingSection>
   );
 }

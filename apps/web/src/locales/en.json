@@ -372,5 +372,8 @@
   "report.length": "Call length",
   "report.family.none": "No family alert was sent",
   "report.keen.silent": "Keen did not speak",
-  "report.done": "Done"
+  "report.done": "Done",
+  "settings.remove.short": "This deletes the station and its family list.",
+  "settings.more": "More",
+  "settings.display.title": "Display"
 }

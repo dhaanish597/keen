@@ -3,7 +3,8 @@
 // section. Nothing here listens, so it sits outside the consent screen.
 import { useEffect, useRef } from "react";
 import { CalmSwitch } from "../a11y/CalmSwitch.tsx";
-import { LanguageSwitch } from "../i18n/LanguageSwitch.tsx";
+import { Gear } from "../art/index.ts";
+import { KeyPicto, SettingsHero } from "../art/yard-settings.tsx";
 import { useI18n } from "../i18n/I18nProvider.tsx";
 import type { OpenedStore } from "../private/store.ts";
 import { usePrivateStore } from "../private/usePrivateStore.ts";
@@ -11,8 +12,10 @@ import { SecretWordSettings } from "../setup/SecretWordSettings.tsx";
 import { loadStation } from "../setup/stations-client.ts";
 import { StationFrame } from "../station/ui/StationFrame.tsx";
 import { FamilySection } from "./FamilySection.tsx";
+import { LanguageSetting } from "./LanguageSetting.tsx";
 import { RecordingSection } from "./RecordingSection.tsx";
 import { RemoveStation } from "./RemoveStation.tsx";
+import { SettingSection } from "./SettingSection.tsx";
 import { SoundSetting } from "./SoundSetting.tsx";
 export type SettingsPageProps = Readonly<{
   fetchFn?: typeof fetch;
@@ -22,27 +25,26 @@ export type SettingsPageProps = Readonly<{
   idb?: IDBFactory | undefined;
   privateStore?: OpenedStore;
 }>;
+const LINK = "btn-plate bg-plate text-ink";
 const liveFetch: typeof fetch = (...args) => fetch(...args);
-function Preferences() {
-  const { t } = useI18n();
-  return (
-    <section aria-labelledby="settings-display" className="flex flex-col gap-4">
-      <h2 id="settings-display" className="font-heading text-2xl font-semibold">{t("settings.tools.open")}</h2>
-      <SoundSetting />
-      <LanguageSwitch />
-      <CalmSwitch />
-    </section>
-  );
-}
 function SecretSection({ opened }: Readonly<{ opened: OpenedStore }>) {
   const { t } = useI18n();
   return (
-    <section aria-labelledby="settings-secret" className="flex flex-col gap-3">
-      <h2 id="settings-secret" className="font-heading text-2xl font-semibold">{t("settings.secret.title")}</h2>
+    <SettingSection id="settings-secret" title={t("settings.secret.title")} picto={<KeyPicto size={44} />}>
       <SecretWordSettings store={opened.store} />
-    </section>
+    </SettingSection>
   );
 }
+
+function DisplaySection() {
+  const { t } = useI18n();
+  return (
+    <SettingSection id="settings-display" title={t("settings.display.title")} picto={<Gear size={44} />}>
+      <CalmSwitch />
+    </SettingSection>
+  );
+}
+
 export default function SettingsPage(props: SettingsPageProps) {
   const { t } = useI18n();
   const local = props.storage ?? window.localStorage;
@@ -53,13 +55,18 @@ export default function SettingsPage(props: SettingsPageProps) {
   const fetchFn = props.fetchFn ?? liveFetch;
   return (
     <StationFrame>
-      <h1 ref={heading} tabIndex={-1} className="font-heading text-[32px] font-semibold outline-none">{t("settings.page.title")}</h1>
-      <a href="/" className="station-secondary inline-flex items-center self-start">{t("settings.page.back")}</a>
-      <Preferences />
+      <header className="flex items-center justify-between gap-4">
+        <h1 ref={heading} tabIndex={-1} className="font-heading" style={{ outline: "none", boxShadow: "none" }}>{t("settings.page.title")}</h1>
+        <SettingsHero size={150} className="h-auto w-28 shrink-0 sm:w-40" />
+      </header>
+      <a href="/" className={LINK}>{t("settings.page.back")}</a>
+      <SoundSetting />
+      <LanguageSetting />
+      <DisplaySection />
       <FamilySection fetchFn={fetchFn} station={station} />
       {opened === null ? null : <SecretSection opened={opened} />}
       {opened === null ? null : <RecordingSection opened={opened} />}
-      <a href="/setup" className="station-secondary inline-flex items-center self-start">{t("settings.page.setup_again")}</a>
+      <a href="/setup" className={LINK}>{t("settings.page.setup_again")}</a>
       {opened === null ? null : (
         <RemoveStation
           fetchFn={fetchFn} station={station} opened={opened} local={local}

@@ -372,5 +372,8 @@
   "report.length": "कॉल की अवधि",
   "report.family.none": "परिवार को कोई अलर्ट नहीं भेजा गया",
   "report.keen.silent": "Keen ने कॉल पर बात नहीं की",
-  "report.done": "हो गया"
+  "report.done": "हो गया",
+  "settings.remove.short": "यह स्टेशन और उसकी परिवार सूची हटा देता है।",
+  "settings.more": "और",
+  "settings.display.title": "स्क्रीन"
 }
