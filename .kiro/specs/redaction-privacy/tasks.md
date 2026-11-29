@@ -62,7 +62,7 @@ commit. This spec comes before scam-engine, which depends on `redact`.
     - `packages/engine/test/redaction/p12-identifiers.test.ts`, test name `P12 · R5.1–5.4, R4.1 …`,
       300 runs
     - _Requirements: 4.1, 5.1, 5.2, 5.3, 5.4, 5.5_
-  - [ ] 4.4 Property P11 (single texts): redaction is idempotent
+  - [x] 4.4 Property P11 (single texts): redaction is idempotent
     - `packages/engine/test/redaction/p11-idempotent.test.ts`, test name `P11 · R6.1 …`, inputs
       from `noiseText`, `longRun`, identifier and card generators
     - _Requirements: 6.1, 6.3_
