@@ -104,7 +104,7 @@ operator lines (4.3 falls back to `speechSynthesis`) before cutting anything els
       names, unpair confirmation, new code on expiry
     - Files: `apps/web/src/setup/PairStep.tsx`, `apps/web/package.json`, test
     - _Requirements: 2.4_
-  - [ ] 5.4 Start and stop listening
+  - [x] 5.4 Start and stop listening
     - Test first with fakes: gesture creates the context, wake lock requested and re-acquired on
       visibility, session and socket opened after, local-only on failure, mic denied message,
       stop sends `end_session` and clears memory
