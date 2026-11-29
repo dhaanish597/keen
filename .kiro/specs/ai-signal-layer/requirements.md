@@ -9,17 +9,20 @@ telemetry, `GET /api/health` and `GET /api/lab`.
 
 The model only extracts signals from the closed `SignalType` enum, each with verbatim evidence.
 The rule engine in `@keen/engine` (scam-engine spec) sets stage and risk. Redaction
-(`redact`, `escapeTranscript`) and the API schemas (`AnalyzeRequestSchema`,
+(`redactWindow`, `escapeTranscript`) and the API schemas (`AnalyzeRequestSchema`,
 `AnalyzeResponseSchema`) come from the redaction-privacy and scam-engine specs.
 
 ## Glossary
 
 - **Window**: the 1 to 6 redacted utterances `{ id, t, text }` sent in one analyze request.
-- **Provider**: Groq (`openai/gpt-oss-20b`) or Workers AI (model confirmed in task 1.2).
+- **Provider**: Groq (`openai/gpt-oss-20b`) or Workers AI (preferred `@cf/openai/gpt-oss-20b`,
+  confirmed in task 1.2).
+- **Station token**: the session token with role `station` issued by `POST /api/sessions`
+  (guardian-switchboard), sent as `Authorization: Bearer`.
 - **Attempt**: one request to one provider. A repair retry is a second attempt.
 - **Lexicon-only response**: `signals: []`, `provider: "lexicon"`, `model: "none"`,
   `degraded: true`. The station's local lexicon pass supplies the signals.
-- **Session key**: the request's `sessionId`, or `anon:<client key>` when there is none.
+- **Session key**: the `sessionId` inside the verified station token.
 - **Client key**: HMAC-SHA256 of the caller's IP with `LINK_HMAC_KEY`, base64url, 22 characters.
 
 ## Requirements
@@ -74,14 +77,19 @@ that the engine can follow the scam script.
 
 #### Acceptance Criteria
 
-1. WHEN `POST /api/analyze` receives a body that is not `application/json`, is larger than
-   16 KB, or fails `AnalyzeRequestSchema`, THE Worker SHALL answer 415, 413 or 400 respectively
-   with `{ ok: false, error }` and make no model call. The checks run in that order.
+1. WHEN `POST /api/analyze` arrives without a station token that `verifyToken` accepts (valid
+   MAC, role `station`, expiry after now), THE Worker SHALL answer 401 with `{ ok: false, error }`
+   before reading the body, counting a limit or calling a model (D15).
 2. WHEN a request is valid (the schema allows 1 to 6 utterances, so the station sends its last
    6), THE Worker SHALL apply `redactWindow` to the window texts before building the prompt, so
    that no provider receives a run of 6 or more digits, including runs split across utterances
    (P10 at the router boundary).
 3. THE Worker SHALL ground signals against the re-redacted window, not the window as received.
+4. WHEN the request carries a valid token and a body that is not `application/json`, is larger
+   than 16 KB, or fails `AnalyzeRequestSchema`, THE Worker SHALL answer 415, 413 or 400
+   respectively and make no model call. The checks run in that order.
+5. IF the body's optional `sessionId` differs from the token's `sessionId`, THEN THE Worker SHALL
+   answer 400.
 
 ### Requirement 4: Provider router and fallback
 
@@ -135,8 +143,7 @@ survive a busy demo day.
    SHALL answer 429 with a calm message.
 3. THE router SHALL consume one unit of the session key's model-call budget before every
    attempt, AND WHEN the budget is spent, THE router SHALL make no further attempt and return the
-   lexicon-only response. The budget is 40 for the whole life of a `sessionId`, and 40 per UTC
-   day for an `anon:` key.
+   lexicon-only response. The budget is 40 for the whole life of a `sessionId`.
 4. THE counters SHALL be stored in the D1 table `rate_limits` with one atomic upsert per check,
    and IPs SHALL be stored only as client keys.
 5. THE limiter SHALL never admit more than the limit for any `(key, window)` (P19).
@@ -153,12 +160,17 @@ see the fallback ladder working.
 #### Acceptance Criteria
 
 1. THE migration `apps/worker/migrations/0001_telemetry.sql` SHALL create table `telemetry` with
-   columns `id`, `ts`, `route`, `provider`, `model`, `latency_ms`, `ok`, `degraded`, `retry` and
-   no other columns.
+   columns `id`, `ts`, `route`, `provider`, `model`, `latency_ms`, `ok`, `degraded`, `retry`,
+   `outcome` and no other columns.
 2. THE Worker SHALL write one row per attempt (`retry` = 1 for a repair attempt) and one row per
    lexicon-only response (`provider` = `lexicon`, `degraded` = 1).
 3. THE Worker SHALL write telemetry with `waitUntil`, AND IF the write fails, THE Worker SHALL
    log `telemetry_failed` and still send the response unchanged.
+4. THE `outcome` SHALL be one of `ok`, `timeout`, `rate_limited`, `schema_error`, `http_error`
+   (D15): an attempt row records its own result (`network` maps to `http_error`, `bad_shape` and
+   a failed `parseModelOutput` to `schema_error`); a lexicon-only row records the last attempt's
+   outcome, or `rate_limited` when no attempt was made because of the budget, a limit or a
+   cooldown.
 
 ### Requirement 8: Health
 
@@ -182,7 +194,8 @@ latency and fallbacks are checkable.
 #### Acceptance Criteria
 
 1. `GET /api/lab` SHALL answer a body accepted by `LabResponseSchema` with, per provider over the
-   last 24 hours: calls, ok count, retry count, p50 and p95 latency (null when there are no rows).
+   last 24 hours: calls, ok count, retry count, count per `outcome`, p50 and p95 latency (null
+   when there are no rows).
 2. THE handler SHALL read at most 5,000 telemetry rows per request.
 3. WHEN a client key has made 60 lab requests in the current UTC hour, THE Worker SHALL answer 429.
 
@@ -193,9 +206,10 @@ the docs state facts.
 
 #### Acceptance Criteria
 
-1. THE Workers AI model SHALL be chosen by one live call each to `@cf/openai/gpt-oss-20b` and, if
-   that fails, `@cf/zai-org/glm-4.7-flash`, AND the chosen ID, output shape and latency SHALL be
-   recorded in docs/DECISIONS.md.
+1. THE Workers AI model constant in `apps/worker/src/ai/config.ts` SHALL default to
+   `@cf/openai/gpt-oss-20b` (D13), AND SHALL change to `@cf/zai-org/glm-4.7-flash` only if a live
+   call to the preferred model fails; the chosen ID, output shape and latency SHALL be recorded
+   in docs/DECISIONS.md.
 2. THE Groq model ID, the spike latencies and the free-tier limits read from response headers
    SHALL be recorded in docs/DECISIONS.md with the date they were observed.
 
@@ -245,8 +259,8 @@ Checked and left as is, with reasons:
   D1 write per health check costs more than it protects: the route reads only `env` and makes no
   provider or D1 call. This is a deliberate exception.
 - **Client debounce (1.2 s)** is a station behaviour from worker-rules.md; the station spec owns it.
-- **Requests without `sessionId`** share an `anon:<client key>` budget, so anonymous callers get at
-  most 40 model calls a day per IP.
+- ~~**Requests without `sessionId`** share an `anon:<client key>` budget.~~ Superseded: every
+  request now carries a station token (see Reconciled 2).
 - **Groq 429 cooldown is capped at 60 s.** Once the daily quota is gone, each isolate spends at
   most one wasted Groq call a minute. That is not a tight loop.
 - **Requirement 10** is a process requirement. A reviewer checks it against docs/DECISIONS.md.
@@ -258,3 +272,23 @@ Open questions for the owner and the scam-engine architect:
    per-IP cap is the only bound on forged `sessionId`s.
 3. Should `telemetry` gain an `outcome` column (timeout, 429, schema)? It would hold no content and
    would make /lab more useful, but steering lists the columns exactly.
+
+Reconciled 29 Nov with D14/D15:
+
+1. **Station token required (3.1, 3.5, D15).** `/api/analyze` now answers 401 without a valid
+   station token, checked before the body. Replay gets a token by creating a demo session. The
+   token comes from guardian-switchboard (`verifyToken`, task 2.2 there), so task 4.6 waits for
+   it. Open question 2 above is resolved.
+2. **No more `anon:` keys (6.3, Glossary).** Every request has a `sessionId` from its token, so the
+   model-call cap is always 40 per session. The 600/day per-IP limit stays as a second bound.
+3. **`outcome` column (7.1, 7.4, 9.1, D15).** Holds no content. Open question 3 is resolved. A
+   missing `GROQ_API_KEY` with no Workers AI binding logs as `rate_limited` on the lexicon row;
+   `/api/health` is where a configuration error shows.
+4. **Workers AI model (10.1, D13).** `@cf/openai/gpt-oss-20b` is the default; GLM is the fallback
+   only if the live check fails.
+5. **`redactWindow` (3.2, Introduction).** The Worker re-redacts the whole window, never per text.
+6. **Token check without the room.** The route checks MAC and expiry only, not whether the session
+   has ended, to avoid a Durable Object request per analyze call. A token lives at most 60
+   minutes and the 40-call cap bounds what an ended session can spend.
+7. **Telemetry migration stays `0001`; rate limits stay `0002`.** guardian-switchboard's D1 tables
+   use `0003_stations.sql`.

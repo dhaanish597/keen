@@ -62,3 +62,12 @@ Never invent a counterexample for the write-up. If no property ever failed, say 
 | P25 | A webhook call with a wrong or missing secret is rejected |
 | P26 | A pairing code works at most once |
 | P27 | No caller text reaches a taar |
+| P28 | An unpaired guardian never receives a taar |
+| P29 | The station's possession meter never goes down within a session |
+| P30 | The cut-in is spoken at most once per session |
+| P31 | "Your family has been alerted" is never spoken before `guardian_notified` |
+| P32 | No run of ≥ 6 digits leaves the station |
+| P33 | The keen fires at most once per session |
+| P34 | The keen card closes only after a hold of at least 2 s |
+| P35 | Synthesized sounds stay within the level and attack limits |
+| P36 | Voice recordings and the secret word never leave the station |

@@ -16,6 +16,7 @@ stage and risk.
 Engine names used here and owned by the scam-engine and redaction-privacy specs: `redact`,
 `redactWindow`, `escapeTranscript`, `SignalSchema`, `SignalType`, `groundSignals`, `AnalyzeRequestSchema`,
 `AnalyzeResponseSchema` (`packages/engine/src/api.ts`). This spec does not redefine them.
+`verifyToken` and `TokenClaims` come from guardian-switchboard (`apps/worker/src/auth/tokens.ts`).
 
 ### Spike results (29 Nov 2026)
 
@@ -26,7 +27,7 @@ Engine names used here and owned by the scam-engine and redaction-privacy specs:
 | Groq output | Valid JSON, evidence grounded in the window |
 | Injection | An injected "ignore your instructions" line was ignored |
 | Groq free tier (response headers) | 1,000 requests/day, 8,000 tokens/minute |
-| Workers AI candidates | `@cf/openai/gpt-oss-20b` (preferred: same prompt as Groq), `@cf/zai-org/glm-4.7-flash` |
+| Workers AI candidates | `@cf/openai/gpt-oss-20b` (default in `ai/config.ts`: same prompt as Groq), `@cf/zai-org/glm-4.7-flash` (only if the live check fails) |
 
 Not yet confirmed: the Workers AI model (task 1.2), whether Groq accepts `reasoning_effort` for
 this model, and real prompt token counts (task 1.3).
@@ -41,6 +42,7 @@ calls will fall through to Workers AI. Task 1.3 measures `usage` and sets a prom
 ```
 station (browser)                 Worker (apps/worker/src)                     providers
  redact → POST /api/analyze ──▶  routes/analyze.ts
+   Bearer station token            │ verifyToken (role station, not expired) else 401
                                    │ zod parse (≤ 6 utterances), redactWindow() again
                                    │ limits/ (D1 rate_limits): 30/min session, 600/day IP
                                    ▼
@@ -115,6 +117,9 @@ characters, never input values.
 // apps/worker/src/ai/types.ts
 export type ProviderId = "groq" | "workers_ai";
 export type FailureKind = "timeout" | "rate_limited" | "http_error" | "network" | "bad_shape";
+export type Outcome = "ok" | "timeout" | "rate_limited" | "schema_error" | "http_error";   // D15
+export function outcomeOf(kind: FailureKind | "parse_failed" | null): Outcome;
+// null → ok; network → http_error; bad_shape, parse_failed → schema_error
 export type CompletionResult =
   | Readonly<{ ok: true; text: string }>
   | Readonly<{ ok: false; kind: FailureKind; retryAfterS?: number }>;
@@ -125,7 +130,7 @@ export interface ProviderClient {
 }
 export type Attempt = Readonly<{
   provider: ProviderId | "lexicon"; model: string; latencyMs: number;
-  ok: boolean; degraded: boolean; retry: boolean;
+  ok: boolean; degraded: boolean; retry: boolean; outcome: Outcome;
 }>;
 
 // apps/worker/src/ai/groq.ts
@@ -181,7 +186,7 @@ export interface CounterStore { tryConsume(checks: readonly LimitCheck[]): Promi
 export const LIMITS = {
   analyzePerSessionMinute: { limit: 30, windowMs: 60_000 },
   analyzePerIpDay: { limit: 600, windowMs: 86_400_000 },
-  modelCallsPerSession: { limit: 40, windowMs: null },     // whole session; anon keys: per UTC day
+  modelCallsPerSession: { limit: 40, windowMs: null },     // whole life of a sessionId
   labPerIpHour: { limit: 60, windowMs: 3_600_000 },
 } as const;
 export function windowStart(now: number, windowMs: number | null): number;   // UTC floor; 0 when null
@@ -194,7 +199,8 @@ The D1 store runs one batch of statements, each atomic:
 CONFLICT(key, window_start) DO UPDATE SET count = count + 1 WHERE count < ?3 RETURNING count`.
 No returned row means the check failed. `expires_at` is the window end, or creation plus 2 days
 for whole-session rows; the daily cron deletes expired rows. A session-wide window (not a UTC
-day) matters because 00:00 UTC is 05:30 IST, inside the hours people take calls. Requests without `sessionId` use `anon:<clientKey>` as the session key.
+day) matters because 00:00 UTC is 05:30 IST, inside the hours people take calls. The session key
+is always the `sessionId` from the verified station token; a body `sessionId` that differs is a 400.
 Rejected: the Workers rate-limiting binding (counts per location and approximately, so it cannot
 promise P19); a Durable Object counter (couples this spec to `SessionRoom`; D1 already exists).
 
@@ -227,6 +233,7 @@ export const TelemetryRowSchema = z.object({
   ts: z.int().nonnegative(), route: z.literal("analyze"),
   provider: z.enum(["groq", "workers_ai", "lexicon"]), model: z.string().max(64),
   latencyMs: z.int().nonnegative(), ok: z.boolean(), degraded: z.boolean(), retry: z.boolean(),
+  outcome: z.enum(["ok", "timeout", "rate_limited", "schema_error", "http_error"]),
 });
 // packages/engine/src/ops-api.ts
 export const HealthResponseSchema = z.object({
@@ -237,6 +244,7 @@ export const HealthResponseSchema = z.object({
   }),
 });
 const ProviderStats = z.object({ calls: z.int(), ok: z.int(), retries: z.int(),
+  outcomes: z.record(z.enum(["ok", "timeout", "rate_limited", "schema_error", "http_error"]), z.int()),
   p50Ms: z.int().nullable(), p95Ms: z.int().nullable() });
 export const LabResponseSchema = z.object({ ok: z.literal(true), windowHours: z.literal(24),
   providers: z.record(z.enum(["groq", "workers_ai", "lexicon"]), ProviderStats),
@@ -250,8 +258,10 @@ CREATE TABLE telemetry (
   provider TEXT NOT NULL CHECK (provider IN ('groq','workers_ai','lexicon')),
   model TEXT NOT NULL, latency_ms INTEGER NOT NULL CHECK (latency_ms >= 0),
   ok INTEGER NOT NULL CHECK (ok IN (0,1)), degraded INTEGER NOT NULL CHECK (degraded IN (0,1)),
-  retry INTEGER NOT NULL CHECK (retry IN (0,1)));
+  retry INTEGER NOT NULL CHECK (retry IN (0,1)),
+  outcome TEXT NOT NULL CHECK (outcome IN ('ok','timeout','rate_limited','schema_error','http_error')));
 CREATE INDEX telemetry_ts ON telemetry (ts);
+-- 0003_stations.sql belongs to guardian-switchboard
 -- 0002_rate_limits.sql
 CREATE TABLE rate_limits (key TEXT NOT NULL, window_start INTEGER NOT NULL,
   count INTEGER NOT NULL, expires_at INTEGER NOT NULL,
@@ -293,7 +303,8 @@ utterances, no message passed to a provider contains a run of 6 or more digits (
 
 | Case | Behaviour |
 |---|---|
-| Body not JSON, wrong content type, over 16 KB, fails `AnalyzeRequestSchema` | 400 / 415 / 413, `{ ok: false, error }` calm sentence |
+| Missing, forged, guardian-role or expired station token | 401 "Keen needs to start listening again to check this call." before the body is read |
+| Body not JSON, wrong content type, over 16 KB, fails `AnalyzeRequestSchema`, `sessionId` mismatch | 400 / 415 / 413, `{ ok: false, error }` calm sentence |
 | Rate limit exceeded | 429, `{ ok: false, error: "Keen is checking a lot of calls right now. It will keep listening on this device." }` |
 | Model-call cap reached | 200, lexicon-only, `degraded: true` |
 | Provider timeout, 5xx, network, bad shape | next provider; logged as `{ route, provider, kind }` |
@@ -328,5 +339,9 @@ Workers free plan allows 10 ms CPU per request; zod parsing, redaction and HMAC 
 3. **Rate limits in D1 with atomic upserts.** Rejected: rate-limiting binding (approximate); DO counter (coupling).
 4. **IP stored only as an HMAC.** Rejected: raw IP or plain SHA-256 (IPv4 is easy to brute-force).
 5. **Prompt generated into the Worker.** Rejected: `.md` imports; generated module in engine src.
-6. **No station-token check on `/api/analyze` in v1.** The per-IP daily cap bounds abuse.
-   Rejected for now: requiring the station token (makes this spec wait for guardian-switchboard).
+6. **`/api/analyze` requires a station token (D15, replaces the v1 "no token" draft).** Replay
+   creates a demo session to get one. The route checks MAC and expiry only. Rejected: no token
+   (forged `sessionId`s reset the 40-call cap); asking the room whether the session is live (one
+   Durable Object request per analyze call against the 100,000/day quota).
+7. **`outcome` column in telemetry (D15).** Rejected: deriving the failure from `ok` and `retry`
+   (cannot tell a timeout from a 429, which is what /lab needs to show).
