@@ -102,9 +102,60 @@ describe("consent gate (live-station R1)", () => {
     expect(needsConsent({ version: CONSENT_VERSION, at: "x" })).toBe(false);
     expect(needsConsent({ version: CONSENT_VERSION + 1, at: "x" })).toBe(true);
   });
-  it("offers official help and an agree button that is 56 px or taller", () => {
+  it("offers official help and an agree plate that is 64 px or taller", () => {
     mount(createSettingsStore(memoryStorage()));
     expect(screen.getByRole("link", { name: /1930/ }).getAttribute("href")).toBe("tel:1930");
-    expect(screen.getByRole("button", { name: "I agree" }).style.minHeight).toBe("56px");
+    const agree = screen.getByRole("button", { name: "I agree" });
+    expect(agree.style.minHeight).toBe("64px");
+    expect(agree.classList.contains("btn-plate")).toBe(true);
+  });
+});
+
+describe("consent screen, visual first (S1)", () => {
+  const SHORT = [
+    "Your browser turns speech into text",
+    "Numbers are hidden before anything is sent",
+    "Paired family can read the call text",
+    "No call audio is kept",
+    "Only for calls you are part of",
+    "Follow your local law on call monitoring",
+    "Not legal advice. It can be wrong. It never hangs up for you",
+  ];
+  it("shows one short plate per required point, each with a pictogram", () => {
+    mount(createSettingsStore(memoryStorage()));
+    const rows = screen.getAllByTestId("consent-point");
+    expect(rows).toHaveLength(7);
+    rows.forEach((row, i) => {
+      expect(row.textContent).toContain(SHORT[i]);
+      expect(row.querySelector("svg")).not.toBeNull();
+      expect(row.classList.contains("plate")).toBe(true);
+    });
+  });
+  it("keeps the full sentences in a More disclosure, closed by default", () => {
+    mount(createSettingsStore(memoryStorage()));
+    const details = document.querySelector("details") as HTMLDetailsElement;
+    expect(details.open).toBe(false);
+    expect(details.querySelector("summary")?.textContent).toBe("More about this");
+    expect(details.textContent).toMatch(/Laws on monitoring calls/);
+    expect(details.textContent).toMatch(/up to 60 minutes|60 minutes/);
+  });
+  it("offers three language plates with a glyph and the language name", () => {
+    mount(createSettingsStore(memoryStorage()));
+    const group = screen.getByRole("group", { name: "Language" });
+    const plates = [...group.querySelectorAll("button")];
+    expect(plates.map((b) => b.getAttribute("lang"))).toEqual(["en", "hi", "ta"]);
+    expect(plates.map((b) => b.querySelector("[data-glyph]")?.textContent)).toEqual(["A", "अ", "அ"]);
+    expect(screen.getByRole("button", { name: "English" }).getAttribute("aria-pressed")).toBe("true");
+  });
+  it("shows See a replay as a secondary plate with a ticket pictogram", () => {
+    mount(createSettingsStore(memoryStorage()));
+    const link = screen.getByRole("link", { name: "See a replay" });
+    expect(link.classList.contains("plate")).toBe(true);
+    expect(link.querySelector("svg")).not.toBeNull();
+  });
+  it("has one hero illustration that is decorative", () => {
+    mount(createSettingsStore(memoryStorage()));
+    const hero = document.querySelector("[data-hero='consent']");
+    expect(hero?.getAttribute("aria-hidden")).toBe("true");
   });
 });

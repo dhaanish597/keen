@@ -334,5 +334,13 @@
   "seance.unpair.yes": "हाँ, हटाएँ",
   "seance.unpair.no": "रहने दें",
   "seance.unpair.done": "इस ब्राउज़र का {nickname} से जुड़ाव हट गया।",
-  "seance.unpair.failed": "Keen तक नहीं पहुँच सके। कुछ नहीं बदला। कृपया फिर कोशिश करें।"
+  "seance.unpair.failed": "Keen तक नहीं पहुँच सके। कुछ नहीं बदला। कृपया फिर कोशिश करें।",
+  "consent.short.speech": "आपका ब्राउज़र बोली को टेक्स्ट में बदलता है",
+  "consent.short.redacted": "भेजने से पहले नंबर छिपा दिए जाते हैं",
+  "consent.short.family": "जुड़े परिवार के लोग कॉल का टेक्स्ट पढ़ सकते हैं",
+  "consent.short.no_audio": "कॉल की आवाज़ सहेजी नहीं जाती",
+  "consent.short.own_calls": "सिर्फ़ उन कॉल के लिए जिनमें आप हैं",
+  "consent.short.local_law": "कॉल की निगरानी पर अपने यहाँ का कानून मानें",
+  "consent.short.not_legal": "कानूनी सलाह नहीं। गलत हो सकता है। आपका फ़ोन कभी नहीं काटता",
+  "consent.more": "इसके बारे में और"
 }

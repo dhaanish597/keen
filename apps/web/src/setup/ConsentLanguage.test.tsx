@@ -19,7 +19,7 @@ describe("consent language (D52)", () => {
     vi.stubGlobal("navigator", { ...navigator, languages: ["hi-IN"], language: "hi-IN" });
     render(<App store={createSettingsStore(memory())} />);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("Keen के सुनने से पहले");
-    const group = screen.getByRole("group");
+    const group = screen.getByRole("group", { name: /भाषा|Language/ });
     expect(group.querySelectorAll("button")).toHaveLength(3);
     fireEvent.click(screen.getByRole("button", { name: "English" }));
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Before Keen listens");

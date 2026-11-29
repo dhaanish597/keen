@@ -334,5 +334,13 @@
   "seance.unpair.yes": "Yes, unpair",
   "seance.unpair.no": "Keep it",
   "seance.unpair.done": "This browser is unpaired from {nickname}.",
-  "seance.unpair.failed": "Keen could not be reached. Nothing changed. Please try again."
+  "seance.unpair.failed": "Keen could not be reached. Nothing changed. Please try again.",
+  "consent.short.speech": "Your browser turns speech into text",
+  "consent.short.redacted": "Numbers are hidden before anything is sent",
+  "consent.short.family": "Paired family can read the call text",
+  "consent.short.no_audio": "No call audio is kept",
+  "consent.short.own_calls": "Only for calls you are part of",
+  "consent.short.local_law": "Follow your local law on call monitoring",
+  "consent.short.not_legal": "Not legal advice. It can be wrong. It never hangs up for you",
+  "consent.more": "More about this"
 }

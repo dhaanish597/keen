@@ -664,5 +664,21 @@
   "hi.station.secret.unreadable",
   "ta.station.secret.unreadable",
   "hi.consent.family",
-  "ta.consent.family"
+  "ta.consent.family",
+  "hi.consent.short.speech",
+  "ta.consent.short.speech",
+  "hi.consent.short.redacted",
+  "ta.consent.short.redacted",
+  "hi.consent.short.family",
+  "ta.consent.short.family",
+  "hi.consent.short.no_audio",
+  "ta.consent.short.no_audio",
+  "hi.consent.short.own_calls",
+  "ta.consent.short.own_calls",
+  "hi.consent.short.local_law",
+  "ta.consent.short.local_law",
+  "hi.consent.short.not_legal",
+  "ta.consent.short.not_legal",
+  "hi.consent.more",
+  "ta.consent.more"
 ]

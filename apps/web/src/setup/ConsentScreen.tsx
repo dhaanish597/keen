@@ -1,68 +1,37 @@
 import { useEffect, useRef, type ReactNode } from "react";
+import { ConsentHero } from "../art/station-consent-hero.tsx";
+import { PlayTicket } from "../art/station-pictos.tsx";
 import { useI18n } from "../i18n/I18nProvider.tsx";
 import { useSettings } from "../settings/SettingsProvider.tsx";
 import { StationFrame } from "../station/ui/StationFrame.tsx";
 import { browserLang, consentRecord, needsConsent } from "./consent.ts";
-import type { Lang } from "@keen/engine";
+import { ConsentPoints } from "./ConsentPoints.tsx";
+import { LanguagePlates } from "./LanguagePlates.tsx";
 
-const STATEMENTS = [
-  "consent.speech",
-  "consent.redacted",
-  "consent.family",
-  "consent.no_audio",
-  "consent.own_calls",
-  "consent.local_law",
-  "consent.not_legal",
-] as const;
-
-const LANGS: readonly Lang[] = ["en", "hi", "ta"];
-function LanguageChoice() {
-  const { t } = useI18n();
-  const { settings, update } = useSettings();
-  return (
-    <div role="group" aria-label={t("consent.language")} className="flex flex-wrap gap-3">
-      {LANGS.map((lang) => (
-        <button
-          key={lang}
-          type="button"
-          lang={lang}
-          aria-pressed={settings.lang === lang}
-          onClick={() => update({ lang })}
-          className="station-secondary"
-          style={{ minHeight: 56, fontWeight: settings.lang === lang ? 700 : 400 }}
-        >
-          {t(`setup.language.${lang}`)}
-        </button>
-      ))}
-    </div>
-  );
-}
 /** What Keen does with the call, said before the microphone is ever requested. */
 export function ConsentScreen({ onAgree }: Readonly<{ onAgree: () => void }>) {
   const { t } = useI18n();
+  const { update } = useSettings();
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
   return (
     <StationFrame>
-      <h1 ref={heading} tabIndex={-1} className="font-heading text-[32px] font-semibold outline-none">
+      <h1 ref={heading} tabIndex={-1} className="font-heading text-[40px] font-semibold leading-tight outline-none focus-visible:shadow-none">
         {t("consent.title")}
       </h1>
-      <LanguageChoice />
-      <ul className="flex list-disc flex-col gap-3 pl-6">
-        {STATEMENTS.map((key) => (
-          <li key={key}>{t(key)}</li>
-        ))}
-      </ul>
-      <button type="button" onClick={onAgree} className="station-button" style={{ minHeight: 56 }}>
+      <ConsentHero className="mx-auto max-w-sm" />
+      <LanguagePlates label={t("consent.language")} onChoose={(lang) => update({ lang })} />
+      <ConsentPoints />
+      <button type="button" onClick={onAgree} className="btn-plate w-full" style={{ minHeight: 64 }}>
         {t("consent.agree")}
       </button>
-      <a href="/replay" className="station-secondary inline-flex items-center self-start">
+      <a href="/replay" className="plate flex items-center justify-center gap-3 text-[24px] font-bold" style={{ minHeight: 64 }}>
+        <PlayTicket size={36} />
         {t("replay.link")}
       </a>
     </StationFrame>
   );
 }
-
 /** Shows the consent screen until the current version is agreed; children never mount before that. */
 export function ConsentGate({ children }: Readonly<{ children: ReactNode }>) {
   const { settings, update } = useSettings();
