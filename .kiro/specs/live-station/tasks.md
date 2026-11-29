@@ -42,7 +42,7 @@ operator lines (4.3 falls back to `speechSynthesis`) before cutting anything els
       drops during-speech and high-overlap finals, keeps a short-after final with low overlap
     - Files: `apps/web/src/station/speech/*.ts`, `apps/web/src/station/config.ts`
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5_
-  - [ ] 2.2 Tamil gate
+  - [x] 2.2 Tamil gate
     - Test first: `ta` UI with `LIVE_SPEECH_LANGS.ta = null` listens in `en-IN` and shows
       `station.speech.ta_pending`
     - Files: `apps/web/src/station/config.ts`, `apps/web/src/station/speech/lang.test.ts`
