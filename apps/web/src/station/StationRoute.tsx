@@ -4,6 +4,10 @@ import { BuryOffer } from "../graveyard/ui/BuryOffer.tsx";
 import { SetupFlow } from "../setup/SetupFlow.tsx";
 import { isSetupDone, markSetupDone } from "../setup/setup-done.ts";
 import type { CallEnd } from "./runtime.ts";
+import { keenCardOpen } from "../keen/keen-flags.ts";
+import { TollTicketCard } from "./ticket/TollTicketCard.tsx";
+import { useCallReport } from "./ticket/useCallReport.ts";
+import { StationFrame } from "./ui/StationFrame.tsx";
 import { StationScreen } from "./ui/StationScreen.tsx";
 import { useStationRuntime, type UseStationRuntimeOptions } from "./useStationRuntime.ts";
 function StationHome({ options }: Readonly<{ options?: UseStationRuntimeOptions }>) {
@@ -11,6 +15,19 @@ function StationHome({ options }: Readonly<{ options?: UseStationRuntimeOptions 
   const [callEnd, setCallEnd] = useState<CallEnd | null>(null);
   const station = useStationRuntime({ ...options, beforeClear: setCallEnd });
   useReportListening(station.listening.phase === "listening");
+  const { report, dismiss } = useCallReport(station.listening, station.view);
+  const { listening, view } = station;
+  // The toll ticket takes the screen once the call is over and no card or prompt is still open.
+  const ticket = report !== null && report.endedAt !== null && listening.phase === "idle" && !listening.stoppedOpen && !keenCardOpen(view.station.keen) && !view.station.hangupPrompt;
+  const bury = <BuryOffer callEnd={callEnd} source="live" {...(options?.fetchFn ? { fetchFn: options.fetchFn } : {})} />;
+  if (ticket) {
+    return (
+      <StationFrame>
+        <TollTicketCard report={report} onDone={dismiss} />
+        {bury}
+      </StationFrame>
+    );
+  }
   return (
     <StationScreen
       listening={station.listening}
@@ -23,7 +40,7 @@ function StationHome({ options }: Readonly<{ options?: UseStationRuntimeOptions 
       onStop={() => void station.stop()}
       onDismissHangup={station.dismissHangup}
       onCloseKeen={station.closeKeen}
-      extra={<BuryOffer callEnd={callEnd} source="live" {...(options?.fetchFn ? { fetchFn: options.fetchFn } : {})} />}
+      extra={bury}
     />
   );
 }

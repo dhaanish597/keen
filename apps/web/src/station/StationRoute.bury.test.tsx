@@ -72,6 +72,7 @@ describe("StationRoute: bury this script", () => {
     say(LINES[1] ?? "", 200);
     await click("Stop listening");
     expect(screen.getByTestId("bury-offer")).toBeTruthy();
+    await click("Done"); // the toll ticket is shown first (calm-accessibility R1.3)
     await click("Start listening");
     expect(screen.queryByTestId("bury-offer")).toBeNull();
   });

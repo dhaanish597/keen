@@ -367,5 +367,10 @@
   "seance.standby.none_short": "This browser is not paired yet.",
   "pair.step.open": "Open the link or scan the code",
   "pair.step.choose": "Choose Telegram or this browser",
-  "pair.step.taar": "You get a taar when a call sounds unsafe"
+  "pair.step.taar": "You get a taar when a call sounds unsafe",
+  "report.title": "How the call went",
+  "report.length": "Call length",
+  "report.family.none": "No family alert was sent",
+  "report.keen.silent": "Keen did not speak",
+  "report.done": "Done"
 }

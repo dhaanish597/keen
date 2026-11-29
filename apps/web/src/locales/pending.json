@@ -730,5 +730,15 @@
   "hi.pair.step.choose",
   "ta.pair.step.choose",
   "hi.pair.step.taar",
-  "ta.pair.step.taar"
+  "ta.pair.step.taar",
+  "hi.report.title",
+  "ta.report.title",
+  "hi.report.length",
+  "ta.report.length",
+  "hi.report.family.none",
+  "ta.report.family.none",
+  "hi.report.keen.silent",
+  "ta.report.keen.silent",
+  "hi.report.done",
+  "ta.report.done"
 ]
