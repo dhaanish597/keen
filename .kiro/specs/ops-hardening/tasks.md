@@ -25,6 +25,9 @@ deadline; leave a day to fix what they find.
   - [ ] 1.2 CSP in the browser
     - Extend the calm-accessibility sweep: fail on any console message mentioning Content Security
       Policy on every key route, in Chromium and WebKit, including the séance WebSocket
+    - Partly done (29 Nov 2026): `tests/e2e/support/csp.ts` (`watchCsp(page).assertNone(route)`) with its unit test
+      `scripts/test/e2e-csp.test.mjs`. Not ticked: `tests/e2e/a11y.spec.ts` and the Playwright config do not exist yet
+      (calm-accessibility 5.1); call `watchCsp` there on every key route, Chromium and WebKit, séance WebSocket included
     - Files: `tests/e2e/support/csp.ts`, `tests/e2e/a11y.spec.ts`
     - _Requirements: 1.5_
 
