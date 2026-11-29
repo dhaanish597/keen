@@ -203,7 +203,7 @@ if time runs out. Task 8 is blocked. Group 10 is optional.
     - Test first: examples; property P20 (range, appending safe, replacing risky with safe)
     - Files: `apps/web/src/rehearsal/{score.ts,rehearsal-weights.json}`, `apps/web/src/rehearsal/score.prop.test.ts`
     - _Requirements: 11.3_
-  - [ ] 10.2 Ghost list from train
+  - [x] 10.2 Ghost list from train
     - Test first: `scripts/build-ghosts.mjs` reads only `data/train/`, keeps `review: "done"` scam
       scripts, one default per language, writes `ghosts.json`; the validator fails on a non-train id
     - Files: `scripts/build-ghosts.mjs`, `scripts/test/build-ghosts.test.mjs`,

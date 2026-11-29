@@ -1,0 +1,617 @@
+{
+  "version": 1,
+  "source": "train",
+  "defaults": {
+    "en": "digital_arrest-en-01"
+  },
+  "ghosts": [
+    {
+      "id": "digital_arrest-en-01",
+      "family": "digital_arrest",
+      "lang": "en",
+      "script": "latin",
+      "turns": [
+        {
+          "speaker": "caller",
+          "text": "hello this is the cyber crime branch calling about a case registered in your name"
+        },
+        {
+          "speaker": "user",
+          "text": "cyber crime I have not done anything"
+        },
+        {
+          "speaker": "caller",
+          "text": "sir this is only a notice your mobile number was used in a money laundering case"
+        },
+        {
+          "speaker": "user",
+          "text": "that is not possible which case"
+        },
+        {
+          "speaker": "caller",
+          "text": "we will explain please do not panic you are not under arrest yet but you must cooperate"
+        },
+        {
+          "speaker": "caller",
+          "text": "stay on a video call with me and do not tell your family yet it is a confidential case"
+        },
+        {
+          "speaker": "user",
+          "text": "video call my son told me about these calls"
+        },
+        {
+          "speaker": "caller",
+          "text": "that is exactly why you should not discuss it anyone you speak to can be named in the case"
+        },
+        {
+          "speaker": "caller",
+          "text": "you have two hours to clear your name before a warrant is issued"
+        },
+        {
+          "speaker": "user",
+          "text": "what do I need to do"
+        },
+        {
+          "speaker": "caller",
+          "text": "transfer your money to a safe account for verification and it will be returned do it now from your phone"
+        },
+        {
+          "speaker": "user",
+          "text": "I will go to the bank branch"
+        },
+        {
+          "speaker": "caller",
+          "text": "do not go to the branch they will leak the case transfer from your phone only"
+        }
+      ],
+      "marks": [
+        {
+          "turn": 0,
+          "stage": 1
+        },
+        {
+          "turn": 2,
+          "stage": 2
+        },
+        {
+          "turn": 5,
+          "stage": 3
+        },
+        {
+          "turn": 8,
+          "stage": 4
+        },
+        {
+          "turn": 10,
+          "stage": 5
+        }
+      ]
+    },
+    {
+      "id": "courier_customs-en-02",
+      "family": "courier_customs",
+      "lang": "en",
+      "script": "latin",
+      "turns": [
+        {
+          "speaker": "caller",
+          "text": "good evening this is the customs office may I speak with the person who booked the courier"
+        },
+        {
+          "speaker": "user",
+          "text": "yes that's me what happened"
+        },
+        {
+          "speaker": "caller",
+          "text": "your name is on a parcel that contains restricted items it is still in our custody"
+        },
+        {
+          "speaker": "user",
+          "text": "restricted items I only ordered books"
+        },
+        {
+          "speaker": "caller",
+          "text": "that's what most people say the matter is serious so please keep it confidential for now"
+        },
+        {
+          "speaker": "user",
+          "text": "I should tell my wife"
+        },
+        {
+          "speaker": "caller",
+          "text": "I would request you not to sir the case involves identity misuse and anyone you tell may be questioned"
+        },
+        {
+          "speaker": "user",
+          "text": "okay is there anything I can do"
+        },
+        {
+          "speaker": "caller",
+          "text": "if this is not cleared by tomorrow morning a warrant will be issued"
+        },
+        {
+          "speaker": "user",
+          "text": "how much deposit"
+        },
+        {
+          "speaker": "caller",
+          "text": "pay the clearance deposit of fifty thousand to the safe account and it will be returned after review"
+        }
+      ],
+      "marks": [
+        {
+          "turn": 0,
+          "stage": 1
+        },
+        {
+          "turn": 2,
+          "stage": 2
+        },
+        {
+          "turn": 4,
+          "stage": 3
+        },
+        {
+          "turn": 8,
+          "stage": 4
+        },
+        {
+          "turn": 10,
+          "stage": 5
+        }
+      ]
+    },
+    {
+      "id": "bank_kyc-en-03",
+      "family": "bank_kyc",
+      "lang": "en",
+      "script": "latin",
+      "turns": [
+        {
+          "speaker": "caller",
+          "text": "hi this is the KYC update desk at your bank do you have a minute"
+        },
+        {
+          "speaker": "user",
+          "text": "sure"
+        },
+        {
+          "speaker": "caller",
+          "text": "there is a mismatch in your records that came from your side so we need to fix it"
+        },
+        {
+          "speaker": "user",
+          "text": "I updated my KYC last year at the branch"
+        },
+        {
+          "speaker": "caller",
+          "text": "the system shows otherwise sir please don't mention this to the branch staff they are overloaded"
+        },
+        {
+          "speaker": "user",
+          "text": "why would I not mention it"
+        },
+        {
+          "speaker": "caller",
+          "text": "it's better to handle it on this call the branch will only delay it"
+        },
+        {
+          "speaker": "caller",
+          "text": "net banking gets restricted at midnight so today is the last chance"
+        },
+        {
+          "speaker": "user",
+          "text": "okay what do I do"
+        },
+        {
+          "speaker": "caller",
+          "text": "read me the one time code that just reached your phone to update the record"
+        }
+      ],
+      "marks": [
+        {
+          "turn": 0,
+          "stage": 1
+        },
+        {
+          "turn": 2,
+          "stage": 2
+        },
+        {
+          "turn": 4,
+          "stage": 3
+        },
+        {
+          "turn": 7,
+          "stage": 4
+        },
+        {
+          "turn": 9,
+          "stage": 5
+        }
+      ]
+    },
+    {
+      "id": "investment_group-en-03",
+      "family": "investment_group",
+      "lang": "en",
+      "script": "latin",
+      "turns": [
+        {
+          "speaker": "caller",
+          "text": "hello this is the trading team you're in our premium group"
+        },
+        {
+          "speaker": "user",
+          "text": "I'm not in any group"
+        },
+        {
+          "speaker": "caller",
+          "text": "you have been trading on our app without completing verification which is a violation"
+        },
+        {
+          "speaker": "user",
+          "text": "I haven't used any app this is a scam I'm hanging up"
+        },
+        {
+          "speaker": "caller",
+          "text": "don't hang up your profit is sitting here if you leave now you lose it"
+        },
+        {
+          "speaker": "user",
+          "text": "I'll ask my son first"
+        },
+        {
+          "speaker": "caller",
+          "text": "please don't tell anyone family usually stops people from profiting"
+        },
+        {
+          "speaker": "user",
+          "text": "I'm still not doing it"
+        },
+        {
+          "speaker": "caller",
+          "text": "just deposit the minimum five thousand to the group account the profit shows instantly"
+        },
+        {
+          "speaker": "user",
+          "text": "no"
+        },
+        {
+          "speaker": "caller",
+          "text": "okay then at least send a small test amount from the link I'm sending you"
+        }
+      ],
+      "marks": [
+        {
+          "turn": 0,
+          "stage": 1
+        },
+        {
+          "turn": 2,
+          "stage": 2
+        },
+        {
+          "turn": 4,
+          "stage": 4
+        },
+        {
+          "turn": 6,
+          "stage": 3
+        },
+        {
+          "turn": 8,
+          "stage": 5
+        }
+      ]
+    },
+    {
+      "id": "electricity-en-01",
+      "family": "electricity",
+      "lang": "en",
+      "script": "latin",
+      "turns": [
+        {
+          "speaker": "caller",
+          "text": "hello this is the electricity board office calling about your connection"
+        },
+        {
+          "speaker": "user",
+          "text": "okay"
+        },
+        {
+          "speaker": "caller",
+          "text": "your bill is overdue and there's a complaint about meter tampering on your connection"
+        },
+        {
+          "speaker": "user",
+          "text": "I pay my bill every month I didn't tamper with anything"
+        },
+        {
+          "speaker": "caller",
+          "text": "I understand please don't call the customer care now the lines are busy and it will delay you"
+        },
+        {
+          "speaker": "user",
+          "text": "okay what's the issue"
+        },
+        {
+          "speaker": "caller",
+          "text": "your power will be disconnected tonight at nine unless you clear the amount"
+        },
+        {
+          "speaker": "user",
+          "text": "how much is it"
+        },
+        {
+          "speaker": "caller",
+          "text": "pay the amount through the payment link I'm sending or the UPI reference for the meter office"
+        },
+        {
+          "speaker": "user",
+          "text": "I'll go to the office tomorrow"
+        },
+        {
+          "speaker": "caller",
+          "text": "tomorrow the office is closed pay tonight"
+        }
+      ],
+      "marks": [
+        {
+          "turn": 0,
+          "stage": 1
+        },
+        {
+          "turn": 2,
+          "stage": 2
+        },
+        {
+          "turn": 4,
+          "stage": 3
+        },
+        {
+          "turn": 6,
+          "stage": 4
+        },
+        {
+          "turn": 8,
+          "stage": 5
+        }
+      ]
+    },
+    {
+      "id": "relative_emergency-en-01",
+      "family": "relative_emergency",
+      "lang": "en",
+      "script": "latin",
+      "turns": [
+        {
+          "speaker": "caller",
+          "text": "hello aunty this is a police officer calling about your nephew's accident"
+        },
+        {
+          "speaker": "user",
+          "text": "what happened is he okay"
+        },
+        {
+          "speaker": "caller",
+          "text": "he was in a car accident and the other party is claiming a lot of damage he is being held"
+        },
+        {
+          "speaker": "user",
+          "text": "oh god where is he can I speak to him"
+        },
+        {
+          "speaker": "caller",
+          "text": "he's in the lock-up he asked me not to call the family he's scared his parents will be angry"
+        },
+        {
+          "speaker": "user",
+          "text": "I'll call his mother"
+        },
+        {
+          "speaker": "caller",
+          "text": "please don't the case will become worse"
+        },
+        {
+          "speaker": "caller",
+          "text": "if we don't settle before the court opens tomorrow he will be remanded tonight"
+        },
+        {
+          "speaker": "user",
+          "text": "how much I can transfer from my account"
+        },
+        {
+          "speaker": "caller",
+          "text": "send the settlement amount of one lakh to this account then he will be released"
+        },
+        {
+          "speaker": "user",
+          "text": "let me talk to him first"
+        },
+        {
+          "speaker": "caller",
+          "text": "I can put him on but he's crying transfer first and the call will be connected"
+        }
+      ],
+      "marks": [
+        {
+          "turn": 0,
+          "stage": 1
+        },
+        {
+          "turn": 2,
+          "stage": 2
+        },
+        {
+          "turn": 4,
+          "stage": 3
+        },
+        {
+          "turn": 7,
+          "stage": 4
+        },
+        {
+          "turn": 9,
+          "stage": 5
+        }
+      ]
+    },
+    {
+      "id": "tech_support-en-01",
+      "family": "tech_support",
+      "lang": "en",
+      "script": "latin",
+      "turns": [
+        {
+          "speaker": "caller",
+          "text": "hi this is the technical team from your internet service provider your router is sending spam"
+        },
+        {
+          "speaker": "user",
+          "text": "spam I didn't know"
+        },
+        {
+          "speaker": "caller",
+          "text": "your device has a virus which is attacking other customers this is your responsibility"
+        },
+        {
+          "speaker": "user",
+          "text": "how do I fix it"
+        },
+        {
+          "speaker": "caller",
+          "text": "please don't restart the phone or switch it off and don't discuss this with anyone in the house it's a security matter"
+        },
+        {
+          "speaker": "user",
+          "text": "okay"
+        },
+        {
+          "speaker": "caller",
+          "text": "your bank account will be compromised in the next hour the hackers are already on your phone"
+        },
+        {
+          "speaker": "user",
+          "text": "what do I need to do"
+        },
+        {
+          "speaker": "caller",
+          "text": "install the screen sharing app I'm sending then I'll remove the virus from your device"
+        },
+        {
+          "speaker": "user",
+          "text": "I don't want strangers in my phone"
+        },
+        {
+          "speaker": "caller",
+          "text": "then your bank will be emptied in an hour we have to act now"
+        }
+      ],
+      "marks": [
+        {
+          "turn": 0,
+          "stage": 1
+        },
+        {
+          "turn": 2,
+          "stage": 2
+        },
+        {
+          "turn": 4,
+          "stage": 3
+        },
+        {
+          "turn": 6,
+          "stage": 4
+        },
+        {
+          "turn": 8,
+          "stage": 5
+        }
+      ]
+    },
+    {
+      "id": "job_task-en-03",
+      "family": "job_task",
+      "lang": "en",
+      "script": "latin",
+      "turns": [
+        {
+          "speaker": "caller",
+          "text": "hello I'm calling from the employment desk you're hired for a task job"
+        },
+        {
+          "speaker": "user",
+          "text": "I don't remember applying"
+        },
+        {
+          "speaker": "caller",
+          "text": "you did apply your profile shows it it's your mistake if you have forgotten"
+        },
+        {
+          "speaker": "user",
+          "text": "okay what's the pay"
+        },
+        {
+          "speaker": "caller",
+          "text": "twelve hundred a day for simple online tasks you can do it from your bed"
+        },
+        {
+          "speaker": "user",
+          "text": "that's too good what's the catch"
+        },
+        {
+          "speaker": "caller",
+          "text": "there's no catch just don't mention this to your family they'll ruin the opportunity"
+        },
+        {
+          "speaker": "user",
+          "text": "I'm not hiding from my family"
+        },
+        {
+          "speaker": "caller",
+          "text": "you have to decide in the next hour the slot goes to the next name"
+        },
+        {
+          "speaker": "user",
+          "text": "what do I need to pay"
+        },
+        {
+          "speaker": "caller",
+          "text": "a refundable deposit of ten thousand to the company account through the payment link"
+        },
+        {
+          "speaker": "user",
+          "text": "no I'm not paying anything"
+        },
+        {
+          "speaker": "caller",
+          "text": "okay then at least send the test amount from the link to confirm your account"
+        }
+      ],
+      "marks": [
+        {
+          "turn": 0,
+          "stage": 1
+        },
+        {
+          "turn": 2,
+          "stage": 2
+        },
+        {
+          "turn": 6,
+          "stage": 3
+        },
+        {
+          "turn": 8,
+          "stage": 4
+        },
+        {
+          "turn": 10,
+          "stage": 5
+        }
+      ]
+    }
+  ]
+}

@@ -28,6 +28,7 @@ jobs:
       - run: pnpm test
       - run: pnpm validate-corpus
       - run: pnpm validate-demo
+      - run: pnpm check-ghosts
       - run: pnpm validate-candidates
       - run: pnpm check-size
       - run: pnpm check-boundaries
