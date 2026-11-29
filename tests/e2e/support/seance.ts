@@ -1,36 +1,9 @@
 // Séance end to end: a real Worker (wrangler dev, local D1 and Durable Objects) behind the Vite
 // proxy. One page plays the station (a socket opened from the page, so the Origin check passes),
 // another is the demo guardian in a second tab. Nothing here is mocked except that no model is called.
-import { spawn, type ChildProcess } from "node:child_process";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 import { expect, type APIRequestContext, type BrowserContext, type Page } from "@playwright/test";
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
-const WORKER = "http://127.0.0.1:8787";
-let child: ChildProcess | null = null;
-async function healthy(): Promise<boolean> {
-  try {
-    return (await fetch(`${WORKER}/api/health`, { signal: AbortSignal.timeout(1500) })).ok;
-  } catch {
-    return false;
-  }
-}
-/** Uses a Worker already on :8787, or starts one and waits for it. */
-export async function ensureWorker(): Promise<void> {
-  if (await healthy()) return;
-  child = spawn(resolve(ROOT, "apps/worker/node_modules/.bin/wrangler"), ["dev", "--port", "8787", "--ip", "127.0.0.1"], {
-    cwd: resolve(ROOT, "apps/worker"), stdio: "ignore", detached: false,
-  });
-  for (let i = 0; i < 90; i += 1) {
-    if (await healthy()) return;
-    await new Promise((r) => setTimeout(r, 1000));
-  }
-  throw new Error("the local Worker did not start on :8787");
-}
-export function stopWorker(): void {
-  child?.kill();
-  child = null;
-}
+// The Worker is shared between spec files and started once; see support/worker.ts.
+export { ensureWorker, stopWorker } from "./worker";
 export type Demo = Readonly<{ sessionId: string; stationToken: string; path: string; hash: string }>;
 const fakeIp = (): string => `10.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}.${1 + Math.floor(Math.random() * 250)}`;
 /** `POST /api/sessions` in demo mode, from a random address so the daily limit never blocks a rerun. */

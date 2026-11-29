@@ -3,13 +3,6 @@ import { LabResponseSchema, type LabResponse } from "@keen/engine";
 export type FetchLabResult =
   | Readonly<{ ok: true; lab: LabResponse }>
   | Readonly<{ ok: false; reason: "busy" | "down" }>;
-async function readJson(response: Response): Promise<unknown> {
-  try {
-    return await response.json();
-  } catch {
-    return null;
-  }
-}
 export async function fetchLab(fetchFn: typeof fetch): Promise<FetchLabResult> {
   let response: Response;
   try {
@@ -19,6 +12,6 @@ export async function fetchLab(fetchFn: typeof fetch): Promise<FetchLabResult> {
   }
   if (response.status === 429) return { ok: false, reason: "busy" };
   if (!response.ok) return { ok: false, reason: "down" };
-  const parsed = LabResponseSchema.safeParse(await readJson(response));
+  const parsed = LabResponseSchema.safeParse(await response.json().catch(() => null));
   return parsed.success ? { ok: true, lab: parsed.data } : { ok: false, reason: "down" };
 }

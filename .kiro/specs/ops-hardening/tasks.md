@@ -152,7 +152,7 @@ deadline; leave a day to fix what they find.
       `LabResponseSchema` and maps 429 and failures
     - Files: `apps/web/src/lab/{lab-view,lab-client}.ts`, tests
     - _Requirements: 11.1, 11.4_
-  - [ ] 8.2 `LabPage`, route and E2E
+  - [x] 8.2 `LabPage`, route and E2E
     - Test first: one fetch on mount, Refresh only, no polling (fake timers), messages for 429,
       failure and empty; table caption and scopes; route `lab`; locale keys in all three files;
       `tests/e2e/lab.spec.ts` with axe in both modes
