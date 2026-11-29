@@ -16,27 +16,9 @@ export const CUT_IN_TEXT: Readonly<Record<LangCode, string>> = {
 export function isLangCode(value: string): value is LangCode {
   return LANGS.some((lang) => lang.code === value);
 }
-
-export const RECOGNIZER_TIMING = {
-  restartDelayMs: 250,
-  afterErrorDelayMs: 1_500,
-  errorMemoryMs: 3_000,
-  dedupeWindowMs: 10_000,
-  dedupeKeep: 5,
-} as const;
-
-export const ECHO_SETTINGS = {
-  graceMs: 1_500,
-  overlapThreshold: 0.5,
-  minOverlapWords: 3,
-} as const;
-
-// Chrome sometimes never fires utterance.onend; resume recognition anyway.
-export const SPEECH_FALLBACK_MS = 20_000;
-
-export const FATAL_RECOGNITION_ERRORS: readonly string[] = [
-  "not-allowed",
-  "service-not-allowed",
-  "audio-capture",
-  "language-not-supported",
-];
+export {
+  ECHO_SETTINGS,
+  FATAL_RECOGNITION_ERRORS,
+  RECOGNIZER_TIMING,
+  SPEECH_FALLBACK_MS,
+} from "../station/config.ts";

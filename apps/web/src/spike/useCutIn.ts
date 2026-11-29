@@ -1,9 +1,9 @@
 import { useCallback, useState, type RefObject } from "react";
 import { CUT_IN_TEXT, SPEECH_FALLBACK_MS, type LangCode } from "./config.ts";
-import { speakOnce } from "./speak.ts";
-import type { SpeechActivity } from "./speech-activity.ts";
+import { speakOnce } from "../station/speech/speak.ts";
+import type { SpeechActivity } from "../station/speech/speech-activity.ts";
 import type { LogApi } from "./useLog.ts";
-import { describeVoice, pickVoice } from "./voices.ts";
+import { describeVoice, pickVoice } from "../station/speech/voices.ts";
 
 export interface CutInApi {
   readonly speaking: boolean;

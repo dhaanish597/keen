@@ -1,4 +1,4 @@
-import { FATAL_RECOGNITION_ERRORS, RECOGNIZER_TIMING } from "./config.ts";
+import { FATAL_RECOGNITION_ERRORS, RECOGNIZER_TIMING } from "../config.ts";
 import { isDuplicateFinal, rememberFinal, type RecentFinal } from "./dedupe.ts";
 
 export type RecognizerState = "stopped" | "listening" | "paused";

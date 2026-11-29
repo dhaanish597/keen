@@ -1,8 +1,8 @@
 import { ECHO_SETTINGS } from "./config.ts";
-import { classifyEcho, echoFlags } from "./echo.ts";
+import { classifyEcho, echoFlags } from "../station/speech/echo.ts";
 import type { LogEntry } from "./log.ts";
-import type { RecognizerEvent, RecognizerState } from "./recognizer.ts";
-import type { SpeechActivity } from "./speech-activity.ts";
+import type { RecognizerEvent, RecognizerState } from "../station/speech/recognizer.ts";
+import type { SpeechActivity } from "../station/speech/speech-activity.ts";
 
 export type NewEntry = Omit<LogEntry, "id" | "elapsedMs">;
 

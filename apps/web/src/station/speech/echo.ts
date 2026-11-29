@@ -58,3 +58,10 @@ export function echoFlags(verdict: EchoVerdict): readonly string[] {
   }
   return flags;
 }
+/**
+ * Live-station 4.5: drop a final captured while the station spoke, or one that repeats
+ * the line just spoken. A caller's words shortly after speech with low overlap stay.
+ */
+export function shouldDropFinal(verdict: EchoVerdict): boolean {
+  return verdict.duringSpeech || verdict.overlapFlag;
+}

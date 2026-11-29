@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { INITIAL_VIEW, eventToEntry, reduceView } from "./events.ts";
-import { IDLE_SPEECH } from "./speech-activity.ts";
+import { IDLE_SPEECH } from "../station/speech/speech-activity.ts";
 
 describe("eventToEntry", () => {
   it("logs a clean final with its confidence and no flags", () => {

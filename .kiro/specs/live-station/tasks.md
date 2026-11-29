@@ -36,7 +36,7 @@ operator lines (4.3 falls back to `speechSynthesis`) before cutting anything els
     - _Requirements: 1.3, 2.2_
 
 - [ ] 2. Speech
-  - [ ] 2.1 Port the recogniser
+  - [x] 2.1 Port the recogniser
     - Move `recognizer`, `dedupe`, `echo`, `speak`, `voices` and their tests from `spike/` to
       `station/speech/`; the spike imports from the new place. Test first: `shouldDropFinal`
       drops during-speech and high-overlap finals, keeps a short-after final with low overlap

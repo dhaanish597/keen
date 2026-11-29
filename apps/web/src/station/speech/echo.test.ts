@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classifyEcho, echoFlags, wordOverlap } from "./echo.ts";
+import { classifyEcho, echoFlags, shouldDropFinal, wordOverlap } from "./echo.ts";
 
 const CUT_IN = "This is Keen, the operator. This call may be a scam. Please do not share any numbers.";
 const BASE = { cutInText: CUT_IN, graceMs: 1_500, overlapThreshold: 0.5, minOverlapWords: 3 } as const;
@@ -71,5 +71,29 @@ describe("echoFlags", () => {
   it("is empty for a clean final", () => {
     const verdict = classifyEcho({ ...BASE, ...idle, text: "hello there friend", at: 0, lastEndAt: null });
     expect(echoFlags(verdict)).toEqual([]);
+  });
+});
+
+describe("shouldDropFinal (live-station 4.5)", () => {
+  const verdict = (over: Partial<Parameters<typeof classifyEcho>[0]>) =>
+    classifyEcho({ ...BASE, ...idle, text: "please send the money now", at: 10_000, ...over });
+
+  it("drops a final captured while the station was speaking", () => {
+    expect(shouldDropFinal(verdict({ speaking: true, text: "hello there" }))).toBe(true);
+  });
+  it("drops a final with at least 3 words of which at least 50% were just spoken", () => {
+    expect(shouldDropFinal(verdict({ text: "this call may be a scam" }))).toBe(true);
+    expect(shouldDropFinal(verdict({ text: "this call may be fine today" }))).toBe(true);
+  });
+  it("keeps a short-after final with low overlap, because it may be the caller", () => {
+    const v = verdict({ lastEndAt: 9_000, text: "you must send the money now" });
+    expect(v.shortlyAfterSpeech).toBe(true);
+    expect(shouldDropFinal(v)).toBe(false);
+  });
+  it("keeps a short final even if every word was spoken, because it has fewer than 3 words", () => {
+    expect(shouldDropFinal(verdict({ text: "this call" }))).toBe(false);
+  });
+  it("keeps ordinary caller speech when the station is idle", () => {
+    expect(shouldDropFinal(verdict({}))).toBe(false);
   });
 });

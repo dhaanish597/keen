@@ -2,7 +2,7 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import type { LangCode } from "./config.ts";
 import { buildReport } from "./log.ts";
 import { settingsLines } from "./report-settings.ts";
-import { IDLE_SPEECH, type SpeechActivity } from "./speech-activity.ts";
+import { IDLE_SPEECH, type SpeechActivity } from "../station/speech/speech-activity.ts";
 import { createToneEngine } from "./tone.ts";
 import { useChecklist } from "./useChecklist.ts";
 import { useCopyLog } from "./useCopyLog.ts";
@@ -11,7 +11,7 @@ import { useLog } from "./useLog.ts";
 import { useRecognition } from "./useRecognition.ts";
 import { useVoices } from "./useVoices.ts";
 import { useWakeLock } from "./useWakeLock.ts";
-import { voicesForLang } from "./voices.ts";
+import { voicesForLang } from "../station/speech/voices.ts";
 
 /** Wires every spike hook together so SpikePage only renders. */
 export function useSpikeSession() {

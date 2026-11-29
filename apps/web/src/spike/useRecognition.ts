@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { INITIAL_VIEW, eventToEntry, reduceView, type RecognitionView } from "./events.ts";
-import { createRecognizer, getRecognitionCtor, type Recognizer, type RecognizerEvent } from "./recognizer.ts";
-import type { SpeechActivity } from "./speech-activity.ts";
+import { createRecognizer, getRecognitionCtor, type Recognizer, type RecognizerEvent } from "../station/speech/recognizer.ts";
+import type { SpeechActivity } from "../station/speech/speech-activity.ts";
 import type { LogApi } from "./useLog.ts";
 
 export interface RecognitionApi {
