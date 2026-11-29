@@ -76,7 +76,7 @@ line then plays instead.
     - Files: `apps/web/src/keen/{sequence,keen-flags}.ts`, `apps/web/src/station/core/station-step.ts`,
       `apps/web/src/keen/sequence.prop.test.ts`
     - _Requirements: 1.1, 1.2, 4.1, 4.2, 4.3, 4.4, 4.5_
-  - [ ] 5.2 Station card wiring
+  - [x] 5.2 Station card wiring
     - Test first: rite line variant, other panels hidden except the help footer, Hang up now swaps
       the headline and speaks once, close records `closed` and keeps the stage-5 border
     - Files: `apps/web/src/station/ui/StationScreen.tsx`, `apps/web/src/keen/StationKeen.tsx`, test

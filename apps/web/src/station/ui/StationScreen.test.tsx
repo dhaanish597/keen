@@ -128,3 +128,34 @@ describe("cut-in and family text (R8)", () => {
     expect(screen.getByText("hello caller")).toBeDefined();
   });
 });
+describe("hang-up prompt and the keen card (R9, the-keen R2.5, R3.5)", () => {
+  it("shows one hang-up prompt however many requests came, over the meter", () => {
+    show({ view: view({ displayedStage: 3, hangupPrompt: true }) });
+    expect(screen.getAllByRole("alertdialog")).toHaveLength(1);
+    expect(screen.getByRole("alertdialog", { name: "Please hang up now." })).toBeDefined();
+    expect(screen.getByText(/Told to keep it secret/)).toBeDefined();
+  });
+  it("shows only the keen card and the help footer while the card is open", () => {
+    show({ view: view({ displayedStage: 5, keen: { fired: true, closed: false } }, { transcript: ["hello caller"] }) });
+    expect(screen.getByRole("alertdialog", { name: "This sounds like a scam." })).toBeDefined();
+    expect(screen.queryByText("hello caller")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Stop listening" })).toBeNull();
+    expect(screen.queryByTestId("meter-live")).toBeNull();
+    expect(screen.getByRole("link", { name: /1930/ }).getAttribute("href")).toBe("tel:1930");
+  });
+  it("uses the secret-word rite only when the family set one", () => {
+    const open = view({ displayedStage: 5, keen: { fired: true, closed: false } });
+    show({ view: open, hasSecret: true });
+    expect(screen.getByText("Ask the caller for our family's secret word.")).toBeDefined();
+  });
+  it("swaps the card headline when Hang up now arrives, with no second dialog", () => {
+    show({ view: view({ displayedStage: 5, keenHangup: true, keen: { fired: true, closed: false } }) });
+    expect(screen.getAllByRole("alertdialog")).toHaveLength(1);
+    expect(screen.getByRole("alertdialog", { name: "Please hang up now." })).toBeDefined();
+  });
+  it("keeps the stage-5 plain label after the card is closed", () => {
+    show({ view: view({ displayedStage: 5, keen: { fired: true, closed: true } }) });
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(screen.getByTestId("meter-live").textContent).toContain("Asking for money or codes");
+  });
+});

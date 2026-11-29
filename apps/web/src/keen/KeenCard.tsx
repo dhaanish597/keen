@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { useI18n } from "../i18n/I18nProvider.tsx";
 import { useReducedMotion } from "../hooks/useReducedMotion.ts";
 import { HoldAction, KEEN_ACTION_MIN_PX } from "./HoldAction.tsx";
@@ -14,6 +14,8 @@ export type KeenCardProps = Readonly<{
   secondaryLabelKey?: string;
   action: Readonly<{ labelKey: string; kind: "hold_close" | "press"; onActivate: () => void }>;
   onClose: () => void;
+  /** Official help stays in reach on the station: the help footer. */
+  footer?: ReactNode;
 }>;
 
 /** Moves focus into the card on open and gives it back to the opener on close. */
@@ -57,7 +59,7 @@ function CardText(props: Pick<KeenCardProps, "headlineKey" | "lineKeys" | "param
 
 /** The stage-5 mourning card: three lines and one action. Only a 2 s hold closes it (P34). */
 export function KeenCard(props: KeenCardProps) {
-  const { action, onClose } = props;
+  const { action, onClose, footer } = props;
   const reduced = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   const id = useId();
@@ -87,6 +89,7 @@ export function KeenCard(props: KeenCardProps) {
           primary={!pressMode}
         />
       </div>
+      {footer ?? null}
     </div>
   );
 }

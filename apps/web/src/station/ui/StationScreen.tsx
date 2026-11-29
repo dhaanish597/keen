@@ -1,7 +1,10 @@
 import type { ReactNode } from "react";
+import { keenCardOpen } from "../../keen/keen-flags.ts";
+import { StationKeen } from "../../keen/StationKeen.tsx";
 import { useI18n } from "../../i18n/I18nProvider.tsx";
 import type { StationViewState } from "../station-controller.ts";
 import type { StationView } from "../runtime.ts";
+import { HangupPrompt } from "./HangupPrompt.tsx";
 import { DegradedBadge } from "./DegradedBadge.tsx";
 import { Meter } from "./Meter.tsx";
 import { RiteCard } from "./RiteCard.tsx";
@@ -86,10 +89,19 @@ function Panels(props: StationScreenProps): ReactNode {
 export function StationScreen(props: StationScreenProps) {
   const { t } = useI18n();
   const { view } = props;
+  const { station } = view;
+  const keenOpen = keenCardOpen(station.keen);
   return (
-    <StationFrame>
-      <h1 className="font-heading text-[32px] font-semibold">{t("station.app")}</h1>
-      <Panels {...props} />
+    <StationFrame footer={!keenOpen}>
+      {keenOpen ? (
+        <StationKeen hasSecret={props.hasSecret} hangupRequested={station.keenHangup} onClose={props.onCloseKeen} />
+      ) : (
+        <>
+          <h1 className="font-heading text-[32px] font-semibold">{t("station.app")}</h1>
+          <Panels {...props} />
+          {station.hangupPrompt ? <HangupPrompt onDismiss={props.onDismissHangup} /> : null}
+        </>
+      )}
       <p data-testid="announce" aria-live="polite" className="sr-only">
         {view.announce ? t(view.announce) : ""}
       </p>
