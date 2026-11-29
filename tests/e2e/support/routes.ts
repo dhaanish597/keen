@@ -28,6 +28,8 @@ export const KEY_ROUTES: readonly KeyRoute[] = [
   { name: "graveyard", scope: "viewer", minTarget: 44, open: simple("/graveyard") },
   { name: "lab", scope: "viewer", minTarget: 44, open: simple("/lab") },
   { name: "rehearsal", scope: "viewer", minTarget: 44, open: simple("/rehearsal") },
+  // The guardian's first screen, usually opened on a phone from a link or a QR code (no code in the address: the standby form).
+  { name: "pair", scope: "viewer", minTarget: 44, open: simple("/pair") },
   { name: "seance", scope: "viewer", minTarget: 44, open: async (page, request) => {
     const demo = await createDemo(request);
     await page.goto(`${demo.path}${demo.hash}`);

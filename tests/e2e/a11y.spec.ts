@@ -7,11 +7,14 @@ import { watchCsp } from "./support/csp";
 import { focusHiddenBySticky, holdKey, tabTo } from "./support/keyboard";
 import { describeRegions, politeRegions, watchPoliteRegions } from "./support/live-region";
 import { unmarkedEnglish } from "./support/language";
+import { answerAnalyze, fromRandomClient, prepareReplayContext } from "./support/replay";
+import { playReplayToKeen } from "./support/replay-keen";
 import { KEY_ROUTES } from "./support/routes";
 import { createDemo, openGuardian, openStation, stationSend, verdict } from "./support/seance";
 import { CALLER, mockService, prepareDevice, say } from "./support/station";
 import { answerAnalyzeLexiconOnly, keepHttpOnLocalhost, seedScopes } from "./support/server";
 import { overflowCulprits, overflowX, runningAnimations, smallTargets, zoomText } from "./support/targets";
+import { fullyInViewport } from "./support/touch";
 const MODES = [["night", false], ["day", true]] as const;
 test.describe("key routes: axe, targets, live region, mode, contrast pairs and CSP", () => {
   for (const route of KEY_ROUTES) {
@@ -233,4 +236,25 @@ test.describe("the keen card looks the same in both modes (R1.4)", () => {
     }
     expect(looks[1]).toBe(looks[0]);
   });
+});
+test.describe("Replay at stage 5 on a 360 px phone (the keen card)", () => {
+  for (const [mode, calm] of MODES) {
+    test(`${mode}: axe is clean, no sideways scroll, and the action is at least 64 px and fully on the screen`, async ({ page }, info) => {
+      test.skip(info.project.name !== "a11y-phone", "the 360 px phone project only");
+      await prepareReplayContext(page.context());
+      await page.context().addInitScript((on) => {
+        const settings = JSON.parse(localStorage.getItem("keen.settings") ?? "{}") as Record<string, unknown>;
+        localStorage.setItem("keen.settings", JSON.stringify({ ...settings, calm: on, forParent: on }));
+      }, calm);
+      await answerAnalyze(page);
+      await fromRandomClient(page, "**/api/sessions");
+      await playReplayToKeen(page, "click");
+      expect.soft(await page.locator("html").getAttribute("data-mode"), "the mode under test").toBe(calm ? "day" : "night");
+      expect.soft(await axeIssues(page), "axe on the keen card").toEqual([]);
+      expect.soft(await overflowX(page), (await overflowCulprits(page)).join("; ")).toBe(0);
+      const action = page.getByRole("alertdialog").getByRole("button").first();
+      expect.soft((await action.boundingBox())?.height ?? 0, "action height").toBeGreaterThanOrEqual(64);
+      expect.soft(await fullyInViewport(page, action), "action fully in the viewport").toBe(true);
+    });
+  }
 });
