@@ -71,7 +71,7 @@ guardian-switchboard depends on tasks 4.3 and 4.4 here.
       one repair, 429 cooldown, missing key, budget spent, grounding applied, no confidence filter
     - Files: `apps/worker/src/ai/router.ts`, `apps/worker/test/ai/router.test.ts`
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 5.3, 6.3_
-  - [ ] 4.2 Property P14 on the router
+  - [x] 4.2 Property P14 on the router
     - Generate outcome sequences (valid, broken JSON, wrong envelope, unknown enum, ungrounded,
       hang, 429, 5xx, throw) for both providers; assert `AnalyzeResponseSchema` accepts the result
       and `degraded` matches; also P10 at the router boundary (captured messages)
