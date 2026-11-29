@@ -9,19 +9,19 @@ Depends on: redaction-privacy (`redactWindow`, `escapeTranscript`) and scam-engi
 depends on the corpus split. Task 4.6 depends on guardian-switchboard task 2.2 (`verifyToken`);
 guardian-switchboard depends on tasks 4.3 and 4.4 here.
 
-- [ ] 1. Confirm providers and record facts
-  - [ ] 1.1 Record the 29 Nov Groq spike in docs/DECISIONS.md
+- [x] 1. Confirm providers and record facts
+  - [x] 1.1 Record the 29 Nov Groq spike in docs/DECISIONS.md (already recorded as D13; no new text)
     - Model ID `openai/gpt-oss-20b`, `response_format: json_object`, 685–1,163 ms, injection
       ignored, 1,000 requests/day and 8,000 tokens/minute from headers, observation date
     - File: `docs/DECISIONS.md`. Commit scope `docs`
     - _Requirements: 10.2_
-  - [ ] 1.2 Confirm the Workers AI model with one live call
+  - [x] 1.2 Confirm the Workers AI model with one live call
     - From `wrangler dev --remote`, call `@cf/openai/gpt-oss-20b` (the default, D13) with the
       spike window; only if it fails, try `@cf/zai-org/glm-4.7-flash`. Record ID, raw output shape
       (keys only, no text), latency, and whether `{ signal }` is honoured
     - File: `docs/DECISIONS.md`
     - _Requirements: 10.1_
-  - [ ] 1.3 Measure Groq token use and `reasoning_effort`
+  - [x] 1.3 Measure Groq token use and `reasoning_effort`
     - One live call with and one without `reasoning_effort: "low"`; record `usage` token counts
       and the resulting calls/minute under 8,000 TPM
     - File: `docs/DECISIONS.md`

@@ -239,3 +239,46 @@ Rejected: two cards, which drift apart.
 The guardian keen allows at most 3 phrases in 12 s, a first attack of at least 0.8 s, and no
 phrase whose end pitch is above its start pitch. A pure check enforces it (P35).
 Rejected: "no sirens" as a review-only rule.
+## D39. Workers AI model confirmed: `@cf/openai/gpt-oss-20b`
+On 29 Nov 2026, five live calls from `wrangler dev --remote` to `@cf/openai/gpt-oss-20b` with
+the draft extractor prompt (1,827 prompt tokens) and a 5-utterance English window. The preferred
+model answered, so `@cf/zai-org/glm-4.7-flash` was not tried.
+- Output shape (keys only): an OpenAI `chat.completion` object. The answer is
+  `choices[0].message.content` (a string, or `null` when generation stops early);
+  `choices[0].message.reasoning_content` holds the reasoning; `choices[0].finish_reason` and
+  `usage.{prompt_tokens, completion_tokens, total_tokens, neurons}` are present. There is no
+  top-level `response` field.
+- Reasoning control: `reasoning_effort: "low"` works. `reasoning: { effort: "low" }` is ignored.
+  With neither, `max_tokens: 1024` was spent on reasoning: `finish_reason: "length"`, `content:
+  null`, 7.6 s (and 44 s once).
+- Latency with `reasoning_effort: "low"`, `max_tokens: 1024`: 2,834 ms and 2,510 ms. That is at the
+  2.5 s per-provider budget, so Workers AI will sometimes time out and fall to lexicon-only.
+- `{ signal }` is honoured: a 50 ms `AbortSignal.timeout` rejected with `TimeoutError` after 50 ms.
+- Cost: 40 neurons per call at 2,078 tokens, so the free 10,000 neurons/day allows about 250
+  calls a day across all users.
+The Worker client sends `messages`, `temperature: 0`, `max_tokens: 1024`,
+`response_format: json_object` and `reasoning_effort: "low"`, and reads `message.content` only; a
+`null` content counts as a bad shape.
+Rejected: `@cf/zai-org/glm-4.7-flash` (not needed), and reading `reasoning_content` as a fallback
+(it is not the answer and may hold caller text).
+## D40. Groq token use and `reasoning_effort`
+On 29 Nov 2026, two live calls to Groq `openai/gpt-oss-20b` with the same prompt and window
+(1,856 prompt tokens, `response_format: json_object`, `max_completion_tokens: 1024`):
+| | default effort | `reasoning_effort: "low"` |
+|---|---|---|
+| completion tokens (reasoning) | 931 (715) | 256 (72) |
+| total tokens | 2,787 | 2,112 |
+| latency | 1,613 ms | 887 ms |
+| calls/minute under 8,000 tokens | about 2.9 | about 3.8 |
+Groq accepts `reasoning_effort`. Response headers again showed 1,000 requests/day and 8,000
+tokens/minute. At about 2,100 tokens a call, 8,000 tokens/minute serves under 4 calls a minute
+for all users together, so Workers AI will carry most live load.
+`low` missed CREDENTIAL_REQUEST on the OTP line (it reported only VERIFICATION_PRETEXT) where the
+default run found it, and the first prompt draft let the model report one signal per utterance.
+The prompt now says an utterance can carry several signals. Task 6.3 re-checks this. The
+station's own lexicon pass also covers OTP requests.
+Decision: send `reasoning_effort: "low"` and `max_completion_tokens: 768`. The prompt file is
+capped at 6,500 characters (about 1,900 tokens); a test fails if it grows. Shrinking it is the
+cheapest way to buy more Groq calls.
+Rejected: default effort (fewer calls, slower), and a prompt without examples (examples are
+required by the spec and are the main guard on output format).
