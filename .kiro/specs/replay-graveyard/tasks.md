@@ -13,7 +13,7 @@ task 5.1 (the demo séance); the-keen tasks 2.2 and 5.1 (card, station keen); ai
 
 **Blunt order:** 1.3, 2.1–2.4, 3, 4.1–4.4 are the judge path and come first; without them there is
 no demo. The Graveyard (5–7) is a Must but minimal; 5.3 (family guess) can ship as `unknown` only
-if time runs out. Task 8 is blocked. Group 10 is optional.
+if time runs out. Task 8 is dropped (D52). Group 10 is optional.
 
 - [x] 1. Foundations
   - [x] 1.1 Catalogue and decisions
@@ -186,7 +186,7 @@ if time runs out. Task 8 is blocked. Group 10 is optional.
       one tombstone with the CLI; log without values in docs/KIRO_LOG.md
     - _Requirements: 8.1, 9.3_
 
-- [ ] 8. (Blocked) Telegram taar from Replay
+- [~] 8. Telegram taar from Replay (dropped per D52: a practice call must never alarm a real family)
   - Needs an owner decision and a switchboard change: a demo session that names a station so its
     Telegram guardians load, and the practice key `taar.telegram.replay`. Test first: off by default,
     confirmation required, practice text only, never without a station credential
