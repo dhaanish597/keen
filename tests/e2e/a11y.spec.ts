@@ -1,0 +1,156 @@
+// The accessibility sweep (calm-accessibility 5.2): every key route at 360 x 740 and 1280 x 800, in night
+// and day mode, against the built app on a local Worker. The projects set the viewport (playwright.config.ts).
+import { expect, test, type Page } from "@playwright/test";
+import { axeIssues } from "./support/axe";
+import { pairProblems, shownPairs } from "./support/colours";
+import { watchCsp } from "./support/csp";
+import { holdKey, tabTo } from "./support/keyboard";
+import { describeRegions, politeRegions } from "./support/live-region";
+import { KEY_ROUTES } from "./support/routes";
+import { createDemo, openGuardian, openStation, stationSend, verdict } from "./support/seance";
+import { CALLER, mockService, prepareDevice, say } from "./support/station";
+import { answerAnalyzeLexiconOnly, keepHttpOnLocalhost, seedScopes } from "./support/server";
+import { overflowCulprits, overflowX, runningAnimations, smallTargets, zoomText } from "./support/targets";
+const MODES = [["night", false], ["day", true]] as const;
+/** Polite regions that a screen still owns besides the Announcer (a11y audit finding M1). */
+const LEGACY_REGIONS: Readonly<Record<string, number>> = { station: 2, seance: 2, lab: 1 };
+test.describe("key routes: axe, targets, live region, mode, contrast pairs and CSP", () => {
+  for (const route of KEY_ROUTES) {
+    for (const [mode, calm] of MODES) {
+      const webkit = !calm ? " @webkit" : ""; // night mode on every route is also the WebKit smoke
+      test(`${route.name} · ${mode}${webkit}`, async ({ page, request }, info) => {
+        if (info.project.name === "webkit") await keepHttpOnLocalhost(page);
+        const csp = watchCsp(page);
+        await seedScopes(page, { lang: "en", calm });
+        await route.open(page, request);
+        await page.waitForTimeout(450);
+        expect.soft(await axeIssues(page), "axe (wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa)").toEqual([]);
+        expect.soft(await smallTargets(page, route.minTarget), `targets of at least ${route.minTarget} px`).toEqual([]);
+        const regions = await politeRegions(page);
+        const announcers = regions.filter((r) => r.announcer);
+        expect.soft(announcers, "the one Announcer region, mounted at load").toHaveLength(1);
+        expect.soft(announcers[0]?.text ?? "", "and empty at first").toBe("");
+        // R6.1 wants no other polite region. These screens still carry their own (audit finding M1); the count
+        // is pinned so a new one cannot slip in, and goes to zero when they move to the Announcer.
+        const others = regions.filter((r) => !r.announcer);
+        expect.soft(others.length, `other polite regions: ${describeRegions(others)}`).toBe(LEGACY_REGIONS[route.name] ?? 0);
+        expect.soft(await page.locator("html").getAttribute("data-mode")).toBe(calm ? "day" : "night");
+        expect.soft(await page.locator("html").getAttribute("lang")).toBe("en");
+        expect.soft(await page.locator("[tabindex]").evaluateAll((els) => els.filter((e) => Number(e.getAttribute("tabindex")) > 0).length), "no positive tabindex").toBe(0);
+        expect.soft(pairProblems(await shownPairs(page)), "colour pairs in use").toEqual([]);
+        expect.soft(() => csp.assertNone(route.name)).not.toThrow();
+      });
+    }
+  }
+});
+test.describe("language, reduced motion and text zoom", () => {
+  for (const route of KEY_ROUTES) {
+    test(`${route.name}: <html lang> follows en, hi and ta, and the switch offers all three`, async ({ page, request }) => {
+      for (const lang of ["en", "hi", "ta"] as const) {
+        await page.context().clearCookies();
+        await page.addInitScript(() => localStorage.clear());
+        await seedScopes(page, { lang, calm: false });
+        await route.open(page, request);
+        await expect(page.locator("html")).toHaveAttribute("lang", lang);
+      }
+    });
+    test(`${route.name}: no animation runs under prefers-reduced-motion, and none in calm mode`, async ({ page, request }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await seedScopes(page, { lang: "en", calm: false });
+      await route.open(page, request);
+      await page.waitForTimeout(500);
+      expect(await runningAnimations(page), "reduced motion").toEqual([]);
+    });
+    test(`${route.name}: no sideways scroll at 200% text on a 360 px phone`, async ({ page, request }, info) => {
+      test.skip(info.project.name !== "a11y-phone", "the 360 px phone project only");
+      await seedScopes(page, { lang: "en", calm: false });
+      await route.open(page, request);
+      await zoomText(page, 2);
+      expect(await overflowX(page), `sideways scroll caused by: ${(await overflowCulprits(page)).join(" | ")}`).toBe(0);
+    });
+  }
+});
+
+/** What an alertdialog must be (R6.4 to R6.6): named, described, focus on its one action and kept inside, Escape does nothing. */
+async function expectAlertDialog(page: Page, name: RegExp | string): Promise<void> {
+  const dialog = page.getByRole("alertdialog", { name });
+  await expect(dialog).toBeVisible();
+  expect(await dialog.getAttribute("aria-describedby"), "has a description").toBeTruthy();
+  const inside = (): Promise<boolean> => dialog.evaluate((d) => d.contains(document.activeElement));
+  expect(await inside(), "focus starts inside").toBe(true);
+  expect(await page.evaluate(() => document.activeElement?.hasAttribute("data-keen-primary")), "focus is on its one action").toBe(true);
+  for (let i = 0; i < 6; i += 1) {
+    await page.keyboard.press(i % 2 === 0 ? "Tab" : "Shift+Tab");
+    expect(await inside(), `focus stays inside after key ${i + 1}`).toBe(true);
+  }
+  await page.keyboard.press("Escape");
+  await expect(dialog, "Escape does not close it").toBeVisible();
+  const announced = await page.locator("[data-announcer]").first().textContent();
+  expect(announced ?? "", "the dialog is announced by its role, not by the polite region").not.toMatch(/hang up|scam|sounds like/i);
+}
+/** Holding Space for 2 s closes it; a shorter hold does not (R5.3, R6.6, P34). */
+async function closeByKeyboardHold(page: Page, name: RegExp | string): Promise<void> {
+  const dialog = page.getByRole("alertdialog", { name });
+  await holdKey(page, "Space", 1_000);
+  await expect(dialog, "a 1 s hold does not close it").toBeVisible();
+  await holdKey(page, "Space", 2_500);
+  await expect(dialog, "a 2 s hold closes it").toHaveCount(0);
+}
+test.describe("dialogs: the hang-up prompt and the keen card", () => {
+  test("station: the hang-up prompt, then the keen card", async ({ page }) => {
+    await prepareDevice(page);
+    const service = await mockService(page);
+    await page.goto("/");
+    await page.getByRole("button", { name: "Start listening" }).click();
+    await service.ready();
+    await service.push({ type: "hangup_request", id: "r1" });
+    await expectAlertDialog(page, "Please hang up now.");
+    await closeByKeyboardHold(page, "Please hang up now.");
+    expect(await page.evaluate(() => document.activeElement?.tagName), "focus went back to a control, not the body").not.toBe("BODY");
+    for (const line of [...CALLER, "Now transfer the money to this safe account and tell me the OTP."]) await say(page, line);
+    await expectAlertDialog(page, /scam|sounds like/i);
+    await closeByKeyboardHold(page, /scam|sounds like/i);
+  });
+  test("séance: the keen card", async ({ context, request }) => {
+    const demo = await createDemo(request);
+    const station = await context.newPage();
+    await openStation(station, demo);
+    const guardian = await openGuardian(context, demo);
+    await stationSend(station, verdict(5, 90));
+    await expectAlertDialog(guardian, /sounds like a scam/i);
+  });
+});
+
+test.describe("the judge path, by keyboard alone", () => {
+  test("Replay, the family view in a second tab, Hang up now, and the station reacts", async ({ page, context }, info) => {
+    test.skip(info.project.name !== "a11y-desktop", "one run is enough; it plays a recorded call in real time");
+    test.setTimeout(150_000);
+    await seedScopes(page, { lang: "en", calm: false });
+    await answerAnalyzeLexiconOnly(page);
+    await page.goto("/replay");
+    await tabTo(page, page.locator("button[data-script]").first());
+    await page.keyboard.press("Enter");
+    const family = page.getByRole("button", { name: "Open the family view" });
+    await expect(family).toBeVisible();
+    await tabTo(page, family);
+    const popup = context.waitForEvent("page");
+    await page.keyboard.press("Enter");
+    const guardian = await popup;
+    await guardian.waitForLoadState();
+    const play = page.getByRole("button", { name: "Play", exact: true });
+    await expect(play).not.toHaveAttribute("aria-disabled", "true", { timeout: 30_000 });
+    await tabTo(page, page.getByRole("button", { name: /2/ }).first());
+    await page.keyboard.press("Enter");
+    await tabTo(page, play);
+    await page.keyboard.press("Enter");
+    const hangup = guardian.getByRole("button", { name: "Hang up now" });
+    await expect(hangup).toBeVisible({ timeout: 60_000 });
+    await expect(hangup).not.toHaveAttribute("aria-disabled", "true", { timeout: 60_000 });
+    await guardian.bringToFront();
+    await tabTo(guardian, hangup);
+    await guardian.keyboard.press("Enter");
+    await page.bringToFront();
+    await expectAlertDialog(page, "Please hang up now.");
+    await closeByKeyboardHold(page, "Please hang up now.");
+  });
+});

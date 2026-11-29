@@ -46,3 +46,29 @@ jobs:
             echo "::error::.kiro is ignored by .gitignore (Kiroween disqualification risk)"
             exit 1
           fi
+  e2e:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install Chromium and WebKit
+        run: pnpm exec playwright install --with-deps chromium webkit
+      # No repository secret: scripts/e2e-server.mjs gives the Worker a random session-link key for this run.
+      - name: Station, séance and accessibility end to end
+        run: pnpm test:e2e
+      - name: Upload the report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7

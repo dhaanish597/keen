@@ -22,12 +22,14 @@ deadline; leave a day to fix what they find.
     - Files: `apps/web/public/_headers`, `scripts/check-csp.mjs`, `scripts/test/check-csp.test.mjs`,
       `apps/web/vite.config.ts`, `package.json`, `.github/workflows/ci.yml`
     - _Requirements: 1.1, 1.2, 1.3, 1.4_
-  - [ ] 1.2 CSP in the browser
+  - [x] 1.2 CSP in the browser
     - Extend the calm-accessibility sweep: fail on any console message mentioning Content Security
       Policy on every key route, in Chromium and WebKit, including the séance WebSocket
-    - Partly done (29 Nov 2026): `tests/e2e/support/csp.ts` (`watchCsp(page).assertNone(route)`) with its unit test
-      `scripts/test/e2e-csp.test.mjs`. Not ticked: `tests/e2e/a11y.spec.ts` and the Playwright config do not exist yet
-      (calm-accessibility 5.1); call `watchCsp` there on every key route, Chromium and WebKit, séance WebSocket included
+    - Done (29 Nov 2026): `tests/e2e/support/csp.ts` (`watchCsp(page).assertNone(route)`) with its unit test
+      `scripts/test/e2e-csp.test.mjs`, now called by `tests/e2e/a11y.spec.ts` on every key route in Chromium (phone and
+      desktop) and WebKit (night mode), the séance WebSocket included, against the built app and its real `_headers`.
+      WebKit drops `upgrade-insecure-requests` from the document response because it upgrades http://localhost
+      subresources (`support/server.ts`); the rest of the CSP is the production one
     - Files: `tests/e2e/support/csp.ts`, `tests/e2e/a11y.spec.ts`
     - _Requirements: 1.5_
 

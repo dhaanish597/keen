@@ -87,7 +87,7 @@ out, ship Atkinson Next and the two Noto fallbacks only and record the cut in DE
     - _Requirements: 11.1, 11.2, 11.3, 11.4_
 
 - [ ] 5. E2E
-  - [ ] 5.1 Playwright config and helpers
+  - [x] 5.1 Playwright config and helpers
     - `playwright.config.ts` (Chromium at 360×740 and 1280×800, WebKit smoke on `/`), web server:
       `pnpm build`, local D1 migrations, `wrangler dev` with a random `LINK_HMAC_KEY` passed as a
       dev var per run (never a stored secret). Helpers for axe, targets, live regions, keyboard;
@@ -95,7 +95,7 @@ out, ship Atkinson Next and the two Noto fallbacks only and record the cut in DE
     - Files: `playwright.config.ts`, `tests/e2e/support/{axe,targets,live-region,keyboard,server}.ts`,
       `package.json`
     - _Requirements: 12.3_
-  - [ ] 5.2 Route sweep
+  - [x] 5.2 Route sweep
     - `tests/e2e/a11y.spec.ts` over the key routes that exist (skip others with a reason): axe with
       the WCAG 2.2 tags, targets, one live region, `lang` in en, hi and ta, no sideways scroll at
       200% zoom, no running animations under reduced motion, both dialogs on the station and the
@@ -103,7 +103,7 @@ out, ship Atkinson Next and the two Noto fallbacks only and record the cut in DE
       keyboard-only judge path
     - Files: `tests/e2e/a11y.spec.ts`
     - _Requirements: 1.3, 1.4, 3.4, 3.5, 4.1, 5.1, 5.2, 5.3, 5.4, 6.1, 6.4, 6.5, 6.6, 6.7, 7.1, 12.1, 12.2_
-  - [ ] 5.3 CI job
+  - [x] 5.3 CI job
     - Add job `e2e` (needs `check`) that installs Chromium and WebKit and runs `pnpm test:e2e`, with
       no repository secrets; upload the report on failure
     - Files: `.github/workflows/ci.yml`

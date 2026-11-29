@@ -11,6 +11,7 @@
     "build": "pnpm --filter @keen/web run build && pnpm --filter @keen/worker run build",
     "test": "pnpm run test:scripts && pnpm -r run test",
     "test:scripts": "vitest run --dir scripts/test",
+    "test:e2e": "playwright test",
     "validate-corpus": "node scripts/validate-corpus.mjs",
     "validate-demo": "node scripts/validate-demo.mjs",
     "graveyard": "node scripts/graveyard-admin.mjs",

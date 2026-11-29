@@ -23,7 +23,7 @@ export function Switchboard({ jacks, ring, still }: Props) {
         {jacks.slice(0, MAX_JACKS).map((jack) => {
           const ringing = ring !== null && jack.channel === "seance" && !jack.joined;
           return (
-            <li key={jack.gid} className="flex items-center gap-3 text-lg">
+            <li key={jack.gid} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-lg">
               <span
                 aria-hidden="true" data-jack="" {...(ringing ? { "data-ringing": "" } : {})}
                 className={`h-5 w-5 shrink-0 rounded-full border-2 border-current ${jack.joined ? "bg-lamp [[data-calm=true]_&]:bg-amber-deep" : "bg-transparent"}${ringing ? " seance-ring" : ""}`}

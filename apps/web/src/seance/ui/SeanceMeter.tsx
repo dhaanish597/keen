@@ -13,7 +13,7 @@ export function SeanceMeter({ stage }: Readonly<{ stage: Stage }>) {
         {STAGES.map((n) => {
           const reached = stage >= n;
           return (
-            <li key={n} className="flex items-center gap-3" data-reached={reached}>
+            <li key={n} className="flex flex-wrap items-center gap-x-3 gap-y-1" data-reached={reached}>
               <span aria-hidden="true" data-lamp="" className={`h-5 w-5 shrink-0 rounded-full border-2 border-current ${reached ? "bg-lamp [[data-calm=true]_&]:bg-amber-deep" : "bg-transparent"}`} />
               <span className="flex flex-col">
                 <span className="text-lg font-semibold">{t(`stage.${n}.plain`)}</span>
