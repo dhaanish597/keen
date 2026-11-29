@@ -15,9 +15,10 @@ export const INITIAL_SCHED: SchedState = { due: null, inFlight: false, sent: 0, 
 export function onRelease(s: SchedState, now: number): SchedState {
   return s.stopped ? s : { ...s, due: now + ANALYZE_DEBOUNCE_MS };
 }
-export function onTick(s: SchedState, now: number): Readonly<{ state: SchedState; send: boolean }> {
+/** `max` is a lower limit for a short run (Replay asks at most 8 times); a live station keeps `MAX_ANALYZE`. */
+export function onTick(s: SchedState, now: number, max: number = MAX_ANALYZE): Readonly<{ state: SchedState; send: boolean }> {
   const ready =
-    !s.stopped && !s.inFlight && s.due !== null && now >= s.due && s.sent < MAX_ANALYZE &&
+    !s.stopped && !s.inFlight && s.due !== null && now >= s.due && s.sent < max &&
     (s.pausedUntil === null || now >= s.pausedUntil);
   return ready ? { state: { ...s, due: null, inFlight: true, sent: s.sent + 1 }, send: true } : { state: s, send: false };
 }

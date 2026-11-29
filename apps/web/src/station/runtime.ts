@@ -1,11 +1,13 @@
 // The station's brain, with no React and no browser globals: it takes finals in and wires the
 // on-device pipeline (mask, local step, hold-back, window), the analyze scheduler, the room and
 // `stationStep` together. The browser adapters (speech, sound, recogniser) arrive as `effects`.
-import { initialState, type Lang, type SessionState, type StepResult, type Utterance } from "@keen/engine";
+import { initialState, type CallSummary, type Lang, type SessionState, type StepResult, type Utterance } from "@keen/engine";
 import { maskSecretWord } from "../private/mask.ts";
+import type { EngineTrace } from "../replay/trace.ts";
 import type { ClientEvent } from "../switchboard/client.ts";
-import { analyze, outcomeOf } from "./analyze/client.ts";
-import { INITIAL_SCHED, onRelease, onResult, onTick, type SchedState } from "./analyze/scheduler.ts";
+import { analyze, outcomeOf, type AnalyzeResult } from "./analyze/client.ts";
+import { EMPTY_LOG, logText, logVerdict, summarise, type CallLog } from "./call-log.ts";
+import { INITIAL_SCHED, onRelease, onResult, onTick, type AnalyzeOutcome, type SchedState } from "./analyze/scheduler.ts";
 import { clearSnapshot, loadSnapshot, saveSnapshot } from "./core/persist.ts";
 import { INITIAL_STATION, stationStep, type SpeechJob, type StationEffect, type StationEvent, type StationState } from "./core/station-step.ts";
 import type { Heard, SessionPort } from "./station-controller.ts";
@@ -23,6 +25,8 @@ export interface StationEffects {
   pauseRecognition(): void;
   resumeRecognition(): void;
 }
+/** What a call leaves behind when it ends: keys only, plus the token the tombstone is sent with. */
+export type CallEnd = Readonly<{ summary: CallSummary | null; token: string | null; lang: Lang }>;
 export type RuntimeDeps = Readonly<{
   now: () => number;
   lang: () => Lang;
@@ -32,6 +36,12 @@ export type RuntimeDeps = Readonly<{
   sessionStorage: Storage | null;
   effects: StationEffects;
   newId: () => string;
+  /** Replay: every step the engine ran and every analyze call, as the objects they returned. */
+  onTrace?: (trace: EngineTrace) => void;
+  /** Called once as a call that opened a session is cleared, before its memory is dropped. */
+  beforeClear?: (end: CallEnd) => void;
+  /** Analyze calls per session. A live station keeps the scheduler's own limit. */
+  maxAnalyze?: number;
 }>;
 export type StationView = Readonly<{
   station: StationState;
@@ -55,6 +65,11 @@ export interface StationRuntime {
 }
 
 const EMPTY_VIEW: StationView = { station: INITIAL_STATION, transcript: [], sessionOpen: false, announce: null };
+function analyzeTrace(at: number, ids: readonly string[], outcome: AnalyzeOutcome, result: AnalyzeResult): EngineTrace {
+  if (result.kind !== "ok") return { kind: "analyze", at, ids, result: outcome, provider: null, model: null, latencyMs: null, degraded: null };
+  const { provider, model, latencyMs, degraded } = result.response;
+  return { kind: "analyze", at, ids, result: outcome, provider, model, latencyMs, degraded };
+}
 const sameList = (a: readonly string[], b: readonly string[]): boolean => a.length === b.length && a.every((x, i) => x === b[i]);
 
 class Runtime implements StationRuntime {
@@ -75,6 +90,7 @@ class Runtime implements StationRuntime {
   private alerts: ReadonlyMap<string, ClientMessage> = new Map();
   private announce: string | null = null;
   private view: StationView = EMPTY_VIEW;
+  private log: CallLog = EMPTY_LOG;
 
   constructor(deps: RuntimeDeps) {
     this.deps = deps;
@@ -171,8 +187,10 @@ class Runtime implements StationRuntime {
     }
   }
 
-  private applyStep(result: StepResult): void {
+  private applyStep(result: StepResult, source: "local" | "candidates", ids: readonly string[]): void {
     this.engine = result.state;
+    this.log = logVerdict(this.log, result.verdict);
+    this.deps.onTrace?.({ kind: "step", at: this.deps.now(), ids, source, accepted: result.verdict.signals, verdict: result.verdict });
     this.dispatch({ kind: "verdict", verdict: result.verdict, events: result.events });
     this.sendVerdict(result);
   }
@@ -181,6 +199,7 @@ class Runtime implements StationRuntime {
     this.hold = out.state;
     for (const item of out.release) {
       this.released = pushReleased(this.released, [item]);
+      this.log = logText(this.log, item.text);
       this.deps.room.send(utteranceMessage(item));
       if (this.session !== null) this.sched = onRelease(this.sched, this.deps.now());
     }
@@ -200,28 +219,34 @@ class Runtime implements StationRuntime {
     if (generation !== this.generation) return;
     const outcome = outcomeOf(result);
     this.sched = onResult(this.sched, outcome, now());
+    const ids = sent.map((item) => item.id);
+    this.deps.onTrace?.(analyzeTrace(now(), ids, outcome, result));
     this.dispatch({ kind: "analyze", degraded: outcome !== "ok" });
-    if (result.kind === "ok") this.applyStep(candidateStep(this.engine, sent, result.response.signals, now(), lang()));
+    if (result.kind === "ok") this.applyStep(candidateStep(this.engine, sent, result.response.signals, now(), lang()), "candidates", ids);
   }
 
   onFinal(heard: Heard): void {
     this.seq += 1;
     const raw: Raw = { id: `u${this.seq}`, t: heard.at, text: maskSecretWord(heard.text, this.secret) };
     this.local = [...this.local, raw].slice(-6);
-    this.applyStep(localStep(this.engine, this.local, this.deps.now(), this.deps.lang()));
+    this.applyStep(localStep(this.engine, this.local, this.deps.now(), this.deps.lang()), "local", this.local.map((item) => item.id));
     this.release(holdOnFinal(this.hold, raw));
   }
 
   tick(): void {
     const now = this.deps.now();
     this.release(holdOnTimer(this.hold, now));
-    const due = onTick(this.sched, now);
+    const due = onTick(this.sched, now, this.deps.maxAnalyze);
     this.sched = due.state;
     if (due.send) void this.runAnalyze();
     this.dispatch({ kind: "tick" });
   }
 
   reset(): void {
+    if (this.session !== null) {
+      this.deps.beforeClear?.({ summary: summarise(this.log), token: this.session.token, lang: this.deps.lang() });
+    }
+    this.log = EMPTY_LOG;
     this.generation += 1;
     this.engine = initialState(this.deps.newId());
     this.local = [];

@@ -1,0 +1,62 @@
+// Replay's injection points on the station hook (replay-graveyard 1.3): a recogniser factory, the
+// trace and end-of-call hooks, and the analyze limit.
+import { act, cleanup, renderHook } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { AppProviders } from "../AppProviders.tsx";
+import type { EngineTrace } from "../replay/trace.ts";
+import { createSettingsStore } from "../settings/settings-store.ts";
+import type { CallEnd } from "./runtime.ts";
+import type { Recognizer, RecognizerEvent } from "./speech/recognizer.ts";
+import { fakeEffects, fakeRoom, memoryStorage } from "./test/fakes.ts";
+import { useStationRuntime } from "./useStationRuntime.ts";
+
+const LINES = ["Hello, this is officer Sharma from the Cyber Crime Branch.", "you must not tell anyone and do not tell your family about this call, stay on the line"];
+
+function setup() {
+  const store = createSettingsStore(memoryStorage());
+  let emit: (event: RecognizerEvent) => void = () => undefined;
+  const recognizer: Recognizer = { start: vi.fn(), stop: vi.fn(), pause: vi.fn(), resume: vi.fn() };
+  const traces: EngineTrace[] = [];
+  const ends: CallEnd[] = [];
+  const fetchFn = vi.fn(async () => new Response("{}", { status: 500 }));
+  const wrapper = ({ children }: { children: ReactNode }) => <AppProviders store={store}>{children}</AppProviders>;
+  const hook = renderHook(
+    () =>
+      useStationRuntime({
+        room: fakeRoom(), fetchFn: fetchFn as unknown as typeof fetch, effects: fakeEffects(), privateStore: null,
+        deps: { unlockAudio: async () => null, createWakeLock: () => ({ hold: async () => undefined, release: async () => undefined }) },
+        recognizer: (onEvent) => ((emit = onEvent), recognizer),
+        onTrace: (trace) => traces.push(trace),
+        beforeClear: (end) => ends.push(end),
+        limits: { maxAnalyze: 8 },
+      }),
+    { wrapper },
+  );
+  return { hook, recognizer, emit: (e: RecognizerEvent) => emit(e), traces, ends };
+}
+
+afterEach(cleanup);
+
+describe("useStationRuntime injection", () => {
+  it("listens through the injected recogniser and passes its finals through the real pipeline", async () => {
+    const { hook, recognizer, emit, traces } = setup();
+    await act(async () => hook.result.current.start());
+    expect(recognizer.start).toHaveBeenCalledWith("en-IN");
+    expect(hook.result.current.listening.phase).toBe("listening");
+    act(() => emit({ type: "final", text: LINES[0] ?? "", confidence: 1, at: 100 }));
+    expect(traces.some((t) => t.kind === "step" && t.source === "local")).toBe(true);
+    expect(hook.result.current.view.station.displayedStage).toBeGreaterThanOrEqual(1);
+  });
+
+  it("hands the summary to beforeClear when listening stops", async () => {
+    const { hook, emit, ends } = setup();
+    await act(async () => hook.result.current.start());
+    act(() => emit({ type: "final", text: LINES[0] ?? "", confidence: 1, at: 100 }));
+    act(() => emit({ type: "final", text: LINES[1] ?? "", confidence: 1, at: 200 }));
+    await act(async () => hook.result.current.stop());
+    expect(ends).toHaveLength(1);
+    expect(ends[0]?.token).toBe("tok-1");
+    expect(ends[0]?.summary?.maxStage).toBeGreaterThanOrEqual(3);
+  });
+});

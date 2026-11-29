@@ -11,10 +11,12 @@ import type { SoundSetting } from "../settings/settings-store.ts";
 import type { TFunction } from "../i18n/t.ts";
 import { createBrowserEffects } from "./effects.ts";
 import { EMPTY_MANIFEST, loadManifest, type VoiceManifest } from "./lines.ts";
+import type { EngineTrace } from "../replay/trace.ts";
 import { createRoom, type RoomConnection } from "./room.ts";
-import { createStationRuntime, type StationEffects, type StationRuntime, type StationView } from "./runtime.ts";
+import { createStationRuntime, type CallEnd, type StationEffects, type StationRuntime, type StationView } from "./runtime.ts";
 import type { StationDeps, StationViewState } from "./station-controller.ts";
-import type { SpeechActivity } from "./speech/speech-activity.ts";
+import type { Recognizer, RecognizerEvent } from "./speech/recognizer.ts";
+import { IDLE_SPEECH, type SpeechActivity } from "./speech/speech-activity.ts";
 import { useStation } from "./useStation.ts";
 
 const TICK_MS = 250;
@@ -25,6 +27,17 @@ export type UseStationRuntimeOptions = Readonly<{
   effects?: StationEffects;
   deps?: Partial<StationDeps>;
   privateStore?: PrivateStore | null;
+  /**
+   * Replay: a source with the recogniser's interface (a scripted call) instead of the microphone. Its
+   * finals skip the echo guard, which exists for microphones.
+   */
+  recognizer?: (onEvent: (event: RecognizerEvent) => void) => Recognizer;
+  /** Replay: every engine step and analyze call, for the "what the engine saw" panel. */
+  onTrace?: (trace: EngineTrace) => void;
+  /** Called once when a call that opened a session ends, before its memory is dropped. */
+  beforeClear?: (end: CallEnd) => void;
+  /** Replay asks the model at most 8 times; a live station keeps the scheduler's limit. */
+  limits?: Readonly<{ maxAnalyze: number }>;
 }>;
 export type UseStationRuntime = Readonly<{
   listening: StationViewState;
@@ -123,6 +136,7 @@ type Live = Readonly<{
 }>;
 
 function useCreated(options: UseStationRuntimeOptions, bridge: RefObject<Bridge>): StationRuntime {
+  const latest = useLatest(options);
   const { settings } = useSettings();
   const { t } = useI18n();
   const live: Live = { lang: useLatest(settings.lang), sound: useLatest(settings.sound), t: useLatest(t) };
@@ -133,6 +147,9 @@ function useCreated(options: UseStationRuntimeOptions, bridge: RefObject<Bridge>
     return createStationRuntime({
       now: () => Date.now(), lang: () => live.lang.current, room, fetchFn, effects, newId,
       sessionStorage: window.sessionStorage,
+      onTrace: (trace) => latest.current.onTrace?.(trace),
+      beforeClear: (end) => latest.current.beforeClear?.(end),
+      ...(options.limits ? { maxAnalyze: options.limits.maxAnalyze } : {}),
     });
     // One runtime per screen: its inputs are read through refs.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -144,7 +161,13 @@ export function useStationRuntime(options: UseStationRuntimeOptions = {}): UseSt
   const store = options.privateStore === undefined ? (opened?.available ? opened.store : null) : options.privateStore;
   const bridge = useRef<Bridge>({ pause: () => undefined, resume: () => undefined, speech: null, store, manifest: EMPTY_MANIFEST });
   const runtime = useCreated(options, bridge);
-  const station = useStation({ session: runtime.port, onFinal: runtime.onFinal.bind(runtime), onReset: runtime.reset.bind(runtime), ...(options.deps ? { deps: options.deps } : {}) });
+  const injected: Partial<StationDeps> = options.recognizer
+    ? { recognizerSupported: true, createRecognizer: options.recognizer, speech: () => IDLE_SPEECH }
+    : {};
+  const station = useStation({
+    session: runtime.port, onFinal: runtime.onFinal.bind(runtime), onReset: runtime.reset.bind(runtime),
+    deps: { ...injected, ...options.deps },
+  });
   useEffect(() => {
     bridge.current = { ...bridge.current, pause: station.pause, resume: station.resume, speech: station.speech, store };
   }, [station.pause, station.resume, station.speech, store]);

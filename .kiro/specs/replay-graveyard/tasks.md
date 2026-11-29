@@ -26,7 +26,7 @@ if time runs out. Task 8 is blocked. Group 10 is optional.
       Tamil drafts stay pending; P21 parity passes
     - Files: `apps/web/src/locales/{en,hi,ta,pending}.json`
     - _Requirements: 2.1, 2.2, 7.3, 10.2_
-  - [ ] 1.3 Station hooks for Replay (coordinate with the live-station lane)
+  - [x] 1.3 Station hooks for Replay (coordinate with the live-station lane)
     - Test first: `useStation` accepts an injected recogniser factory, `onTrace`, `beforeClear` and
       scheduler limits; defaults leave live behaviour unchanged; traces carry the objects `step` and
       the analyze client produced
@@ -152,7 +152,7 @@ if time runs out. Task 8 is blocked. Group 10 is optional.
     - Files: `apps/worker/src/routes/graveyard.ts`, `apps/worker/src/limits/policy.ts`,
       `apps/worker/src/app.ts`, `apps/worker/test/routes/graveyard.prop.test.ts`
     - _Requirements: 8.2, 8.3, 9.1, 9.2, 10.1_
-  - [ ] 6.5 Daily cleanup
+  - [x] 6.5 Daily cleanup
     - Test first: pending rows older than 30 days deleted, approved rows kept
     - Files: `apps/worker/src/limits/cleanup.ts`, `apps/worker/test/limits/cleanup.test.ts`
     - _Requirements: 8.4_

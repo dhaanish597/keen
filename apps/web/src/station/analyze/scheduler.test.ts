@@ -26,6 +26,13 @@ describe("analyze scheduler", () => {
     expect(due(s, 5_000).send).toBe(false);
     expect(due({ ...s, sent: MAX_ANALYZE - 1 }, 5_000).send).toBe(true);
   });
+  it("takes a lower limit for a short run, and the default stays 40", () => {
+    const s: SchedState = { ...INITIAL_SCHED, sent: 8, due: 0 };
+    expect(onTick(s, 5_000, 8).send).toBe(false);
+    expect(onTick({ ...s, sent: 7 }, 5_000, 8).send).toBe(true);
+    expect(onTick(s, 5_000).send).toBe(true);
+    expect(MAX_ANALYZE).toBe(40);
+  });
   it("pauses 60 s after a 429 and then sends what is waiting", () => {
     const flying = due(onRelease(INITIAL_SCHED, 0), ANALYZE_DEBOUNCE_MS).state;
     const limited = onResult(onRelease(flying, 2_000), "rate_limited", 3_000);
