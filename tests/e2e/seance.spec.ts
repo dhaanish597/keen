@@ -6,14 +6,15 @@ import { alert, createDemo, ensureWorker, openGuardian, openStation, say, statio
 test.describe.configure({ mode: "serial" });
 test.beforeAll(async () => { await ensureWorker(); });
 test.afterAll(() => { stopWorker(); });
-const settings = (calm: boolean): string => JSON.stringify({ consent: null, lang: "en", forParent: false, calm, sound: "off" });
+// The séance reads the viewer scope (calm-accessibility 1.2), not the station's keen.settings.
+const settings = (calm: boolean): string => JSON.stringify({ lang: "en", calm, sound: "off" });
 async function axeIssues(page: Page): Promise<string[]> {
   const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
   return result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`);
 }
 type Rig = Readonly<{ station: Page; guardian: Page; demo: Demo }>;
 async function rig(browserCtx: import("@playwright/test").BrowserContext, request: import("@playwright/test").APIRequestContext, calm: boolean): Promise<Rig> {
-  await browserCtx.addInitScript((value) => { if (window.localStorage.getItem("keen.settings") === null) window.localStorage.setItem("keen.settings", value); }, settings(calm));
+  await browserCtx.addInitScript((value) => { if (window.localStorage.getItem("keen.viewer") === null) window.localStorage.setItem("keen.viewer", value); }, settings(calm));
   const demo = await createDemo(request);
   const station = await browserCtx.newPage();
   await openStation(station, demo);

@@ -1,18 +1,22 @@
 import type { ReactNode } from "react";
 import { I18nProvider } from "./i18n/I18nProvider.tsx";
-import { SettingsProvider, useSettings } from "./settings/SettingsProvider.tsx";
+import { ScopeProvider } from "./settings/ScopeProvider.tsx";
+import { useSettings } from "./settings/SettingsProvider.tsx";
 import type { SettingsStore } from "./settings/settings-store.ts";
-
+import { ModeProvider } from "./theme/ModeProvider.tsx";
 function Localized({ children }: Readonly<{ children: ReactNode }>) {
   const { settings } = useSettings();
-  return <I18nProvider lang={settings.lang}>{children}</I18nProvider>;
+  return (
+    <I18nProvider lang={settings.lang}>
+      <ModeProvider>{children}</ModeProvider>
+    </I18nProvider>
+  );
 }
-
-/** Settings, then the language they choose: the context every screen needs. */
+/** The settings scope of this route, then the language and mode it chooses: the context every screen needs. */
 export function AppProviders(props: Readonly<{ store?: SettingsStore; children: ReactNode }>) {
   return (
-    <SettingsProvider {...(props.store ? { store: props.store } : {})}>
+    <ScopeProvider {...(props.store ? { store: props.store } : {})}>
       <Localized>{props.children}</Localized>
-    </SettingsProvider>
+    </ScopeProvider>
   );
 }
