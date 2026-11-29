@@ -32,7 +32,7 @@ out, ship Atkinson Next and the two Noto fallbacks only and record the cut in DE
       and missing storage, stays under 600 bytes; hand its hash to ops-hardening's `check-csp`
     - Files: `apps/web/index.html`, `apps/web/src/theme/boot.test.ts`
     - _Requirements: 1.1_
-  - [ ] 1.4 Motion plan
+  - [x] 1.4 Motion plan
     - Test first: property P54; `useReducedMotion` feeds the plan
     - Files: `apps/web/src/theme/motion.ts`, `apps/web/src/theme/motion.prop.test.ts`
     - _Requirements: 7.1, 7.2, 7.3_
