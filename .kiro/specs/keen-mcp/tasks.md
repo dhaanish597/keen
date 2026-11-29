@@ -66,7 +66,7 @@ the red-team run. Budget: about 1.5 days for one builder.
       position; manifest mismatch on a tampered fixture; no write (spy)
     - Files: `packages/mcp/src/tools/corpus-eval.ts`, `packages/mcp/test/corpus-eval.test.ts`
     - _Requirements: 4.1, 4.4, 4.5, 4.6, 4.7_
-  - [ ] 3.2 Line diff
+  - [x] 3.2 Line diff
     - Test first: insertions at start, middle and end, unchanged files, 400-line files; applying
       the diff reproduces the target
     - Files: `packages/mcp/src/diff.ts`, `packages/mcp/test/diff.test.ts`
