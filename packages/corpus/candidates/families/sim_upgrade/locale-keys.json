@@ -1,0 +1,17 @@
+{
+  "keys": {
+    "en": {
+      "family.sim_upgrade.label": "SIM upgrade call",
+      "family.sim_upgrade.hint": "This sounds like a call about your SIM. A real operator does not need a code or a payment on the call."
+    },
+    "hi": {
+      "family.sim_upgrade.label": "सिम अपग्रेड कॉल",
+      "family.sim_upgrade.hint": "यह आपके सिम के बारे में कॉल लगती है। असली ऑपरेटर को कॉल पर कोड या भुगतान नहीं चाहिए।"
+    },
+    "ta": {
+      "family.sim_upgrade.label": "சிம் மேம்படுத்தல் அழைப்பு",
+      "family.sim_upgrade.hint": "இது உங்கள் சிம் பற்றிய அழைப்பு போல் தெரிகிறது. உண்மையான நிறுவனம் அழைப்பில் குறியீடோ பணமோ கேட்காது."
+    }
+  },
+  "pending": ["hi", "ta"]
+}

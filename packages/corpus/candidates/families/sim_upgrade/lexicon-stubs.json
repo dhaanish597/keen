@@ -1,0 +1,216 @@
+{
+  "family": "sim_upgrade",
+  "date": "2026-11-29",
+  "stubs": [
+    {
+      "type": "AUTHORITY_CLAIM",
+      "list": "en",
+      "phrase": "this is the mobile network support team",
+      "review": "pending",
+      "check": {
+        "accepted": true,
+        "issues": [],
+        "trainImpact": {
+          "turns": 0,
+          "scam": {
+            "turns": 0,
+            "scripts": 0
+          },
+          "benign": {
+            "turns": 0,
+            "scripts": 0
+          }
+        }
+      }
+    },
+    {
+      "type": "ACCUSATION",
+      "list": "en",
+      "phrase": "your SIM has been flagged for suspicious activity",
+      "review": "pending",
+      "check": {
+        "accepted": true,
+        "issues": [],
+        "trainImpact": {
+          "turns": 0,
+          "scam": {
+            "turns": 0,
+            "scripts": 0
+          },
+          "benign": {
+            "turns": 0,
+            "scripts": 0
+          }
+        }
+      }
+    },
+    {
+      "type": "URGENCY_THREAT",
+      "list": "en",
+      "phrase": "your SIM will be blocked today",
+      "review": "pending",
+      "check": {
+        "accepted": true,
+        "issues": [],
+        "trainImpact": {
+          "turns": 0,
+          "scam": {
+            "turns": 0,
+            "scripts": 0
+          },
+          "benign": {
+            "turns": 0,
+            "scripts": 0
+          }
+        }
+      }
+    },
+    {
+      "type": "CREDENTIAL_REQUEST",
+      "list": "en",
+      "phrase": "read out the code that comes by SMS to upgrade your SIM",
+      "review": "pending",
+      "check": {
+        "accepted": true,
+        "issues": [],
+        "trainImpact": {
+          "turns": 0,
+          "scam": {
+            "turns": 0,
+            "scripts": 0
+          },
+          "benign": {
+            "turns": 0,
+            "scripts": 0
+          }
+        }
+      }
+    },
+    {
+      "type": "PAYMENT_DEMAND",
+      "list": "en",
+      "phrase": "confirm the payment to complete the SIM upgrade",
+      "review": "pending",
+      "check": {
+        "accepted": true,
+        "issues": [],
+        "trainImpact": {
+          "turns": 0,
+          "scam": {
+            "turns": 0,
+            "scripts": 0
+          },
+          "benign": {
+            "turns": 0,
+            "scripts": 0
+          }
+        }
+      }
+    },
+    {
+      "type": "URGENCY_THREAT",
+      "list": "hinglish",
+      "phrase": "aapka SIM aaj hi block ho jayega",
+      "review": "pending",
+      "check": {
+        "accepted": true,
+        "issues": [],
+        "trainImpact": {
+          "turns": 0,
+          "scam": {
+            "turns": 0,
+            "scripts": 0
+          },
+          "benign": {
+            "turns": 0,
+            "scripts": 0
+          }
+        }
+      }
+    },
+    {
+      "type": "ACCUSATION",
+      "list": "hi",
+      "phrase": "आपका सिम संदिग्ध पाया गया है",
+      "review": "pending",
+      "check": {
+        "accepted": true,
+        "issues": [],
+        "trainImpact": {
+          "turns": 0,
+          "scam": {
+            "turns": 0,
+            "scripts": 0
+          },
+          "benign": {
+            "turns": 0,
+            "scripts": 0
+          }
+        }
+      }
+    },
+    {
+      "type": "CREDENTIAL_REQUEST",
+      "list": "hi",
+      "phrase": "एसएमएस से आया कोड बताइए",
+      "review": "pending",
+      "check": {
+        "accepted": true,
+        "issues": [],
+        "trainImpact": {
+          "turns": 0,
+          "scam": {
+            "turns": 0,
+            "scripts": 0
+          },
+          "benign": {
+            "turns": 0,
+            "scripts": 0
+          }
+        }
+      }
+    },
+    {
+      "type": "URGENCY_THREAT",
+      "list": "ta",
+      "phrase": "உங்கள் சிம் இன்றே முடக்கப்படும்",
+      "review": "pending",
+      "check": {
+        "accepted": true,
+        "issues": [],
+        "trainImpact": {
+          "turns": 0,
+          "scam": {
+            "turns": 0,
+            "scripts": 0
+          },
+          "benign": {
+            "turns": 0,
+            "scripts": 0
+          }
+        }
+      }
+    },
+    {
+      "type": "CREDENTIAL_REQUEST",
+      "list": "tanglish",
+      "phrase": "SMS la vara code ah sollunga",
+      "review": "pending",
+      "check": {
+        "accepted": true,
+        "issues": [],
+        "trainImpact": {
+          "turns": 0,
+          "scam": {
+            "turns": 0,
+            "scripts": 0
+          },
+          "benign": {
+            "turns": 0,
+            "scripts": 0
+          }
+        }
+      }
+    }
+  ]
+}
