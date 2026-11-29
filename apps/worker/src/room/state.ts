@@ -42,7 +42,7 @@ export type CloseTarget = "all" | Readonly<{ gid: string }> | Readonly<{ socket:
 export type Effect =
   | Readonly<{ kind: "send"; to: SendTarget; message: ServerMessage }>
   | Readonly<{ kind: "close"; to: CloseTarget; code: number }>
-  | Readonly<{ kind: "telegram_taar"; gid: string; chatId: number; alertId: string; stage: 3 | 4 | 5; lang: Lang }>
+  | Readonly<{ kind: "telegram_taar"; gid: string; chatId: number; alertId: string; stage: 1 | 2 | 3 | 4 | 5; lang: Lang }>
   | Readonly<{ kind: "set_alarm"; at: number | null }>
   | Readonly<{ kind: "delete_all" }>
   | Readonly<{ kind: "socket_stats"; socket: string; stats: SocketStats }>;

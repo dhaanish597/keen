@@ -92,9 +92,9 @@ The engine fires `taar` at risk ≥ 50 at any stage. The station clamps the aler
 ("Told to keep it secret") even if nobody asked for secrecy and the verdict says stage 1 or 2.
 
 ### Expected behaviour
-1. The taar the room sends over Telegram carries the stage of the room's latest verdict when that
-   stage is lower than the alert's (stage 1 or 2 keep their own plain labels `stage.1.plain` and
-   `stage.2.plain`). With no verdict yet, the alert's own stage is used.
+1. The taar the room sends over Telegram names the stage of the room's latest verdict while that
+   stage is 1 or 2, with its own plain label (`stage.1.plain`, `stage.2.plain`). From stage 3 up,
+   and when there is no verdict yet, the alert's own stage is used.
 2. The 60 s alert gate, trailing alerts, late-join crossings and the séance alert are unchanged:
    they still use the crossing stage (3, 4 or 5).
 3. The keen alert is unchanged.
@@ -113,7 +113,7 @@ every taar from the clamped stage).
 |---|---|---|
 | P18b | For any sequence of room events after a failed `deleteAll()` (connects, messages, RPC calls, alarms that fail zero or more times), no guardian socket is accepted and no `transcript` is read until a delete succeeds; after the first successful delete storage holds no key | R15.1, R15.2 |
 | P24b | For any split of a run of 6 or more digits across 2 or 3 consecutive utterances (generator `splitWindow` from the engine's redaction tests), no séance-bound `utterance` message and no stored line holds the completed run, and each is a fixed point of `redactWindow` against the lines before it | safety-privacy Data 1 |
-| P27b | A taar's text for any verdict stage and alert stage names the verdict's stage when it is lower than the alert's | R11.1 |
+| P27b | For any verdict stage and alert stage, the Telegram taar names the verdict's stage while it is 1 or 2, else the alert's stage | R11.1 |
 
 Counterexamples are fixed regression examples next to each property (pbt-honesty).
 

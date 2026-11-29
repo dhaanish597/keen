@@ -19,32 +19,44 @@ export function nextAlarmAt(session: Session): number {
   const due = session.guardians.flatMap((g) => (owesTrailing(g) && g.lastAlertAt !== null ? [g.lastAlertAt + ALERT_WINDOW_MS] : []));
   return Math.min(session.meta.expiresAt, ...due);
 }
-function deliver(g: RoomGuardian, stage: Stage, alertId: string, env: StepEnv): Effect[] {
+/**
+ * The stage a Telegram taar names. The station clamps a risk-only taar up to stage 3, so when the
+ * verdict is still at stage 1 or 2 the room names that stage and its own plain label (L1). From
+ * stage 3 up the crossing stage is used, which keeps the keen a stage 5 alert.
+ */
+function shownStage(session: Session, stage: Stage): 1 | 2 | 3 | 4 | 5 {
+  const real = session.verdict?.stage ?? 0;
+  return real === 1 || real === 2 ? real : stage;
+}
+function deliver(g: RoomGuardian, stage: Stage, shown: 1 | 2 | 3 | 4 | 5, alertId: string, env: StepEnv): Effect[] {
   const effects: Effect[] = [];
   if (hasSocket(env.sockets, g.gid)) {
     const labelKey = `stage.${stage}.plain` as const;
     effects.push({ kind: "send", to: { gid: g.gid }, message: { type: "alert", alertId, stage, labelKey } });
   }
-  if (g.chatId !== null) effects.push({ kind: "telegram_taar", gid: g.gid, chatId: g.chatId, alertId, stage, lang: g.lang });
+  if (g.chatId !== null) effects.push({ kind: "telegram_taar", gid: g.gid, chatId: g.chatId, alertId, stage: shown, lang: g.lang });
   return effects;
 }
 /** One alert to one guardian on every reachable channel. A send uses up the window. */
-function sendAlert(g: RoomGuardian, stage: Stage, env: StepEnv): { guardian: RoomGuardian; effects: Effect[] } {
+function sendAlert(g: RoomGuardian, stage: Stage, shown: 1 | 2 | 3 | 4 | 5, env: StepEnv): { guardian: RoomGuardian; effects: Effect[] } {
   const alertId = env.newId();
   const isResend = stage === g.lastAlertStage;
   const guardian: RoomGuardian = {
     ...g, lastAlertAt: env.now, lastAlertStage: stage, lastAlertId: alertId, lastConfirmed: false,
     pendingStage: stage, resentStage: isResend ? stage : g.resentStage,
   };
-  return { guardian, effects: deliver(g, stage, alertId, env) };
+  return { guardian, effects: deliver(g, stage, shown, alertId, env) };
 }
 function replaceGuardian(session: Session, next: RoomGuardian): Session {
   return { ...session, guardians: session.guardians.map((g) => (g.gid === next.gid ? next : g)) };
 }
-function crossOne(g: RoomGuardian, stage: number, highest: number, env: StepEnv): { guardian: RoomGuardian; effects: Effect[] } {
+function crossOne(session: Session, g: RoomGuardian, stage: number, highest: number, env: StepEnv): { guardian: RoomGuardian; effects: Effect[] } {
   if (!isReachable(g, env.sockets)) return { guardian: g, effects: [] };
   const open = g.lastAlertAt === null || env.now - g.lastAlertAt >= ALERT_WINDOW_MS;
-  if (open) return sendAlert(g, asStage(Math.max(stage, highest)), env);
+  if (open) {
+    const sent = asStage(Math.max(stage, highest));
+    return sendAlert(g, sent, shownStage(session, sent), env);
+  }
   return { guardian: { ...g, pendingStage: Math.max(g.pendingStage, stage) }, effects: [] };
 }
 /** A crossing at `stage`, for every guardian or for `only` (a late join or a mid-call pairing, R10.5). */
@@ -54,7 +66,7 @@ export function crossing(session: Session, stage: number, env: StepEnv, only?: s
   const effects: Effect[] = [];
   for (const g of session.guardians) {
     if (only !== undefined && g.gid !== only) continue;
-    const out = crossOne(g, stage, highest, env);
+    const out = crossOne(session, g, stage, highest, env);
     next = replaceGuardian(next, out.guardian);
     effects.push(...out.effects);
   }
@@ -72,7 +84,8 @@ export function windowEnd(session: Session, env: StepEnv): Handled {
       next = replaceGuardian(next, { ...g, pendingStage: g.lastAlertStage, resentStage: g.lastAlertStage });
       continue;
     }
-    const out = sendAlert(g, asStage(Math.max(g.pendingStage, g.lastAlertStage)), env);
+    const sent = asStage(Math.max(g.pendingStage, g.lastAlertStage));
+    const out = sendAlert(g, sent, shownStage(session, sent), env);
     next = replaceGuardian(next, out.guardian);
     effects.push(...out.effects);
   }

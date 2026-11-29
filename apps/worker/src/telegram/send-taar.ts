@@ -5,7 +5,7 @@ import type { RoomMeta } from "../room/state.ts";
 import type { TelegramClient } from "./client.ts";
 import { callbackDataFor, renderTaar } from "./taar.ts";
 import type { Lang } from "@keen/engine";
-export type TaarJob = Readonly<{ gid: string; chatId: number; alertId: string; stage: 3 | 4 | 5; lang: Lang }>;
+export type TaarJob = Readonly<{ gid: string; chatId: number; alertId: string; stage: 1 | 2 | 3 | 4 | 5; lang: Lang }>;
 export async function sendTaar(client: TelegramClient, key: string, meta: RoomMeta, job: TaarJob): Promise<boolean> {
   const token = await signToken(
     { sessionId: meta.sessionId, stationId: meta.stationId, role: "guardian", gid: job.gid, exp: Math.floor(meta.expiresAt / 1000) },
