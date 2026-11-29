@@ -5,4 +5,4 @@
   Record the real failures in `docs/KIRO_LOG.md`.
 - [x] 3. Fix: store (three spellings, bad record is an error), matcher and phonetic key, `maskWindow`, hold-back guard, runtime secret
   states, station hook (retry once, retry every 15 s), setup step, calm "could not load" line, locale keys (hi and ta drafts pending).
-- [ ] 4. Verify: typecheck and tests, check-size, check-boundaries, check-locales, check-csp, build, Playwright.
+- [x] 4. Verify: typecheck and tests, check-size, check-boundaries, check-locales, check-csp, build, Playwright.
