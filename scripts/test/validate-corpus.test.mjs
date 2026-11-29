@@ -1,8 +1,10 @@
 // R10.1 and R10.2: one fixture per validation rule; messages carry file, line and
 // rule but never turn text.
+import { appendFileSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import { formatFailure, validateCorpus } from "../lib/corpus-validate.mjs";
-import { MARKER, benign, fakeRedact, makeCorpus, scam, turns, writeJsonl } from "./helpers/corpus-fixtures.mjs";
+import { MARKER, benign, fakeRedact, makeCorpus, scam, splitCorpus, turns, writeJsonl } from "./helpers/corpus-fixtures.mjs";
 
 function run(scripts, extra = {}) {
   const dataDir = makeCorpus();
@@ -122,5 +124,76 @@ describe("R10.2 failure messages", () => {
     const bad = turns().map((turn, i) => (i === 2 ? { ...turn, text: 42 } : turn));
     const [failure] = run([scam({ turns: bad })]);
     expect(formatFailure(failure)).toMatch(/schema.*turns\.2\.text/);
+  });
+});
+
+describe("R10.5 manifest checks", () => {
+  const read = (dataDir, rel) => readFileSync(join(dataDir, rel), "utf8");
+  const check = (dataDir) => validateCorpus({ dataDir, redact: fakeRedact });
+
+  test("a corpus with no split and no manifest passes", () => {
+    expect(run([scam()])).toEqual([]);
+  });
+
+  test("a freshly split corpus passes", () => {
+    expect(check(splitCorpus())).toEqual([]);
+  });
+
+  test("split files without a manifest fail", () => {
+    const dataDir = splitCorpus();
+    rmSync(join(dataDir, "split-manifest.json"));
+    expect(rules(check(dataDir))).toContain("manifest-missing");
+  });
+
+  test("a manifest that does not parse fails", () => {
+    const dataDir = splitCorpus();
+    writeFileSync(join(dataDir, "split-manifest.json"), "{}");
+    expect(rules(check(dataDir))).toContain("manifest-invalid");
+  });
+
+  test("a script in all that is in no split fails as missing", () => {
+    const dataDir = splitCorpus();
+    const extra = scam({ id: "job_task-en-11", family: "job_task" });
+    appendFileSync(join(dataDir, "all", "job_task.jsonl"), `${JSON.stringify(extra)}\n`);
+    expect(check(dataDir)).toEqual([{ file: "all/job_task.jsonl", line: 11, rule: "split-missing-script" }]);
+  });
+
+  test("a script in a split that is not in all fails as extra", () => {
+    const dataDir = splitCorpus();
+    const extra = scam({ id: "job_task-en-12", family: "job_task" });
+    appendFileSync(join(dataDir, "train", "job_task.jsonl"), `${JSON.stringify(extra)}\n`);
+    const failures = check(dataDir);
+    expect(failures.map((f) => f.rule)).toEqual(["split-extra-script"]);
+    expect(failures[0].file).toBe("train/job_task.jsonl");
+  });
+
+  test("a script in two splits fails", () => {
+    const dataDir = splitCorpus();
+    const [first] = read(dataDir, "heldout/job_task.jsonl").split("\n");
+    appendFileSync(join(dataDir, "dev", "job_task.jsonl"), `${first}\n`);
+    expect(rules(check(dataDir))).toEqual(["split-overlap"]);
+  });
+
+  test("an edited heldout line fails the line check and the heldout hash", () => {
+    const dataDir = splitCorpus();
+    const path = join(dataDir, "heldout", "job_task.jsonl");
+    writeFileSync(path, read(dataDir, "heldout/job_task.jsonl").replace('"review":"done"', '"review":"pending"'));
+    expect(new Set(rules(check(dataDir)))).toEqual(new Set(["split-line-mismatch", "heldout-hash"]));
+  });
+
+  test("editing the same line in all and heldout still fails the heldout hash", () => {
+    const dataDir = splitCorpus();
+    const [line] = read(dataDir, "heldout/job_task.jsonl").split("\n");
+    const edited = line.replace('"review":"done"', '"review":"pending"');
+    for (const rel of ["all/job_task.jsonl", "heldout/job_task.jsonl"]) {
+      writeFileSync(join(dataDir, rel), read(dataDir, rel).replace(line, edited));
+    }
+    expect(rules(check(dataDir))).toEqual(["heldout-hash"]);
+  });
+
+  test("an edited train line fails the line check", () => {
+    const dataDir = splitCorpus();
+    writeFileSync(join(dataDir, "train", "job_task.jsonl"), read(dataDir, "train/job_task.jsonl").replace('"done"', '"pending"'));
+    expect(rules(check(dataDir))).toEqual(["split-line-mismatch"]);
   });
 });

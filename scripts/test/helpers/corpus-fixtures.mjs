@@ -1,4 +1,5 @@
 // Builders for temporary corpus folders used by the validator and splitter tests.
+import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -60,3 +61,16 @@ export function writeJsonl(dataDir, split, name, scripts) {
 
 /** A fake redactor: replaces runs of six or more digits, like the real one does. */
 export const fakeRedact = (text) => text.replace(/\d{6,}/g, "[NUM]");
+
+/** A data folder in `all/` with 17 valid scripts, split by the real CLI. */
+export function splitCorpus() {
+  const dataDir = makeCorpus();
+  const rows = (family, lang, n) =>
+    Array.from({ length: n }, (_, i) => scam({ id: `${family}-${lang}-${String(i + 1).padStart(2, "0")}`, family, lang }));
+  writeJsonl(dataDir, "all", "bank_kyc", [...rows("bank_kyc", "en", 4), ...rows("bank_kyc", "hi", 3)]);
+  writeJsonl(dataDir, "all", "job_task", rows("job_task", "en", 10));
+  const cli = join(import.meta.dirname, "../../split-corpus.mjs");
+  const run = spawnSync("node", [cli, "--data", dataDir], { encoding: "utf8" });
+  if (run.status !== 0) throw new Error(`split failed: ${run.stderr}`);
+  return dataDir;
+}

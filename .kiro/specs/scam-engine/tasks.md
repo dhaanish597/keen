@@ -179,7 +179,7 @@ task 11.6 waits for it.
       non-`.gitkeep` file in a split directory makes the CLI refuse with exit 2 and write nothing)
     - Implement: `scripts/lib/split.mjs`, `scripts/split-corpus.mjs` (with `--dry-run`)
     - _Requirements: 10.3, 10.4, 10.5_
-  - [ ] 11.4 Manifest checks in the validator
+  - [x] 11.4 Manifest checks in the validator
     - Test first: extend `validate-corpus.test.mjs` (missing script, extra script, edited heldout
       line)
     - Implement: `scripts/validate-corpus.mjs`
