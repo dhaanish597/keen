@@ -112,7 +112,7 @@ guardian-switchboard depends on tasks 4.3 and 4.4 here.
     - _Requirements: 6.7_
 
 - [ ] 5. Health and lab
-  - [ ] 5.1 Provider configuration in `/api/health`
+  - [x] 5.1 Provider configuration in `/api/health`
     - Test first: update `apps/worker/test/health.test.ts`; configured flags; no secret value or
       length in the body; no provider call (fake `fetch` never invoked)
     - Files: `apps/worker/src/routes/health.ts`, `apps/worker/test/health.test.ts`

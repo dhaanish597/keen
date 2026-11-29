@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { healthRoutes } from "./routes/health.ts";
 
 export type AppEnv = { Bindings: Env };
 
@@ -6,9 +7,7 @@ export type AppEnv = { Bindings: Env };
 export function createApp(): Hono<AppEnv> {
   const app = new Hono<AppEnv>();
 
-  app.get("/api/health", (c) =>
-    c.json({ ok: true, service: "keen", version: c.env.APP_VERSION }),
-  );
+  app.route("/", healthRoutes());
 
   app.all("/api/*", (c) => c.json({ ok: false, error: "Not found" }, 404));
 
