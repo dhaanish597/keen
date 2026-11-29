@@ -12,12 +12,12 @@ Depends on: scam-engine (`step`, `initialState`, bundled config, `explain`), red
 the red-team run. Budget: about 1.5 days for one builder.
 
 - [ ] 1. Foundations
-  - [ ] 1.1 Spike: SDK validation text, cwd and process start (no commit except the log)
+  - [x] 1.1 Spike: SDK validation text, cwd and process start (no commit except the log)
     - Call a tool with invalid arguments through `InMemoryTransport`; record whether the SDK's
       error text echoes values. Start `node packages/mcp/src/index.ts` from Kiro with a relative
       path and record the working directory it gets. Record both in docs/KIRO_LOG.md
     - _Requirements: 1.4, 1.6, 7.1_
-  - [ ] 1.2 `RepoReader` with the allowlist
+  - [x] 1.2 `RepoReader` with the allowlist
     - Test first with a fake `FsLike`: each allowlisted read works; `heldout`, `all`, `..`,
       `%2e%2e`, a symlink into heldout and `Data/Heldout` are refused before any fs call;
       `root: null` outside a checkout; property P47 on the reader with generated paths
