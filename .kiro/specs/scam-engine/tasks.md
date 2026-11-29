@@ -82,7 +82,7 @@ task 11.6 waits for it.
     - Implement: `packages/engine/src/fusion.ts`; add the signal generators to
       `packages/engine/test/engine/arbitraries.ts`
     - _Requirements: 6.1, 6.2_
-  - [ ] 6.2 Property P05: fusion is commutative
+  - [x] 6.2 Property P05: fusion is commutative
     - `packages/engine/test/engine/p05-fusion-commutative.test.ts`, test name `P05 · R6.3 …`
     - _Requirements: 6.1, 6.2, 6.3_
   - [ ] 6.3 Property P06 (sets): fusion is idempotent
