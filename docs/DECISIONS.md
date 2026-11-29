@@ -429,3 +429,21 @@ The séance draws one jack lamp per guardian (seance-view 6.1), so a guardian's 
 expiresAt }`. The station snapshot is unchanged and has no `seance`. `presence` goes to every
 guardian with an open socket as well as the station. This changed one assertion in the switchboard
 room test, which had pinned an empty list for guardians.
+## D60. keen-mcp is a developer tool, not the post-call checker of D3
+`analyze_transcript` reads pasted lines, but over stdio, with no UI, no user and no deployment, so an agent can test the engine on synthetic text. Its description says "synthetic or already redacted text only". Rejected: dropping the tool, which leaves agents no way to try the engine.
+## D61. keen-mcp reads files through one allowlisted `RepoReader`, and never `data/all/`
+The reader opens only `packages/engine/lexicon/*.json`, `data/train/*.jsonl`, `data/dev/*.jsonl` and `data/split-manifest.json`, and compares each real path (symlinks resolved) with the expected location before reading. `data/all/` holds every script, including the held-out ones, so it is excluded together with `data/heldout/`. Rejected: reusing `scripts/lib/corpus-io.mjs`, which reads directly and can reach the held-out split.
+## D62. `run_corpus_eval` imports the evaluator helpers
+It imports `simulateScript`, `scoreScript` and `aggregate` from `scripts/lib/eval-metrics.mjs` through `.d.mts` declarations, so its numbers equal those of `scripts/eval.mjs`. Any `split` other than train or dev gets the refusal that names the three-run rule. Rejected: copying the metrics, which drift from `docs/eval/*.json`; spawning `eval.mjs`, which writes `docs/eval/` and holds the held-out run logic.
+## D63. `propose_lexicon_phrase` measures impact on train only
+A proposal reports the train turns a phrase would match and never reads dev, so a proposal cannot be tuned on dev (D41). It never writes; the owner applies the diff, logs it here, and accepts that dev numbers after it are no longer a clean check. Rejected: dev impact.
+## D64. Candidate scripts live in `packages/corpus/candidates/`, outside the frozen split
+Red-team and summon-hook drafts are review-pending, never evaluated and never read by the split or eval scripts. Promoting one into the corpus needs a new split version, which changes every published number, so it waits until after submission (D52). Rejected: writing into `data/dev/` or `data/train/`, which breaks the manifest hashes.
+## D65. The summon-a-ghost demo runs on an unmerged branch
+Main holds exactly the 8 families of D7. The hook is shown on `demo/summon-ghost` with the ninth family `sim_upgrade` (D52), which is pushed and never merged. Rejected: a ninth family on main; a demo on one of the 8 existing families, which would draft phrases for a family chosen after seeing dev misses.
+## D66. The Power runs the server from the checkout
+`powers/keen/mcp.json` starts `node packages/mcp/src/index.ts`, so the Power works inside a Keen checkout or fork. Author Dhaanish, repository https://github.com/dhaanish597/keen (D52). In this repo the workspace and the Power both register `keen`, so the Power is installed in forks only. Rejected: publishing keen-mcp to npm (an account, a release and a supply-chain surface); copying the server into the Power.
+## D67. All keen-mcp tools are auto-approved
+None of the seven writes a file or calls the network (P48, the no-network test), so `.kiro/settings/mcp.json` auto-approves them and headless red-team runs are not blocked. Rejected: a prompt per call.
+## D68. Diff hunk headers are exempt from the P46 digit-run check
+`@@ -110,7 +110,8 @@` is line numbers the tool computes, but the redaction detectors read it as a digit run. Requirement 1.8 now exempts those exact lines and the hex hashes `configSha256` and `dataSha256`. The counterexample is in docs/KIRO_LOG.md (keen-mcp T3.4). Rejected: dropping the header, which breaks `git apply`.

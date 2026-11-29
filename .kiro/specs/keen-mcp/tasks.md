@@ -59,7 +59,7 @@ the red-team run. Budget: about 1.5 days for one builder.
     - Files: `packages/mcp/src/resources/{signals,lexicon}.ts`, test
     - _Requirements: 6.1, 6.2, 6.3_
 
-- [ ] 3. Corpus tools
+- [x] 3. Corpus tools
   - [x] 3.1 `run_corpus_eval`
     - Test first: train and dev results; metrics equal `docs/eval/dev.json` at the same config
       hash; no turn text in the result (scan for every dev turn's text); invalid line reported by
@@ -84,7 +84,7 @@ the red-team run. Budget: about 1.5 days for one builder.
       arguments, then a valid call); process smoke test spawning `src/index.ts`
     - Files: `packages/mcp/test/server.prop.test.ts`, `packages/mcp/test/process.test.ts`
     - _Requirements: 1.4, 1.6, 1.7, 1.8, 2.3, 3.2, 3.6, 6.4_
-  - [ ] 3.5 Catalogue and decisions
+  - [x] 3.5 Catalogue and decisions
     - Add P45–P49 to `.kiro/steering/pbt-honesty.md` (owner approves); record the design decisions
       in docs/DECISIONS.md. Commit scope `docs`
     - _Requirements: all property-backed criteria_
