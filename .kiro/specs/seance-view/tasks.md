@@ -73,7 +73,7 @@ thing to cut; Telegram covers closed pages. Task group 7 is optional and blocked
     - _Requirements: 2.1, 2.4_
 
 - [ ] 3. Worker
-  - [ ] 3.1 `GET /api/seance/status`
+  - [x] 3.1 `GET /api/seance/status`
     - Test first with a fake room: valid guardian token → live or ended; station token, tampered or
       expired → 401; 30 per client key per hour → 429; no token in logs; add
       `seanceStatusPerIpHour` to `LIMITS`

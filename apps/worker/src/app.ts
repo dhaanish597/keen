@@ -6,6 +6,7 @@ import { healthRoutes } from "./routes/health.ts";
 import { guardianRoutes } from "./routes/guardian.ts";
 import { labRoutes } from "./routes/lab.ts";
 import { pairRoutes } from "./routes/pair.ts";
+import { seanceRoutes } from "./routes/seance.ts";
 import { sessionRoutes } from "./routes/sessions.ts";
 import { stationRoutes } from "./routes/stations.ts";
 import { telegramRoutes } from "./routes/telegram.ts";
@@ -26,6 +27,7 @@ export function createApp(overrides: Partial<AppDeps> = {}): Hono<AppEnv> {
   app.route("/", pairRoutes(makeDeps));
   app.route("/", guardianRoutes(makeDeps));
   app.route("/", sessionRoutes(makeDeps));
+  app.route("/", seanceRoutes(makeDeps));
   app.route("/", wsRoutes(makeDeps));
   app.route("/", telegramRoutes(makeDeps));
 

@@ -7,6 +7,7 @@ export const LIMITS = {
   // The whole life of a sessionId, not a UTC day: 00:00 UTC is 05:30 IST, inside the hours people take calls.
   modelCallsPerSession: { limit: 40, windowMs: null },
   labPerIpHour: { limit: 60, windowMs: 3_600_000 },
+  seanceStatusPerIpHour: { limit: 30, windowMs: 3_600_000 },
 } as const satisfies Record<string, LimitSpec>;
 // A whole-session row is deleted by the daily cron this long after it was created (requirement 6.7).
 export const SESSION_ROW_TTL_MS = 2 * 86_400_000;
@@ -30,4 +31,7 @@ export function modelCallCheck(sessionId: string, now: number): LimitCheck {
 }
 export function labCheck(client: string, now: number): LimitCheck {
   return buildCheck(`lab-hr:${client}`, LIMITS.labPerIpHour, now);
+}
+export function seanceStatusCheck(client: string, now: number): LimitCheck {
+  return buildCheck(`seance-hr:${client}`, LIMITS.seanceStatusPerIpHour, now);
 }
