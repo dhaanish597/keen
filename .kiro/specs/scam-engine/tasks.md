@@ -137,7 +137,7 @@ task 11.6 waits for it.
   - [x] 10.2 Property P04: stage never goes down; stage 5 is absorbing
     - `packages/engine/test/engine/p04-stage-monotone.test.ts`, test name `P04 · R7.2 …`, 300 runs
     - _Requirements: 7.1, 7.2, 7.3_
-  - [ ] 10.3 Property P03: authority plus payment means stage 5 and risk ≥ 85
+  - [x] 10.3 Property P03: authority plus payment means stage 5 and risk ≥ 85
     - `packages/engine/test/engine/p03-authority-payment.test.ts`, test name `P03 · R7.4 …`,
       300 runs, set-level and session-level cases
     - _Requirements: 7.4, 2.3, 5.3_
