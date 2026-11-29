@@ -20,7 +20,7 @@ commit. This spec comes before scam-engine, which depends on `redact`.
     - _Requirements: 2.2, 9.1_
 
 - [ ] 2. Digit units and runs
-  - [ ] 2.1 Unit scanner
+  - [x] 2.1 Unit scanner
     - Test first: `packages/engine/test/redaction/units.test.ts` (native digits; case-insensitive
       Latin words; "someone", "dono" and "nine's" give no unit; "ninety eight" is one unit "98";
       "double nine" is "99"; "double" alone and "hundred" give no unit)
