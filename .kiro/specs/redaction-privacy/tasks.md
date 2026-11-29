@@ -58,7 +58,7 @@ commit. This spec comes before scam-engine, which depends on `redact`.
   - [x] 4.2 Property P10 (single texts): no run of ≥ 6 digit units survives
     - `packages/engine/test/redaction/p10-digit-runs.test.ts`, test name `P10 · R3.1 …`, 300 runs
     - _Requirements: 2.1, 2.2, 3.1, 3.3, 6.4_
-  - [ ] 4.3 Property P12: EMAIL, UPI, PAN, IFSC and card numbers never survive
+  - [x] 4.3 Property P12: EMAIL, UPI, PAN, IFSC and card numbers never survive
     - `packages/engine/test/redaction/p12-identifiers.test.ts`, test name `P12 · R5.1–5.4, R4.1 …`,
       300 runs
     - _Requirements: 4.1, 5.1, 5.2, 5.3, 5.4, 5.5_
