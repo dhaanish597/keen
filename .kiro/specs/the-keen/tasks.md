@@ -100,11 +100,14 @@ line then plays instead.
     - _Requirements: 8.4_
 
 - [ ] 7. End to end and checks
-  - [ ] 7.1 Keen E2E (Playwright + axe)
+  - [x] 7.1 Keen E2E (Playwright + axe)
     - Replay to stage 5: card on station and demo séance, axe clean, 7:1 contrast on the card,
       1.9 s hold stays open, 2.1 s hold closes, reload does not reopen; IndexedDB round trip of a
       fake clip; the stage-5 taar body is checked in guardian-switchboard's tests
-    - Files: `tests/e2e/keen.spec.ts`
+    - Files: `tests/e2e/keen.spec.ts`, `tests/e2e/support/contrast.ts`. Stage 5 is reached on the
+      station itself (fake recogniser, real engine), once on a mocked service and once on a demo room
+      of the local Worker with the séance card in a second tab; the Replay page is not needed. Holds
+      run on Playwright's fake clock. `checkStoreContract` runs in the page against real IndexedDB
     - _Requirements: 2.3, 3.1, 3.5, 7.6_
   - [ ] 7.2 Listening and recording check (owner)
     - Record `family.keen` on the F15; play the keen on a laptop séance; confirm calm levels and no
