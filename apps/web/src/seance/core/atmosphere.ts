@@ -1,6 +1,8 @@
 // What the séance adds around the text as the stage rises (seance-view R8, property P40). Pure.
 // "She gets quieter as he gets louder": layers grow with the stage, stay faint and slow, and are
 // gone in calm mode and under reduced motion. The underline is information, so it stays.
+// ui-design Escalation (D104): stage 1 is the lamp only, grain from stage 2, the scorched edge (vignette) and
+// the ringing jacks from stage 3, the pressure underline from stage 4.
 import type { Stage } from "@keen/engine";
 export type Layer = Readonly<{ opacity: number; loopS: number }>;
 export type Atmosphere = Readonly<{
@@ -17,7 +19,7 @@ export function atmosphereFor(stage: Stage, opts: AtmosphereOptions): Atmosphere
   const still = opts.calm || opts.reducedMotion;
   const pick = (layer: Layer, from: Stage): Layer | null => (!still && stage >= from ? layer : null);
   return {
-    grain: pick(GRAIN, 1), vignette: pick(VIGNETTE, 2), fog: pick(FOG, 3),
+    grain: pick(GRAIN, 2), vignette: pick(VIGNETTE, 3), fog: pick(FOG, 3),
     ringJacks: !still && stage >= 3 ? RING : null, pressureUnderline: stage >= 4,
   };
 }

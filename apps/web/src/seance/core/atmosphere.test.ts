@@ -5,18 +5,17 @@ describe("atmosphereFor (seance-view R8.1 to R8.3)", () => {
   it("stage 0 is silent", () => {
     expect(atmosphereFor(0, night)).toEqual({ grain: null, vignette: null, fog: null, ringJacks: null, pressureUnderline: false });
   });
-  it("stage 1 adds faint grain", () => {
-    const a = atmosphereFor(1, night);
+  it("stage 1 is the lamp only: no layer, no ringing (ui-design Escalation, D104)", () => {
+    expect(atmosphereFor(1, night)).toEqual({ grain: null, vignette: null, fog: null, ringJacks: null, pressureUnderline: false });
+  });
+  it("stage 2 adds faint paper grain at the edge, nothing else", () => {
+    const a = atmosphereFor(2, night);
     expect(a.grain).not.toBeNull();
     expect([a.vignette, a.fog, a.ringJacks]).toEqual([null, null, null]);
   });
-  it("stage 2 adds a light vignette", () => {
-    const a = atmosphereFor(2, night);
-    expect([a.grain, a.vignette].every((l) => l !== null)).toBe(true);
-    expect([a.fog, a.ringJacks]).toEqual([null, null]);
-  });
-  it("stage 3 adds fog and rings the jacks", () => {
+  it("stage 3 adds the scorched edge (vignette and fog) and rings the jacks", () => {
     const a = atmosphereFor(3, night);
+    expect([a.grain, a.vignette].every((l) => l !== null)).toBe(true);
     expect(a.fog).not.toBeNull();
     expect(a.ringJacks).toEqual({ hz: 0.5, cycles: 4 });
     expect(a.pressureUnderline).toBe(false);

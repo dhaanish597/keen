@@ -152,8 +152,9 @@ becoming hard to read.
 
 #### Acceptance Criteria
 
-1. THE atmosphere SHALL follow ui-design: stage 1 faint grain; 2 adds a light vignette; 3 adds fog
-   and rings the jacks of guardians not yet joined; 4 adds the pressure underline (5.4); 5 hosts
+1. THE atmosphere SHALL follow ui-design (D104): stage 1 lights the lamp only; 2 adds faint grain;
+   3 adds the scorched edge (vignette and fog) and rings the jacks of guardians not yet joined;
+   4 adds the pressure underline (5.4); 5 hosts
    the-keen's guardian card, whose **Hang up now** goes through the gate of 7.3.
 2. Ambient layers SHALL stay outside the text plate, at most 8% opacity, in loops of 20 s or more;
    lamps SHALL breathe at 0.5 Hz or slower; nothing SHALL flash more than 3 times a second (P40).

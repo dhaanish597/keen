@@ -10,8 +10,6 @@ import { atmosphereFor, type Layer } from "../../seance/core/atmosphere.ts";
 import { useSettings } from "../../settings/SettingsProvider.tsx";
 import "./replay.css";
 export type FamilyBoardProps = Readonly<{ stage: Stage; notified: boolean; joined: boolean }>;
-const GRAIN_FROM = 2;
-const SCORCH_FROM = 3;
 const layerStyle = (layer: Layer) => ({ opacity: layer.opacity, animationDuration: `${layer.loopS}s` });
 function presenceKey(notified: boolean, joined: boolean): string {
   if (joined) return "replay.family.state.joined";
@@ -49,9 +47,8 @@ export function FamilyBoard({ stage, notified, joined }: FamilyBoardProps) {
   const reduced = useReducedMotion();
   const air = atmosphereFor(stage, { calm: settings.calm, reducedMotion: reduced });
   const ringing = air.ringJacks !== null;
-  // ui-design Escalation: grain from stage 2, the scorched edge from stage 3 (the mapping's own sizes and loops).
-  const grain = stage >= GRAIN_FROM ? air.grain : null;
-  const scorch = stage >= SCORCH_FROM ? air.vignette : null;
+  // atmosphereFor already follows ui-design Escalation: grain from stage 2, the scorched edge from stage 3.
+  const { grain, vignette: scorch } = air;
   return (
     <section aria-labelledby="replay-family-board" className={`relative flex flex-col gap-4 overflow-hidden rounded-xl${stage === 5 ? " border-[16px] border-mourning bg-paper p-3" : ""}`} data-testid="family-board">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
