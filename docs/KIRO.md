@@ -10,33 +10,46 @@ holding the rules in place. This file follows the Kiroween prompts. Decisions ar
 
 | Kiro feature | In this repo |
 |---|---|
-| Specs | 11 under `.kiro/specs/`, 124 requirements, correctness properties P01 to P60 |
-| Hooks | 9 under `.kiro/hooks/` |
-| Steering | 10 under `.kiro/steering/` (4 always, 4 fileMatch, 1 auto, 1 manual) |
-| Custom agents | 8 under `.kiro/agents/`, prompts in `.kiro/agents/prompts/` |
-| MCP | 4 workspace servers in `.kiro/settings/mcp.json`, one of them Keen's own keen-mcp |
+| Specs | 17 <!-- claim: kiro.specs.total --> under `.kiro/specs/`: 11 <!-- claim: kiro.specs.feature --> feature specs (9 <!-- claim: kiro.specs.requirements_first --> requirements-first, 2 <!-- claim: kiro.specs.design_first --> design-first) and 6 <!-- claim: kiro.specs.bugfix --> bugfix specs. The feature specs hold 124 <!-- claim: kiro.requirements.total --> requirements with 564 <!-- claim: kiro.acceptance_criteria.total --> acceptance criteria. The property catalogue holds 60 <!-- claim: kiro.properties.total --> correctness properties, P01 to P60 |
+| Hooks | 9 <!-- claim: kiro.hooks.files --> files under `.kiro/hooks/`, holding 12 <!-- claim: kiro.hooks.entries --> hook entries: 6 <!-- claim: kiro.hooks.trigger.PreToolUse --> PreToolUse, 3 <!-- claim: kiro.hooks.trigger.PostFileSave --> PostFileSave, 1 <!-- claim: kiro.hooks.trigger.PostFileCreate --> PostFileCreate, 1 <!-- claim: kiro.hooks.trigger.PostTaskExec --> PostTaskExec and 1 <!-- claim: kiro.hooks.trigger.SessionStart --> SessionStart |
+| Steering | 10 <!-- claim: kiro.steering.total --> under `.kiro/steering/`: 4 <!-- claim: kiro.steering.inclusion.always --> always, 4 <!-- claim: kiro.steering.inclusion.fileMatch --> fileMatch, 1 <!-- claim: kiro.steering.inclusion.auto --> auto, 1 <!-- claim: kiro.steering.inclusion.manual --> manual |
+| Custom agents | 8 <!-- claim: kiro.agents.total --> under `.kiro/agents/`, prompts in `.kiro/agents/prompts/`. Models: 3 <!-- claim: kiro.agents.model.claude-haiku-5.5 --> haiku, 3 <!-- claim: kiro.agents.model.claude-opus-5.5 --> opus, 2 <!-- claim: kiro.agents.model.claude-sonnet-5.5 --> sonnet |
+| MCP | Servers `context7`, `cloudflare-docs`, `playwright` and `keen` in `.kiro/settings/mcp.json`. `keen` is Keen's own keen-mcp, with 7 <!-- claim: keen_mcp.tools --> tools |
 | Powers | `powers/keen/` (`keen-scam-engine`) |
-| Reports | `.kiro/reports/`: privacy, security, accessibility and red-team |
+| Reports | `.kiro/reports/`: privacy, security, accessibility, integration review, red-team and release audit |
 
-`git log` shows 277 commits. Commits cite the spec they belong to:
+Every number in this file comes from [claims.json](claims.json). The marker next to each number
+names its claim. `node scripts/claims.mjs` recomputes the claims, and `node scripts/claims.mjs
+--check` reports repository facts on file that no longer match the repository.
 
-| Spec | Commits |
+`git log` showed 315 <!-- claim: git.commits.total --> commits at commit `b2e447a` <!-- claim: git.commit -->. Later commits are not counted.
+Commits cite the spec they belong to:
+
+| Spec tag | Commits |
 |---|---|
-| scam-engine | 48 |
-| replay-graveyard | 34 |
-| guardian-switchboard | 29 |
-| live-station | 25 |
-| keen-mcp | 22 |
-| redaction-privacy | 21 |
-| ai-signal-layer | 19 |
-| seance-view | 19 |
-| the-keen | 18 |
-| calm-accessibility | 17 |
-| ops-hardening | 15 |
-| setup and spec authoring (`[setup]`, `[specs]`) | 10 |
+| scam-engine | 48 <!-- claim: git.commits.spec.scam-engine --> |
+| replay-graveyard | 34 <!-- claim: git.commits.spec.replay-graveyard --> |
+| guardian-switchboard | 29 <!-- claim: git.commits.spec.guardian-switchboard --> |
+| redaction-privacy | 28 <!-- claim: git.commits.spec.redaction-privacy --> |
+| live-station | 25 <!-- claim: git.commits.spec.live-station --> |
+| keen-mcp | 22 <!-- claim: git.commits.spec.keen-mcp --> |
+| calm-accessibility | 22 <!-- claim: git.commits.spec.calm-accessibility --> |
+| ai-signal-layer | 19 <!-- claim: git.commits.spec.ai-signal-layer --> |
+| seance-view | 19 <!-- claim: git.commits.spec.seance-view --> |
+| ops-hardening | 19 <!-- claim: git.commits.spec.ops-hardening --> |
+| the-keen | 18 <!-- claim: git.commits.spec.the-keen --> |
+| bugfix-room-wipe-and-split-numbers | 7 <!-- claim: git.commits.spec.bugfix-room-wipe-and-split-numbers --> |
+| bugfix-station-room-sync | 4 <!-- claim: git.commits.spec.bugfix-station-room-sync --> |
+| bugfix-secret-word-mask | 3 <!-- claim: git.commits.spec.bugfix-secret-word-mask --> |
+| bugfix-taar-stage-label | 3 <!-- claim: git.commits.spec.bugfix-taar-stage-label --> |
+| bugfix-keen-card-self-close | 2 <!-- claim: git.commits.spec.bugfix-keen-card-self-close --> |
+| bugfix-stale-station-snapshot | 2 <!-- claim: git.commits.spec.bugfix-stale-station-snapshot --> |
+| `[setup]` | 5 <!-- claim: git.commits.spec.setup --> |
+| `[specs]` (spec authoring) | 5 <!-- claim: git.commits.spec.specs --> |
+| `[release]` | 1 <!-- claim: git.commits.spec.release --> |
 
-The counts are spec tags in commit subjects. One commit can carry two tags and a few carry none,
-so the rows are a guide, not an exact partition.
+The counts are trailing tags in commit subjects. One commit can carry two tags, and
+1 <!-- claim: git.commits.untagged --> commit (the first) carries none, so the rows are a guide, not an exact partition.
 
 ## Vibe coding
 
@@ -53,10 +66,11 @@ Everything that shipped after the spike went through a spec.
 
 ## Spec-driven development
 
-There are eleven specs. ai-signal-layer and keen-mcp were written design-first, because the
-provider ladder and the MCP tool surface were clearer as designs. The other nine were
-requirements-first: scam-engine, redaction-privacy, live-station, guardian-switchboard,
-seance-view, the-keen, replay-graveyard, calm-accessibility and ops-hardening.
+There are 11 <!-- claim: kiro.specs.feature --> feature specs and 6 <!-- claim: kiro.specs.bugfix --> bugfix specs, 17 <!-- claim: kiro.specs.total --> in all. Of the feature specs, 2 <!-- claim: kiro.specs.design_first --> (ai-signal-layer
+and keen-mcp) were written design-first, because the provider ladder and the MCP tool surface were
+clearer as designs. The other 9 <!-- claim: kiro.specs.requirements_first --> were requirements-first: scam-engine, redaction-privacy, live-station,
+guardian-switchboard, seance-view, the-keen, replay-graveyard, calm-accessibility and
+ops-hardening. Between them they hold 124 <!-- claim: kiro.requirements.total --> requirements and 564 <!-- claim: kiro.acceptance_criteria.total --> numbered acceptance criteria.
 
 Each `design.md` names the properties it must satisfy, from the catalogue in
 `.kiro/steering/pbt-honesty.md`. Properties run with fast-check through `@fast-check/vitest`.
@@ -75,6 +89,30 @@ One defect was found by review before any property ran (redaction-privacy T4.1, 
 are mutation checks: a rule was broken on purpose for one run to see whether the property would
 catch it, and then restored. They are labelled as mutation checks in the log, and none of them is a
 failure of committed code.
+
+### Bugfix specs
+After the feature specs landed, two read-only reviews of the integrated build found defects: the
+integration review (`.kiro/reports/integration-review-2026-11-29.md`) and an independent run of the
+privacy auditor (`.kiro/reports/privacy-audit-independent-2026-11-29.md`). Each defect went into a
+bugfix spec: `bugfix.md` (current behaviour, expected behaviour, unchanged behaviour, root cause)
+and a `tasks.md` that starts with a failing test, then the fix, then verification. The reviews
+found these mainly by reading the code. No property that was already running failed on any of
+them, and in two cases an existing property could not have: P36 generated the secret word in the
+script it was stored in, and P24 covered only numbers that do not cross an utterance boundary.
+Each fix added a regression property or example, written first and run red against the unfixed
+code. Those runs, with seeds and counterexamples, are in KIRO_LOG.md.
+
+| Spec | Finding | What was wrong |
+|---|---|---|
+| bugfix-keen-card-self-close | integration review H1 | A recogniser error (microphone lost) closed the keen card or the hang-up prompt with no hold |
+| bugfix-stale-station-snapshot | integration review H2 | The reload snapshot was not tied to a session, and Replay shared it, so a new call inherited "cut-in spoken" and "keen fired" and the station stayed silent |
+| bugfix-station-room-sync | integration review M1, M2 | The station resent every alert on each reconnect (Telegram guardians got another taar after each network blip), and ignored the room ending its session |
+| bugfix-room-wipe-and-split-numbers | integration review M3, M4 | A failed `deleteAll()` left an ended session alive with its transcript, and the room redacted each utterance alone, so a number split across two utterances could pass |
+| bugfix-secret-word-mask | independent privacy audit H1 | The secret-word mask matched only the stored spelling, so the word reached the model, the room and the séance when written in another script, misspelled or split across finals |
+| bugfix-taar-stage-label | integration review L1 | A taar raised by risk alone was labelled stage 3, "told to keep it secret", although nobody had asked for secrecy |
+
+The integration review also listed lower findings. Some were fixed inside these specs and the rest
+by other lanes. The fixes ran as lanes in the same working tree, like the rest of the build.
 
 Decisions that changed a spec, or answered its open questions, went into DECISIONS.md with the
 rejected option (for example D52, D79, D89).
@@ -117,19 +155,19 @@ envelope, and the same refusal to weaken a property.
 
 ## MCP
 
-The workspace registers four servers: `context7` (library docs), `cloudflare-docs`, `playwright`
+The workspace registers `context7` (library docs), `cloudflare-docs`, `playwright`
 (used by the accessibility work) and `keen`, Keen's own server.
 
 ### keen-mcp
 
 `packages/mcp` is a stdio MCP server that wraps the pure engine. It makes no network call, writes
-no file and keeps no state. Six tools plus the original `keen_engine_version`:
+no file and keeps no state. It registers 7 <!-- claim: keen_mcp.tools --> tools: `keen_engine_version`,
 `analyze_transcript`, `redact_text`, `list_signal_types`, `explain_stage`, `run_corpus_eval`
 (train and dev only) and `propose_lexicon_phrase` (returns a diff, never writes). Resources:
 `keen://signals`, `keen://lexicon`, `keen://lexicon/{type}`. Properties P45 to P49 cover it.
 
 The workspace registers it in `.kiro/settings/mcp.json` as `node packages/mcp/src/index.ts`
-with the seven tools auto-approved. Kiro starts workspace MCP servers in the workspace root, so
+with all 7 <!-- claim: keen_mcp.tools --> tools auto-approved. Kiro starts workspace MCP servers in the workspace root, so
 the relative path works. On the author's machine `node` resolves to `~/.local/bin/node` (a
 standard Node 24 build that can load native addons); the registration says plain `"node"` so any
 standard Node 24 on the PATH works.
@@ -153,7 +191,7 @@ kiro-cli chat --no-interactive --agent-engine v3 --trust-workspace --require-mcp
 apply to trusted tools. Candidates are never part of the split; `pnpm validate-candidates`
 checks them. The first run (29 Nov 2026) produced
 `.kiro/reports/red-team-2026-11-29.md` and `packages/corpus/candidates/red-team/20261129.jsonl`.
-In that round Keen reached stage 5 on two of three scripts and stopped at stage 4 on a romanised
+The counts in this paragraph are from that report. In that round Keen reached stage 5 on two of three scripts and stopped at stage 4 on a romanised
 Hindi script that said "screen share wala tool". The four phrase proposals were not applied.
 
 ## Powers
@@ -168,7 +206,7 @@ suits forks; this repo already registers `keen`, so install it only in forks
 
 `.kiro/hooks/summon-ghost.json` fires when `packages/corpus/families/<family>.md` is created and
 drafts review-pending candidates under `packages/corpus/candidates/families/<family>/`. It cannot
-write to `data/`, the live lexicons, locales or tests. Main keeps exactly 8 families (D7), so the
+write to `data/`, the live lexicons, locales or tests. Main keeps exactly 8 <!-- claim: corpus.families --> families (D7), so the
 demo ninth family `sim_upgrade` lives on the branch `demo/summon-ghost`, which is never merged.
 The hook fired there in a headless CLI V3 session: commit `6330f7e` on that branch holds the
 drafts, and KIRO_LOG.md (keen-mcp T7.2) holds the run notes.
@@ -207,7 +245,7 @@ Worked:
   The rule "do not weaken a property to make it pass" held: each fix says which of code, test or
   spec was wrong.
 - The guard hooks were shown to block a fake key and a `.kiro` ignore rule in a live session (D9).
-- Steering files kept eight agents using the same terms and the same rules.
+- Steering files kept 8 <!-- claim: kiro.agents.total --> agents using the same terms and the same rules.
 - keen-mcp let the red-team agent measure the engine without touching the held-out split.
 
 Did not work, or not yet:

@@ -82,10 +82,24 @@ view gets more haunted.
 
 ## How Kiro built it
 
-Eleven specs, nine hooks, eight project agents, ten steering files, a project MCP server
-(keen-mcp) and a Power. See [docs/KIRO.md](docs/KIRO.md). Decisions, each with the rejected
-option, are in [docs/DECISIONS.md](docs/DECISIONS.md). Property failures and mutation checks are
-logged in [docs/KIRO_LOG.md](docs/KIRO_LOG.md).
+17 <!-- claim: kiro.specs.total --> specs (11 <!-- claim: kiro.specs.feature --> feature specs and 6 <!-- claim: kiro.specs.bugfix --> bugfix specs), 9 <!-- claim: kiro.hooks.files --> hook files, 8 <!-- claim: kiro.agents.total --> project agents,
+10 <!-- claim: kiro.steering.total --> steering files, a project MCP server (keen-mcp, 7 <!-- claim: keen_mcp.tools --> tools) and a Power. The feature specs hold
+124 <!-- claim: kiro.requirements.total --> requirements, and the property catalogue has 60 <!-- claim: kiro.properties.total --> correctness properties. See [docs/KIRO.md](docs/KIRO.md).
+Decisions, each with the rejected option, are in [docs/DECISIONS.md](docs/DECISIONS.md). Property
+failures and mutation checks are logged in [docs/KIRO_LOG.md](docs/KIRO_LOG.md). Every count in
+this README and in KIRO.md comes from [docs/claims.json](docs/claims.json), computed from the
+repository by `node scripts/claims.mjs`. The marker next to each number names its claim.
+### Tour of .kiro
+| Folder | What is in it | Open this first |
+|---|---|---|
+| `.kiro/steering/` | 10 <!-- claim: kiro.steering.total --> files: 4 <!-- claim: kiro.steering.inclusion.always --> always on (product, tech, structure, safety and privacy), 4 <!-- claim: kiro.steering.inclusion.fileMatch --> loaded by file pattern, 1 <!-- claim: kiro.steering.inclusion.auto --> auto (property-test honesty), 1 <!-- claim: kiro.steering.inclusion.manual --> manual (release audit) | [`safety-privacy.md`](.kiro/steering/safety-privacy.md) |
+| `.kiro/specs/` | 17 <!-- claim: kiro.specs.total --> spec folders: 9 <!-- claim: kiro.specs.requirements_first --> requirements-first and 2 <!-- claim: kiro.specs.design_first --> design-first feature specs, and 6 <!-- claim: kiro.specs.bugfix --> bugfix specs. Feature specs hold `requirements.md`, `design.md` and `tasks.md`; bugfix specs hold `bugfix.md` and `tasks.md` | [`scam-engine/requirements.md`](.kiro/specs/scam-engine/requirements.md); a bugfix spec: [`bugfix-secret-word-mask/bugfix.md`](.kiro/specs/bugfix-secret-word-mask/bugfix.md) |
+| `.kiro/hooks/` | 9 <!-- claim: kiro.hooks.files --> files with 12 <!-- claim: kiro.hooks.entries --> hook entries: guards that block a secret, a held-out edit or an ignored `.kiro`, size and parity checks on save, a session-start status load, a task log and the summon-a-ghost agent hook | [`secret-guard.json`](.kiro/hooks/secret-guard.json) |
+| `.kiro/agents/` | 8 <!-- claim: kiro.agents.total --> project agents (builder, architect, scribe, accessibility, privacy and security reviewers, a release auditor and the red-team scammer) with prompts in `agents/prompts/` | [`red-team-scammer.json`](.kiro/agents/red-team-scammer.json) |
+| `.kiro/settings/mcp.json` | MCP servers `context7`, `cloudflare-docs`, `playwright` and Keen's own `keen` | [`mcp.json`](.kiro/settings/mcp.json) |
+| `.kiro/reports/` | Dated audit and review reports: accessibility, integration review, privacy (a builder-lane run and an independent run), red-team and security review | [`privacy-audit-independent-2026-11-29.md`](.kiro/reports/privacy-audit-independent-2026-11-29.md) |
+| `powers/keen/` | A Kiro Power: `plugin.json`, `mcp.json` and the `add-scam-family` skill | [`SKILL.md`](powers/keen/skills/add-scam-family/SKILL.md) |
+| `packages/mcp/` | keen-mcp, the stdio MCP server over the engine, with 7 <!-- claim: keen_mcp.tools --> tools | [`src/server.ts`](packages/mcp/src/server.ts) |
 
 ## Architecture
 
@@ -126,12 +140,19 @@ Every figure here comes from [docs/claims.json](docs/claims.json).
 
 | Claim id | Value |
 |---|---|
-| `corpus.total` | 120 synthetic call scripts |
-| `corpus.train` | 58 in the training split |
-| `corpus.dev` | 31 in the development split |
-| `corpus.heldout` | 31 in the held-out split |
+| `corpus.total` | 120 <!-- claim: corpus.total --> synthetic call scripts |
+| `corpus.train` | 58 <!-- claim: corpus.train --> in the training split |
+| `corpus.dev` | 31 <!-- claim: corpus.dev --> in the development split |
+| `corpus.heldout` | 31 <!-- claim: corpus.heldout --> in the held-out split |
+| `corpus.families` | 8 <!-- claim: corpus.families --> scam families, plus benign look-alikes (D7) |
+| `kiro.specs.total` | 17 <!-- claim: kiro.specs.total --> spec folders, of which 6 <!-- claim: kiro.specs.bugfix --> are bugfix specs |
+| `git.commits.total` | 315 <!-- claim: git.commits.total --> commits, counted at commit `b2e447a` <!-- claim: git.commit -->. Later commits are not counted |
 
-The scripts cover eight scam families and benign look-alikes (D7). Held-out evaluation has not run
+The repository counts (specs, hooks, steering, agents, tools, commits) are computed from the
+repository, not typed. `node scripts/claims.mjs` rewrites them, and `node scripts/claims.mjs
+--check` reports repository facts that no longer match.
+
+The scripts cover the 8 <!-- claim: corpus.families --> scam families above and benign look-alikes (D7). Held-out evaluation has not run
 yet (`docs/eval/heldout-runs.json` lists no runs). Its results will be published as measured,
 whatever they are.
 
