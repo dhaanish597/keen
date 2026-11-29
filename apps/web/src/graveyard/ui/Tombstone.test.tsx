@@ -15,7 +15,7 @@ describe("Tombstone card (replay-graveyard 10.2)", () => {
     render(<Tombstone tombstone={view()} />);
     const card = screen.getByRole("article", { name: "Bank KYC" });
     expect(within(card).getByRole("heading", { level: 2, name: "Bank KYC" })).toBeDefined();
-    expect(within(card).getByText("Furthest it went: Asking for money or codes")).toBeDefined();
+    expect(within(card).getByText("Stage 5: Asking for money or codes")).toBeDefined();
   });
   it("shows five lamps as text: the order a stage first appeared, and not seen for the rest", () => {
     render(<Tombstone tombstone={view({ trail: [1, 3, 5] })} />);
@@ -74,12 +74,24 @@ describe("Tombstone card (replay-graveyard 10.2)", () => {
     rerender(<Tombstone tombstone={view({ source: "live" })} />);
     expect(screen.queryByText("From a Replay")).toBeNull();
   });
-  it("is paper with a black border, with ink text", () => {
+  it("is a card ticket with a colour band for the furthest stage, and a BURIED stamp", () => {
     render(<Tombstone tombstone={view()} />);
-    const card = screen.getByRole("article");
-    expect(card.className).toContain("bg-paper");
-    expect(card.className).toContain("border-mourning");
-    expect(card.className).toContain("text-ink");
+    const ticket = screen.getByRole("article").querySelector(".ticket") as HTMLElement;
+    expect(ticket.getAttribute("data-tone")).toBe("danger");
+    expect(screen.getByText("Buried").className).toContain("stamp");
+  });
+  it("leaves the stamp off the preview of a card that is not buried yet", () => {
+    render(<Tombstone tombstone={view()} stamp={false} />);
+    expect(screen.queryByText("Buried")).toBeNull();
+  });
+  it("draws the order of the stages as a strip, and keeps the full list and explanations behind More", () => {
+    render(<Tombstone tombstone={view({ trail: [1, 3, 5] })} />);
+    const strip = screen.getByRole("article").querySelector("[data-trail]") as HTMLElement;
+    expect(strip.getAttribute("data-trail")).toBe("1,3,5");
+    expect(strip.getAttribute("aria-hidden")).toBe("true");
+    const more = screen.getByText("More");
+    expect(more.tagName).toBe("SUMMARY");
+    expect(more.closest("details")?.querySelector("ol")).not.toBeNull();
   });
   it("reads in the viewer's language, from keys alone", () => {
     render(<I18nProvider lang="hi" showPending><Tombstone tombstone={view({ source: "replay" })} /></I18nProvider>);

@@ -2,6 +2,7 @@
 // over. The preview is the exact card `/graveyard` would draw, and the one line under it says what is
 // sent: that card, and no words from the call.
 import { FAMILY_OR_UNKNOWN, type FamilyGuess } from "@keen/engine";
+import { Plate, RedactionBar, Ticket } from "../../art/index.ts";
 import { useAnnounceMessages } from "../../a11y/Announcer.tsx";
 import { useI18n } from "../../i18n/I18nProvider.tsx";
 import type { CallEnd } from "../../station/runtime.ts";
@@ -11,10 +12,25 @@ import { Tombstone } from "./Tombstone.tsx";
 
 export type BuryOfferProps = Readonly<{ callEnd: CallEnd | null; source: "live" | "replay"; fetchFn?: typeof fetch }>;
 
-const BUTTON =
-  "border-[3px] border-current px-5 text-xl font-bold focus-visible:outline-4 focus-visible:outline-offset-4 aria-disabled:opacity-60";
-const TARGET = { minHeight: 56 } as const;
+const TARGET = { minHeight: 64 } as const;
 const liveFetch: typeof fetch = (...args) => fetch(...args);
+
+type PickerProps = Readonly<{ family: FamilyGuess; disabled: boolean; onChange: (family: FamilyGuess) => void }>;
+
+function FamilyPicker({ family, disabled, onChange }: PickerProps) {
+  const { t } = useI18n();
+  return (
+    <label className="flex flex-col gap-1 font-bold">
+      <span>{t("graveyard.bury.family_label")}</span>
+      <select
+        className="station-input bg-plate font-normal text-ink [&>option]:bg-paper [&>option]:text-ink" value={family}
+        disabled={disabled} onChange={(event) => onChange(event.target.value as FamilyGuess)}
+      >
+        {FAMILY_OR_UNKNOWN.map((f) => <option key={f} value={f}>{t(familyKey(f))}</option>)}
+      </select>
+    </label>
+  );
+}
 
 export function BuryOffer({ callEnd, source, fetchFn = liveFetch }: BuryOfferProps) {
   const { t } = useI18n();
@@ -24,28 +40,28 @@ export function BuryOffer({ callEnd, source, fetchFn = liveFetch }: BuryOfferPro
   useAnnounceMessages([key === null ? null : { id: `bury:${key}`, say: (tr) => tr(key) }]);
   if (tombstone === null) return null;
   return (
-    <section aria-labelledby="bury-title" data-testid="bury-offer" className="flex flex-col gap-3 border-t-2 border-current pt-4">
-      <h2 id="bury-title" className="font-heading text-2xl font-bold">{t("graveyard.bury.title")}</h2>
-      <p>{t("graveyard.bury.offer")}</p>
-      <label className="flex flex-col gap-1">
-        <span>{t("graveyard.bury.family_label")}</span>
-        <select
-          className="station-input [&>option]:bg-paper [&>option]:text-ink" value={tombstone.family} disabled={status === "sent" || status === "sending"}
-          onChange={(event) => bury.setFamily(event.target.value as FamilyGuess)}
-        >
-          {FAMILY_OR_UNKNOWN.map((family) => <option key={family} value={family}>{t(familyKey(family))}</option>)}
-        </select>
-      </label>
-      <p>{t("graveyard.bury.preview")}</p>
-      <Tombstone tombstone={tombstone} />
-      <p>{t("graveyard.bury.only_this")}</p>
-      <p className="min-h-6">{key === null ? "" : t(key)}</p>
-      {status === "sent" ? null : (
-        <div className="flex flex-wrap gap-3">
-          <button type="button" onClick={() => void bury.send()} aria-disabled={status === "sending" ? true : undefined} className={BUTTON} style={TARGET}>{t("graveyard.bury.send")}</button>
-          <button type="button" onClick={bury.dismiss} className={BUTTON} style={TARGET}>{t("graveyard.bury.not_now")}</button>
+    <section aria-labelledby="bury-title" data-testid="bury-offer">
+      <Plate className="flex flex-col gap-4 px-5! py-5">
+        <div className="flex items-center gap-3">
+          <Ticket size={48} className="shrink-0" />
+          <h2 id="bury-title" className="font-heading font-bold">{t("graveyard.bury.title")}</h2>
         </div>
-      )}
+        <p>{t("graveyard.bury.offer")}</p>
+        <FamilyPicker family={tombstone.family} disabled={status === "sent" || status === "sending"} onChange={bury.setFamily} />
+        <p>{t("graveyard.bury.preview")}</p>
+        <Tombstone tombstone={tombstone} stamp={false} />
+        <p className="flex items-center gap-3 font-bold">
+          <RedactionBar size={40} className="shrink-0" />
+          <span>{t("graveyard.bury.only_this")}</span>
+        </p>
+        <p className="min-h-6">{key === null ? "" : t(key)}</p>
+        {status === "sent" ? null : (
+          <div className="flex flex-wrap gap-3">
+            <button type="button" onClick={() => void bury.send()} aria-disabled={status === "sending" ? true : undefined} className="btn-plate" style={TARGET}>{t("graveyard.bury.send")}</button>
+            <button type="button" onClick={bury.dismiss} className="btn-plate bg-plate text-ink" style={TARGET}>{t("graveyard.bury.not_now")}</button>
+          </div>
+        )}
+      </Plate>
     </section>
   );
 }

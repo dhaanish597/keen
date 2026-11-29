@@ -140,7 +140,6 @@
   "setup.pair.next": "आगे",
   "station.app": "Keen",
   "graveyard.page.title": "Keen ने जो स्क्रिप्ट पकड़ी हैं",
-  "graveyard.page.intro": "हर कार्ड एक ऐसी कॉल है जो किसी जानी-पहचानी ठगी की स्क्रिप्ट पर चली। कार्ड में कॉल का एक भी शब्द नहीं है।",
   "graveyard.page.empty": "अभी कोई स्क्रिप्ट जोड़ी नहीं गई है। जोड़ी जाएगी तो यहाँ दिखेगी।",
   "graveyard.page.loading": "लोड हो रहा है…",
   "graveyard.page.error": "सूची लोड नहीं हो सकी। कृपया फिर कोशिश कीजिए।",
@@ -151,7 +150,6 @@
   "graveyard.card.lamps_label": "स्क्रिप्ट कैसे आगे बढ़ी",
   "graveyard.card.lamp_seen": "{label}। चरण {order}।",
   "graveyard.card.lamp_unseen": "{label}। नहीं दिखा।",
-  "graveyard.card.top_stage": "सबसे आगे यहाँ तक पहुँची: {label}",
   "graveyard.family.digital_arrest": "डिजिटल अरेस्ट",
   "graveyard.family.courier_customs": "कूरियर या कस्टम",
   "graveyard.family.bank_kyc": "बैंक केवाईसी",
@@ -345,5 +343,10 @@
   "consent.short.own_calls": "सिर्फ़ उन कॉल के लिए जिनमें आप हैं",
   "consent.short.local_law": "कॉल की निगरानी पर अपने यहाँ का कानून मानें",
   "consent.short.not_legal": "कानूनी सलाह नहीं। गलत हो सकता है। आपका फ़ोन कभी नहीं काटता",
-  "consent.more": "इसके बारे में और"
+  "consent.more": "इसके बारे में और",
+  "graveyard.page.intro_short": "हर कार्ड एक ऐसी कॉल है जो किसी जानी-पहचानी स्क्रिप्ट पर चली।",
+  "graveyard.page.note": "कार्ड में कॉल का एक भी शब्द नहीं है।",
+  "graveyard.card.stage_line": "चरण {n}: {label}",
+  "graveyard.card.buried": "दफ़न",
+  "graveyard.card.more": "और"
 }

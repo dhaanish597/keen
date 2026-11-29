@@ -140,7 +140,6 @@
   "setup.pair.next": "Next",
   "station.app": "Keen",
   "graveyard.page.title": "Scripts Keen has caught",
-  "graveyard.page.intro": "Each card is a call that followed a known scam script. A card holds no words from the call.",
   "graveyard.page.empty": "No scripts have been added yet. When one is, it will appear here.",
   "graveyard.page.loading": "Loading…",
   "graveyard.page.error": "The list could not be loaded. Please try again.",
@@ -151,7 +150,6 @@
   "graveyard.card.lamps_label": "How the script unfolded",
   "graveyard.card.lamp_seen": "{label}. Step {order}.",
   "graveyard.card.lamp_unseen": "{label}. Not seen.",
-  "graveyard.card.top_stage": "Furthest it went: {label}",
   "graveyard.family.digital_arrest": "Digital arrest",
   "graveyard.family.courier_customs": "Courier or customs",
   "graveyard.family.bank_kyc": "Bank KYC",
@@ -345,5 +343,10 @@
   "consent.short.own_calls": "Only for calls you are part of",
   "consent.short.local_law": "Follow your local law on call monitoring",
   "consent.short.not_legal": "Not legal advice. It can be wrong. It never hangs up for you",
-  "consent.more": "More about this"
+  "consent.more": "More about this",
+  "graveyard.page.intro_short": "Each card is a call that followed a known script.",
+  "graveyard.page.note": "A card holds no words from the call.",
+  "graveyard.card.stage_line": "Stage {n}: {label}",
+  "graveyard.card.buried": "Buried",
+  "graveyard.card.more": "More"
 }

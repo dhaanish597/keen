@@ -140,7 +140,6 @@
   "setup.pair.next": "அடுத்து",
   "station.app": "Keen",
   "graveyard.page.title": "Keen பிடித்த ஸ்கிரிப்ட்கள்",
-  "graveyard.page.intro": "ஒவ்வொரு அட்டையும் அறியப்பட்ட மோசடி ஸ்கிரிப்டைப் பின்பற்றிய ஒரு அழைப்பு. அட்டையில் அழைப்பின் எந்தச் சொல்லும் இல்லை.",
   "graveyard.page.empty": "இன்னும் எந்த ஸ்கிரிப்டும் சேர்க்கப்படவில்லை. சேர்க்கப்பட்டதும் இங்கே தெரியும்.",
   "graveyard.page.loading": "ஏற்றுகிறது…",
   "graveyard.page.error": "பட்டியலை ஏற்ற முடியவில்லை. தயவுசெய்து மீண்டும் முயலுங்கள்.",
@@ -151,7 +150,6 @@
   "graveyard.card.lamps_label": "ஸ்கிரிப்ட் எப்படி நகர்ந்தது",
   "graveyard.card.lamp_seen": "{label}. படி {order}.",
   "graveyard.card.lamp_unseen": "{label}. காணப்படவில்லை.",
-  "graveyard.card.top_stage": "அது சென்ற அதிகபட்ச நிலை: {label}",
   "graveyard.family.digital_arrest": "டிஜிட்டல் கைது",
   "graveyard.family.courier_customs": "கூரியர் அல்லது சுங்கம்",
   "graveyard.family.bank_kyc": "வங்கி கேஒய்சி",
@@ -345,5 +343,10 @@
   "consent.short.own_calls": "நீங்கள் பேசும் அழைப்புகளுக்கு மட்டும்",
   "consent.short.local_law": "அழைப்புக் கண்காணிப்பில் உங்கள் ஊர் சட்டத்தைப் பின்பற்றுங்கள்",
   "consent.short.not_legal": "சட்ட ஆலோசனை அல்ல. தவறாகலாம். உங்கள் அழைப்பைத் துண்டிக்காது",
-  "consent.more": "இதைப் பற்றி மேலும்"
+  "consent.more": "இதைப் பற்றி மேலும்",
+  "graveyard.page.intro_short": "ஒவ்வொரு அட்டையும் அறியப்பட்ட ஸ்கிரிப்டைப் பின்பற்றிய ஒரு அழைப்பு.",
+  "graveyard.page.note": "அட்டையில் அழைப்பின் எந்தச் சொல்லும் இல்லை.",
+  "graveyard.card.stage_line": "நிலை {n}: {label}",
+  "graveyard.card.buried": "புதைக்கப்பட்டது",
+  "graveyard.card.more": "மேலும்"
 }

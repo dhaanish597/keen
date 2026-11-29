@@ -31,7 +31,7 @@ describe("BuryOffer", () => {
     expect(screen.getByText("Only this card is sent. No words from the call.")).toBeTruthy();
     expect(screen.getByText("Digital arrest", { selector: "h2" })).toBeTruthy();
     expect(screen.getByText("Someone who claimed to be an official asked for money.")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Send" }).style.minHeight).toBe("56px");
+    expect(Number.parseInt(screen.getByRole("button", { name: "Send" }).style.minHeight, 10)).toBeGreaterThanOrEqual(56);
     expect(screen.getByRole("button", { name: "Not now" })).toBeTruthy();
   });
 

@@ -52,6 +52,33 @@ describe("/graveyard (replay-graveyard 10.2, 10.3)", () => {
     expect(screen.queryByRole("button")).toBeNull();
     expect(screen.queryByRole("article")).toBeNull();
   });
+  it("keeps the redaction note visible as its own short line, with a picto", async () => {
+    const { fetchFn } = fetchOf(() => reply(page([row(1)])));
+    render(<GraveyardPage fetchFn={fetchFn} />);
+    await screen.findByRole("article");
+    const note = screen.getByText("A card holds no words from the call.");
+    expect(note.closest("p")?.querySelector("svg")).not.toBeNull();
+    expect(screen.getByText("Each card is a call that followed a known script.")).toBeDefined();
+  });
+  it("draws the empty rack in the empty state, and a filled rack beside the title when there are cards", async () => {
+    const empty = fetchOf(() => reply(page([])));
+    const first = render(<GraveyardPage fetchFn={empty.fetchFn} />);
+    await screen.findByText(/No scripts have been added yet/);
+    expect(first.container.querySelector('svg[data-filled="0"]')).not.toBeNull();
+    cleanup();
+    const some = fetchOf(() => reply(page([row(1), row(2)])));
+    const second = render(<GraveyardPage fetchFn={some.fetchFn} />);
+    await screen.findAllByRole("article");
+    expect(second.container.querySelector('svg[data-filled="2"]')).not.toBeNull();
+  });
+  it("lays the cards out in one column on a phone and more on wider screens", async () => {
+    const { fetchFn } = fetchOf(() => reply(page([row(1), row(2), row(3)])));
+    render(<GraveyardPage fetchFn={fetchFn} />);
+    const list = (await screen.findAllByRole("article"))[0]?.closest("ul") as HTMLElement;
+    expect(list.className).toContain("grid-cols-1");
+    expect(list.className).toContain("md:grid-cols-2");
+    expect(list.className).toContain("xl:grid-cols-3");
+  });
   it("shows a calm error with a retry that loads the list", async () => {
     const { fn, fetchFn } = fetchOf(() => reply({ ok: false, error: "x" }, 500), () => reply(page([row(1)])));
     render(<GraveyardPage fetchFn={fetchFn} />);
@@ -111,11 +138,11 @@ describe("/graveyard (replay-graveyard 10.2, 10.3)", () => {
     await act(async () => release(reply(page([row(1)]))));
     await waitFor(() => expect(screen.getAllByRole("article")).toHaveLength(2));
   });
-  it("gives every button a 56 px touch target", async () => {
+  it("gives every button a touch target of at least 56 px (64 px plates)", async () => {
     const { fetchFn } = fetchOf(() => reply(page([row(1)], "2026-11-30.row000000001")));
     render(<GraveyardPage fetchFn={fetchFn} />);
     await screen.findByRole("article");
-    expect(screen.getByRole("button", { name: "Show more" }).style.minHeight).toBe("56px");
+    expect(Number.parseInt(screen.getByRole("button", { name: "Show more" }).style.minHeight, 10)).toBeGreaterThanOrEqual(56);
   });
   it("renders in the viewer's language", async () => {
     const { fetchFn } = fetchOf(() => reply(page([row(1, { source: "replay" })])));
