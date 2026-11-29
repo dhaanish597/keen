@@ -62,6 +62,14 @@ Hindi and Tamil scripts stay `review: "pending"` until a fluent speaker has read
 pending counts above are the share of the corpus that has not had that review. Results on
 pending scripts are provisional.
 
+## Demo scripts
+`demo/demo.jsonl` holds 3 or 4 purpose-written calls that the Replay page plays. They are not
+part of this corpus: they sit outside `data/`, are never split, and are never a source for a
+lexicon, a prompt or an evaluation number. A validator (`pnpm validate-demo`) fails if a demo id or
+turn text also appears in `data/all/`, if a lexicon or prompt cites a demo id, or if a lexicon-only
+replay does not reach the stage a demo script expects. Hindi and Tamil demo scripts stay
+`review: "pending"` until a fluent speaker has read them.
+
 ## Split
 
 Seed 20261129, ratios 60% train, 20% dev, 20% heldout. Each stratum (family, label, language) is shuffled with a seeded generator and cut once, with round(0.2n) scripts to heldout and to dev. Strata are small, so rounding gives actual shares of 48% train, 26% dev, 26% heldout. The split is never re-run. Hashes are in `data/split-manifest.json`.

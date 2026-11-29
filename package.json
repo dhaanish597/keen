@@ -12,6 +12,7 @@
     "test": "pnpm run test:scripts && pnpm -r run test",
     "test:scripts": "vitest run --dir scripts/test",
     "validate-corpus": "node scripts/validate-corpus.mjs",
+    "validate-demo": "node scripts/validate-demo.mjs",
     "typecheck": "pnpm -r run typecheck",
     "lint": "pnpm run typecheck && pnpm run check-size",
     "check-size": "node scripts/check-size.mjs",

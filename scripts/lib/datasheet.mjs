@@ -81,6 +81,13 @@ with the help of a language model; see \`docs/DECISIONS.md\` (D10) for the agent
 Hindi and Tamil scripts stay \`review: "pending"\` until a fluent speaker has read them, so the
 pending counts above are the share of the corpus that has not had that review. Results on
 pending scripts are provisional.`,
+  demo: `## Demo scripts
+\`demo/demo.jsonl\` holds 3 or 4 purpose-written calls that the Replay page plays. They are not
+part of this corpus: they sit outside \`data/\`, are never split, and are never a source for a
+lexicon, a prompt or an evaluation number. A validator (\`pnpm validate-demo\`) fails if a demo id or
+turn text also appears in \`data/all/\`, if a lexicon or prompt cites a demo id, or if a lexicon-only
+replay does not reach the stage a demo script expects. Hindi and Tamil demo scripts stay
+\`review: "pending"\` until a fluent speaker has read them.`,
   use: `## Intended use
 
 - Building phrase lists for the Keen engine from the **train** split.
@@ -125,6 +132,7 @@ export function renderDatasheet({ all, splits, manifest }) {
     PROSE.composition,
     `## Composition\n\n${totals(all)}.\n\n### Languages and review\n\n${languageTable(all)}\n\n### How Hindi and Tamil are written\n\n${scriptTypeTable(all)}\n\n### Families\n\n${familyTable(all)}\n\n### Benign look-alikes\n\n${benignKindTable(all)}`,
     PROSE.review,
+    PROSE.demo,
     `## Split\n\nSeed ${manifest.seed}, ratios ${percent(manifest.ratios)}. Each stratum (family, label, language) is shuffled with a seeded generator and cut once, with round(0.2n) scripts to heldout and to dev. Strata are small, so rounding gives actual shares of ${actualShares(splits, all.length)}. The split is never re-run. Hashes are in \`data/split-manifest.json\`.\n\n${splitTable(splits, manifest)}\n\n### Split by family and language\n\n${strataTable(splits)}`,
     PROSE.use,
     PROSE.misuse,

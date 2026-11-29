@@ -44,6 +44,23 @@ synthetic. No real people, phone numbers, UPI IDs, account numbers or named offi
 - The split (`scripts/split-corpus.mjs`) is deterministic with seed 20261129, stratified by
   family, label and language, and runs once. `data/heldout/` is read-only afterwards.
 
+## Demo scripts
+`packages/corpus/demo/demo.jsonl` holds the 3 or 4 calls that Replay plays. They follow every rule
+above, with these differences:
+- They are purpose-written for the demo and live outside `data/`. They are never in a split, never
+  a lexicon or prompt source, and never used for evaluation. `pnpm validate-demo` fails if a demo
+  id or turn text also appears in `data/all/`, if a lexicon or prompt cites a demo id, or if a
+  lexicon-only replay misses the stage the script expects.
+- `id` is `demo-<family>-<lang>-<nn>` or `demo-benign-<kind>-<lang>-<nn>`.
+- Each script has a `demo` block:
+  `"demo": { "titleKey": "replay.script.<name>", "expected": { "maxStage": 0..5, "cutIn": bool, "keen": bool } }`.
+  `titleKey` is a locale key. `expected` is what the lexicon-only engine path must reach, one turn
+  at a time.
+- At most 10 caller turns, and an estimated run of at most 75 s at 2x. Replay plays turn `i` after
+  `(t_i - t_(i-1)) / speed`, or 300 ms after the previous turn finished showing, whichever is later.
+- Hindi and Tamil scripts stay `review: "pending"` until a fluent speaker reviews them, and the demo
+  build ships only `review: "done"` scripts.
+
 ## Example (shortened)
 
 ```json

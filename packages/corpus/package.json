@@ -5,5 +5,9 @@
   "type": "module",
   "description": "Synthetic, labelled scam and benign call scripts in English, Hindi and Tamil. Data, not code. CC BY 4.0.",
   "license": "CC-BY-4.0",
-  "files": ["data", "datasheet.md", "LICENSE"]
+  "files": ["data", "demo", "datasheet.md", "LICENSE"],
+  "exports": {
+    "./demo/demo.jsonl": "./demo/demo.jsonl",
+    "./package.json": "./package.json"
+  }
 }

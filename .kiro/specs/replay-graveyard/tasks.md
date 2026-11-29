@@ -40,7 +40,7 @@ if time runs out. Task 8 is blocked. Group 10 is optional.
       1× and 2×
     - Files: `packages/engine/src/demo/demo-script.ts`, `packages/engine/test/demo/demo-script.test.ts`
     - _Requirements: 1.2_
-  - [ ] 2.2 `validate-demo` and CI
+  - [x] 2.2 `validate-demo` and CI
     - Test first on fixture folders: overlap with `data/all/` by hash, a lexicon citing a demo id, a
       missed expectation, too many caller turns, too long at 2×; failures print ids, never text.
       Add `pnpm validate-demo` to root `package.json` and CI; add `demo` to the corpus package
