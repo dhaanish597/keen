@@ -141,7 +141,7 @@ task 11.6 waits for it.
     - `packages/engine/test/engine/p03-authority-payment.test.ts`, test name `P03 · R7.4 …`,
       300 runs, set-level and session-level cases
     - _Requirements: 7.4, 2.3, 5.3_
-  - [ ] 10.4 Property P07: accepted evidence is grounded in the redacted window
+  - [x] 10.4 Property P07: accepted evidence is grounded in the redacted window
     - `packages/engine/test/engine/p07-grounding.test.ts`, test name `P07 · R8.9 …`, 300 runs
     - _Requirements: 8.9, 8.2, 3.4, 4.1, 4.4_
   - [ ] 10.5 Property P22: each threshold event fires at most once per session
