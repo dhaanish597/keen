@@ -126,7 +126,7 @@ task 11.6 waits for it.
     - Implement: `packages/engine/src/api.ts`
     - _Requirements: 11.1, 11.2, 11.3, 11.4_
 
-- [ ] 10. The step reducer
+- [x] 10. The step reducer
   - [x] 10.1 `initialState` and `step`
     - Test first: `packages/engine/test/engine/step.test.ts` (window re-redacted before matching;
       authority and payment three windows apart give `cut_in`, `taar`, `keen` in order; a
@@ -194,7 +194,7 @@ task 11.6 waits for it.
       `data/split-manifest.json` as `chore(corpus): T11.6 split seed 20261129 [scam-engine]`
     - _Requirements: 10.3, 10.5_
 
-- [ ] 12. Lexicons from train
+- [x] 12. Lexicons from train
   - [x] 12.1 Author the phrase lists
     - Draft phrases for all 11 types and 5 language lists from `data/train/` only, citing the
       script ids in `sources`; Hindi and Tamil lists stay with the owner for review
@@ -204,7 +204,7 @@ task 11.6 waits for it.
     - Add bundled-lexicon cases to the P07 and P08 test files
     - _Requirements: 8.8, 8.9_
 
-- [ ] 13. Evaluation
+- [x] 13. Evaluation
   - [x] 13.1 Simulation and metrics
     - Test first: `scripts/test/eval-metrics.test.mjs` (recall counts stage 4 at `money_turn`
       and not after; lead over warned scams only; null for 0 denominators; median of an even
@@ -233,7 +233,7 @@ task 11.6 waits for it.
       number and every metric in `docs/DECISIONS.md`; publish the numbers whatever they are
     - _Requirements: 12.3, 12.4, 12.5_
 
-- [ ] 15. Decisions
+- [x] 15. Decisions
   - [x] 15.1 Record the design decisions
     - Append the proposed decisions from `design.md` to `docs/DECISIONS.md`
     - Commit as `docs: T15.1 engine decisions [scam-engine]`

@@ -41,3 +41,14 @@ Real failure of property P36 (mask part), found by fast-check on the first run o
   word. The token is a constant and reveals nothing, so the property removes `[WORD]` tokens before
   it looks for the word. design.md P36 says "contains no whole-word occurrence"; read it as
   "outside the mask token". No generated example reached this case.
+## 2026-11-29 scam-engine T10.4
+Mutation check, not a failure of the committed code. To see whether P07 could catch a broken
+grounding rule, `groundSignals` was changed for one run to accept any candidate whose utterance
+id is in the window (no substring check). fast-check reported:
+- Property: `P07 · R8.9 every accepted signal quotes the redacted text of its own utterance`
+- Seed: `540903496`
+- Shrunk counterexample: `[[{"lang":"en","window":[{"id":"u1","t":0,"text":"hello"}],"candidates":[{"type":"AUTHORITY_CLAIM","confidence":0.6,"source":"llm","evidence":"h~","utteranceId":"u1"}],"now":1000}]]`
+- Requirement: R8.9 and R4.1 (evidence must be a verbatim substring of the redacted utterance).
+- Decision: no change to the property or generator. `grounding.ts` was restored and is byte-identical
+  to the committed file.
+With the committed code, no property of T10, T12.2 or the existing T5 to T7 properties has failed.
