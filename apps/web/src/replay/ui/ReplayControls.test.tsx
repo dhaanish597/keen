@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FakeWebSocket } from "../../switchboard/fake-websocket.ts";
-import { makeHarness, renderReplay, runFor, type Harness } from "./harness.tsx";
+import { announced, makeHarness, renderReplay, runFor, shown, type Harness } from "./harness.tsx";
 
 beforeEach(() => {
   FakeWebSocket.reset();
@@ -63,8 +63,12 @@ describe("Replay controls", () => {
     await begin(h);
     await runFor(h, 6_000);
     await act(async () => fireEvent.click(button("End")));
-    await runFor(h, 500);
-    expect(screen.getByText("The replay has ended.")).toBeTruthy();
+    await act(async () => { await vi.advanceTimersByTimeAsync(50); });
+    expect(announced(), "said once, when the run ends").toBe("The replay has ended.");
+    await runFor(h, 1_500);
+    expect(announced(), "and cleared, not repeated").toBe("");
+    expect(shown("The replay has ended.")).toBeTruthy();
+    expect(screen.queryAllByRole("status")).toHaveLength(1);
     expect(FakeWebSocket.instances[0]?.closedWith).toBe(1000);
     expect(JSON.stringify(FakeWebSocket.instances[0]?.sent.map((s) => JSON.parse(s).type))).toContain("end_session");
     const lines = callerLines();
@@ -103,7 +107,9 @@ describe("Replay controls", () => {
     fireEvent.keyUp(hold, { key: "Enter" });
     await runFor(h, 500);
     expect(screen.queryByRole("alertdialog")).toBeNull();
-    expect(screen.getByText("In a real call, this is where she hangs up.")).toBeTruthy();
+    expect(shown("In a real call, this is where she hangs up.")).toBeTruthy();
+    expect(announced()).toBe("In a real call, this is where she hangs up.");
+    expect(screen.queryAllByRole("status")).toHaveLength(1);
     await runFor(h, 20_000);
     expect(callerLines()).toBe(frozen);
     await act(async () => fireEvent.click(button("Continue")));

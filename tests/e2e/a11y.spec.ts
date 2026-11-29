@@ -5,7 +5,7 @@ import { axeIssues, axeStructureIssues } from "./support/axe";
 import { pairProblems, shownPairs } from "./support/colours";
 import { watchCsp } from "./support/csp";
 import { focusHiddenBySticky, holdKey, tabTo } from "./support/keyboard";
-import { describeRegions, politeRegions } from "./support/live-region";
+import { describeRegions, politeRegions, watchPoliteRegions } from "./support/live-region";
 import { unmarkedEnglish } from "./support/language";
 import { KEY_ROUTES } from "./support/routes";
 import { createDemo, openGuardian, openStation, stationSend, verdict } from "./support/seance";
@@ -75,6 +75,48 @@ test.describe("language, reduced motion and text zoom", () => {
   }
 });
 
+test.describe("one polite region while the screen changes (R6.1)", () => {
+  test("replay: while a call plays with the family view declined, and when it ends", async ({ page }, info) => {
+    test.skip(info.project.name !== "a11y-desktop", "one run is enough; it plays a recorded call");
+    test.setTimeout(90_000);
+    await seedScopes(page, { lang: "en", calm: false });
+    await answerAnalyzeLexiconOnly(page);
+    const watch = await watchPoliteRegions(page);
+    await page.goto("/replay");
+    await page.locator("button[data-script]").first().click();
+    const without = page.getByRole("button", { name: "Play without family view" });
+    await expect(without, "the family view is offered, and declined here").toBeVisible({ timeout: 30_000 });
+    await without.click();
+    await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+    for (let sample = 0; sample < 12; sample += 1) {
+      await page.waitForTimeout(500);
+      const others = (await politeRegions(page)).filter((r) => !r.announcer);
+      expect(others.length, `extra polite regions while playing: ${describeRegions(others)}`).toBe(0);
+    }
+    await page.getByRole("button", { name: "End", exact: true }).click();
+    await expect(page.locator("[data-announcer]"), "the end is said once, by the Announcer").toHaveText("The replay has ended.");
+    await expect(page.locator("p", { hasText: "The replay has ended." })).toHaveCount(1);
+    expect((await politeRegions(page)).filter((r) => !r.announcer)).toEqual([]);
+    expect(await watch.max(), "never more than the Announcer, at any moment of the run").toBe(1);
+  });
+  test("séance standby: when this browser turns out to be unpaired", async ({ page }) => {
+    const stationId = "q".repeat(16);
+    const gid = "g".repeat(12);
+    await seedScopes(page, { lang: "en", calm: false });
+    await page.addInitScript(([id, g]) => {
+      localStorage.setItem(`keen.guardian.${id}`, JSON.stringify({ stationId: id, gid: g, guardianKey: `v1.gk.${id}.${g}.mac`, nickname: "Amma", lang: "en" }));
+    }, [stationId, gid] as const);
+    await page.route("**/api/guardian/live", (route) => route.fulfill({ status: 401, json: { ok: false, error: "No longer paired." } }));
+    const watch = await watchPoliteRegions(page);
+    await page.goto("/seance");
+    const note = "This browser is no longer paired with the station.";
+    await expect(page.locator("[data-announcer]"), "said once, by the Announcer").toHaveText(note);
+    await expect(page.locator("p", { hasText: note })).toHaveCount(1);
+    await expect(page.locator("[data-announcer]")).toHaveText("", { timeout: 3_000 });
+    expect((await politeRegions(page)).filter((r) => !r.announcer)).toEqual([]);
+    expect(await watch.max(), "never more than the Announcer, at any moment").toBe(1);
+  });
+});
 /** What an alertdialog must be (R6.4 to R6.6): named, described, focus on its one action and kept inside, Escape does nothing. */
 async function expectAlertDialog(page: Page, name: RegExp | string): Promise<void> {
   const dialog = page.getByRole("alertdialog", { name });

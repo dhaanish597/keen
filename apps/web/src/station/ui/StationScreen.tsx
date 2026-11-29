@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { useAnnounceMessages } from "../../a11y/Announcer.tsx";
+import { useAnnounceMessages, type Message } from "../../a11y/Announcer.tsx";
 import { keenCardOpen } from "../../keen/keen-flags.ts";
 import { StationKeen } from "../../keen/StationKeen.tsx";
 import { useI18n } from "../../i18n/I18nProvider.tsx";
@@ -25,6 +25,8 @@ export type StationScreenProps = Readonly<{
   controls?: ReactNode;
   /** Shown under the controls: the offer to bury a script once a call is over. */
   extra?: ReactNode;
+  /** More things for the screen's one Announcer to say (Replay's notes), after the station's own slots. */
+  announce?: readonly (Message | null)[];
 }>;
 /** Plain text: the screen's Announcer says each note once when it appears. */
 function Notes({ listening }: Readonly<{ listening: StationViewState }>) {
@@ -111,7 +113,7 @@ export function StationScreen(props: StationScreenProps) {
   const { view } = props;
   const { station } = view;
   const keenOpen = keenCardOpen(station.keen);
-  useAnnounceMessages(stationMessages(props.listening, view, keenOpen));
+  useAnnounceMessages([...stationMessages(props.listening, view, keenOpen), ...(props.announce ?? [])]);
   return (
     <StationFrame footer={!keenOpen} stage={station.keen.fired ? 5 : station.displayedStage}>
       {keenOpen ? (

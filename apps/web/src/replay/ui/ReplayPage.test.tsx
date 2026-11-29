@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, screen, within } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FakeWebSocket } from "../../switchboard/fake-websocket.ts";
 import { DEMO_SCRIPTS } from "../scripts.ts";
-import { DEMO_URL, SID, makeHarness, renderReplay, runFor } from "./harness.tsx";
+import { DEMO_URL, SID, announced, makeHarness, renderReplay, runFor, shown } from "./harness.tsx";
 
 const LABEL = "Replay: real engine, recorded call";
 beforeEach(() => FakeWebSocket.reset());
@@ -59,17 +59,22 @@ describe("Replay page: the session and the family view", () => {
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Copy link" })));
     expect(writeText).toHaveBeenCalledWith(DEMO_URL);
-    expect(screen.getByText("Link copied.")).toBeTruthy();
+    expect(shown("Link copied.")).toBeTruthy();
+    expect(announced()).toBe("Link copied.");
     Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true });
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Copy link" })));
-    expect(screen.getByText(/could not be copied/)).toBeTruthy();
+    expect(shown(/could not be copied/)).toBeTruthy();
+    expect(announced()).toMatch(/could not be copied/);
+    expect(screen.queryAllByRole("status")).toHaveLength(1);
   });
 
   it("falls back to a local-only run on a 429, with no family view", async () => {
     const h = makeHarness({ sessions: () => new Response(JSON.stringify({ ok: false, error: "slow" }), { status: 429 }) });
     renderReplay(h);
     await pick("demo-digital_arrest-en-01");
-    await vi.waitFor(() => expect(screen.getByText(/runs on this device only/)).toBeTruthy());
+    await vi.waitFor(() => expect(shown(/runs on this device only/)).toBeTruthy());
+    expect(announced()).toMatch(/runs on this device only/);
+    expect(screen.queryAllByRole("status")).toHaveLength(1);
     expect(screen.queryByRole("button", { name: "Open the family view" })).toBeNull();
     expect(screen.getByRole("button", { name: "Play" }).getAttribute("aria-disabled")).toBeNull();
     expect(FakeWebSocket.instances).toHaveLength(0);
@@ -114,6 +119,16 @@ describe("Replay page: a run through the real station", () => {
     expect(h.calls.filter((c) => c.url === "/api/analyze").every((c) => c.auth === "Bearer tok-demo")).toBe(true);
   });
 
+  it("keeps the Announcer as the only polite region through the whole call, in 100 ms steps (R6.1)", async () => {
+    const h = makeHarness();
+    await startRun(h);
+    for (let elapsed = 0; elapsed < 60_000; elapsed += 100) {
+      await runFor(h, 100);
+      const regions = [...document.querySelectorAll('[role="status"], [aria-live="polite"], [role="log"]')];
+      if (regions.length !== 1) throw new Error(`${regions.length} polite regions at ${elapsed} ms`);
+    }
+    expect(document.querySelector("[data-announcer]")).not.toBeNull();
+  });
   it("shows a lexicon-only answer as degraded, never as a model answer", async () => {
     const h = makeHarness();
     await startRun(h);
@@ -150,10 +165,10 @@ describe("Replay page: a run through the real station", () => {
     await act(async () => { await vi.advanceTimersByTimeAsync(2_200); });
     fireEvent.keyUp(hold, { key: "Enter" });
     await runFor(h, 300);
-    expect(screen.getByText("In a real call, this is where she hangs up.")).toBeTruthy();
+    expect(shown("In a real call, this is where she hangs up.")).toBeTruthy();
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "End" })));
     await runFor(h, 500);
-    expect(screen.getByText("The replay has ended.")).toBeTruthy();
+    expect(shown("The replay has ended.")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Bury this script" })).toBeTruthy();
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Send" })));
     const post = h.calls.find((c) => c.url === "/api/graveyard");

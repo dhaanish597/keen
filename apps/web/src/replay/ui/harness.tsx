@@ -1,8 +1,9 @@
 // A Replay page wired to fakes, shared by the Replay tests: a fetch that answers sessions and analyze,
 // a socket the test opens, a caller voice that ends at once, and station effects the test finishes.
-import { act, render } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { vi } from "vitest";
 import { z } from "zod";
+import { Announcer } from "../../a11y/Announcer.tsx";
 import { AppProviders } from "../../AppProviders.tsx";
 import { createSettingsStore } from "../../settings/settings-store.ts";
 import { fakeEffects, memoryStorage, type FakeEffects } from "../../station/test/fakes.ts";
@@ -50,6 +51,7 @@ export function renderReplay(h: Harness, scripts = DEMO_SCRIPTS.scripts) {
   store.update({ lang: "en", sound: "off" });
   return render(
     <AppProviders store={store}>
+      <Announcer />
       <ReplayPage scripts={scripts} options={h.options} />
     </AppProviders>,
   );
@@ -64,3 +66,7 @@ export async function runFor(h: Harness, ms: number): Promise<void> {
     });
   }
 }
+/** What the screen's one polite region says right now ("" once it has cleared). */
+export const announced = (): string => document.querySelector("[data-announcer]")?.textContent ?? "";
+/** The visible text node, not the Announcer's copy of it. */
+export const shown = (text: string | RegExp): HTMLElement => screen.getByText(text, { ignore: "[data-announcer], script, style" });

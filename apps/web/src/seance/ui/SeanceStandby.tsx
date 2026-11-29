@@ -1,5 +1,6 @@
 // Standby for a paired browser (seance-view R2): names each station, polls for a live call and joins it.
 import { useEffect } from "react";
+import { useAnnounceMessages } from "../../a11y/Announcer.tsx";
 import { useI18n } from "../../i18n/I18nProvider.tsx";
 import { saveToken } from "../token-store.ts";
 import { useStandby, type LiveOffer } from "../useStandby.ts";
@@ -15,11 +16,12 @@ export function StandbyBody(props: StandbyProps) {
   const { t } = useI18n();
   const { keys, live, unpaired } = useStandby({ ...(props.fetchFn ? { fetchFn: props.fetchFn } : {}), ...(props.storage ? { storage: props.storage } : {}) });
   const join = props.join ?? joinCall;
+  useAnnounceMessages([unpaired ? { id: "standby:unpaired", say: (tr) => tr("seance.unpaired") } : null]);
   const only = live.length === 1 ? live[0] : undefined;
   useEffect(() => { if (only !== undefined) join(only); }, [only, join]);
   return (
     <div className="flex flex-col gap-4">
-      {unpaired ? <p role="status">{t("seance.unpaired")}</p> : null}
+      {unpaired ? <p>{t("seance.unpaired")}</p> : null}
       {keys.length === 0 ? <p>{t("seance.pair.none")}</p> : keys.map((k) => <p key={k.stationId}>{t("seance.standby.watching", { nickname: k.nickname })}</p>)}
       {live.length > 1 ? (
         <>

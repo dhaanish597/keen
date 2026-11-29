@@ -7,6 +7,7 @@ const BUTTON =
   "border-[3px] border-current px-5 text-2xl font-bold hover:bg-cabinet/40 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-focus-night aria-disabled:opacity-60";
 const TARGET = { minHeight: 56 } as const;
 
+/** Plain text: the run's Announcer says each note once when it appears (replay-announce.ts). */
 export type ReplayControlsProps = Readonly<{
   phase: ReplayPhase;
   timeline: TimelineState | null;
@@ -39,7 +40,7 @@ function Ended(props: Pick<ReplayControlsProps, "onAnother">) {
   const { t } = useI18n();
   return (
     <section className="flex flex-col gap-3">
-      <p role="status">{t("replay.ended")}</p>
+      <p>{t("replay.ended")}</p>
       <button type="button" onClick={props.onAnother} className={BUTTON} style={TARGET}>{t("replay.again")}</button>
     </section>
   );
@@ -49,7 +50,7 @@ function Awaiting(props: Pick<ReplayControlsProps, "onContinue" | "onEnd">) {
   const { t } = useI18n();
   return (
     <>
-      <p role="status">{t("replay.paused.real_call")}</p>
+      <p>{t("replay.paused.real_call")}</p>
       <div className="flex flex-wrap gap-3">
         <button type="button" onClick={props.onContinue} className={BUTTON} style={TARGET}>{t("replay.controls.continue")}</button>
         <button type="button" onClick={props.onEnd} className={BUTTON} style={TARGET}>{t("replay.controls.end")}</button>
@@ -82,7 +83,7 @@ function Row(props: ReplayControlsProps) {
 export function ReplayControls(props: ReplayControlsProps) {
   const { t } = useI18n();
   if (props.phase === "ended") return <Ended onAnother={props.onAnother} />;
-  if (props.phase === "creating") return <p role="status">{t("replay.creating")}</p>;
+  if (props.phase === "creating") return <p>{t("replay.creating")}</p>;
   return (
     <section aria-label={t("replay.controls.label")} className="flex flex-col gap-3">
       {props.awaiting ? <Awaiting onContinue={props.onContinue} onEnd={props.onEnd} /> : <Row {...props} />}

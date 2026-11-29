@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AppProviders } from "../../AppProviders.tsx";
 import { createSettingsStore } from "../../settings/settings-store.ts";
 import { saveGuardian } from "../../switchboard/guardian-store.ts";
+import { Announcer } from "../../a11y/Announcer.tsx";
 import { SeanceEnded } from "./SeanceStates.tsx";
 import { SeanceStandby } from "./SeanceStandby.tsx";
 const key = { stationId: "station000000001", gid: "gid000000001", guardianKey: "v1.gk.station000000001.gid000000001.mac", nickname: "Amma", lang: "en" as const };
@@ -79,5 +80,21 @@ describe("SeanceStandby (seance-view R2.1 to R2.4)", () => {
     render(wrap(<SeanceStandby fetchFn={gone as unknown as typeof fetch} />));
     expect(await screen.findByText("This browser is no longer paired with the station.")).toBeDefined();
     expect(window.localStorage.getItem(`keen.guardian.${key.stationId}`)).toBeNull();
+  });
+  it("says the unpaired note once through the page's one polite region, and the note itself is plain text (R6.1)", async () => {
+    saveGuardian(window.localStorage, key);
+    const gone = vi.fn(async () => new Response("{}", { status: 401 }));
+    render(wrap(<><Announcer /><SeanceStandby fetchFn={gone as unknown as typeof fetch} /></>));
+    const note = "This browser is no longer paired with the station.";
+    await vi.waitFor(() => expect(screen.getAllByText(note, { ignore: "[data-announcer]" })).toHaveLength(1));
+    expect(document.querySelector("[data-announcer]")?.textContent).toBe(note);
+    expect(screen.getAllByRole("status")).toHaveLength(1);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+  it("before any change the region is empty and the standby has no other polite region", () => {
+    saveGuardian(window.localStorage, key);
+    render(wrap(<><Announcer /><SeanceStandby fetchFn={idle()} /></>));
+    expect(document.querySelector("[data-announcer]")?.textContent).toBe("");
+    expect(screen.getAllByRole("status")).toHaveLength(1);
   });
 });
