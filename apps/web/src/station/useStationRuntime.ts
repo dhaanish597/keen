@@ -1,7 +1,7 @@
 // The station as the screens use it: the listening controller, the runtime that holds the rules,
 // and the browser adapters, wired once. Tests replace the room, fetch and effects.
 import type { Lang } from "@keen/engine";
-import { useEffect, useMemo, useRef, useSyncExternalStore, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import { audioHub } from "../audio/context.ts";
 import { useI18n } from "../i18n/I18nProvider.tsx";
 import type { PrivateStore } from "../private/store.ts";
@@ -32,6 +32,8 @@ export type UseStationRuntime = Readonly<{
   start: () => Promise<void>;
   stop: () => Promise<void>;
   runtime: StationRuntime;
+  /** The family set a secret word (never the word). */
+  hasSecret: boolean;
   /** The prompt was held to dismiss. */
   dismissHangup: () => void;
   /** The mourning card was held to close. */
@@ -74,6 +76,17 @@ function useSecretWord(runtime: StationRuntime, store: PrivateStore | null, phas
     if (store === null) return;
     void store.getSecret().then((secret) => runtime.setSecretWord(secret.word), () => runtime.setSecretWord(null));
   }, [runtime, store, phase]);
+}
+
+function useHasSecret(store: PrivateStore | null): boolean {
+  const [has, setHas] = useState(false);
+  useEffect(() => {
+    if (store === null) return setHas(false);
+    let cancelled = false;
+    void store.getSecret().then((secret) => !cancelled && setHas(secret.has), () => undefined);
+    return () => void (cancelled = true);
+  }, [store]);
+  return has;
 }
 
 function useTicker(runtime: StationRuntime, listening: boolean): void {
@@ -138,9 +151,10 @@ export function useStationRuntime(options: UseStationRuntimeOptions = {}): UseSt
   useManifest(bridge, options.fetchFn ?? browserFetch);
   useSecretWord(runtime, store, station.state.phase);
   useTicker(runtime, station.state.phase === "listening");
+  const hasSecret = useHasSecret(store);
   const view = useSyncExternalStore(runtime.subscribe, runtime.getView, runtime.getView);
   return {
-    listening: station.state, view, start: station.start, stop: station.stop, runtime,
+    listening: station.state, view, start: station.start, stop: station.stop, runtime, hasSecret,
     dismissHangup: () => runtime.dispatch({ kind: "hangup_dismissed" }),
     closeKeen: () => runtime.dispatch({ kind: "keen_closed" }),
   };

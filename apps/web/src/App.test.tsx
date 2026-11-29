@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { App } from "./App.tsx";
 import { CONSENT_VERSION } from "./setup/consent.ts";
+import { SETUP_DONE_KEY } from "./setup/setup-done.ts";
 import { createSettingsStore, type SettingsStore } from "./settings/settings-store.ts";
 
 function freshStore(consented: boolean): SettingsStore {
@@ -18,16 +19,18 @@ afterEach(() => {
 });
 
 describe("App shell", () => {
-  it("shows the product name and the exchange status once health resolves", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => new Response(JSON.stringify({ ok: true, version: "0.0.0" }))),
-    );
+  it("opens setup first on a new device, after consent", async () => {
     render(<App store={freshStore(true)} />);
-    expect(screen.getByRole("heading", { name: "Keen" })).toBeDefined();
-    expect(await screen.findByText("Exchange online (v0.0.0)")).toBeDefined();
+    expect(await screen.findByRole("heading", { name: "Choose your language" })).toBeDefined();
   });
-
+  it("opens the station once setup is done, with Start listening and the help footer", async () => {
+    const store = freshStore(true);
+    window.localStorage.setItem(SETUP_DONE_KEY, "1");
+    render(<App store={store} />);
+    expect(await screen.findByRole("button", { name: "Start listening" })).toBeDefined();
+    expect(screen.getByRole("heading", { name: "Keen" })).toBeDefined();
+    expect(screen.getByRole("link", { name: /1930/ }).getAttribute("href")).toBe("tel:1930");
+  });
   it("shows the setup screen at /setup", async () => {
     window.history.pushState({}, "", "/setup");
     render(<App store={freshStore(true)} />);
@@ -47,11 +50,12 @@ describe("App shell", () => {
       view.unmount();
     }
   });
-  it("shows the station shell for an unknown path", () => {
+  it("shows the station for an unknown path once setup is done", async () => {
     window.history.pushState({}, "", "/nowhere");
-    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ ok: true, version: "0.0.0" }))));
-    render(<App store={freshStore(true)} />);
-    expect(screen.getByRole("heading", { name: "Keen" })).toBeDefined();
+    const store = freshStore(true);
+    window.localStorage.setItem(SETUP_DONE_KEY, "1");
+    render(<App store={store} />);
+    expect(await screen.findByRole("button", { name: "Start listening" })).toBeDefined();
   });
   it("shows the hidden spike page only at /spike", async () => {
     window.history.pushState({}, "", "/spike");
