@@ -118,8 +118,8 @@ task 11.6 waits for it.
     - Implement: `packages/engine/src/explain.ts`
     - _Requirements: 9.1, 9.2, 9.3_
 
-- [ ] 9. Shared API schemas
-  - [ ] 9.1 `api.ts`
+- [x] 9. Shared API schemas
+  - [x] 9.1 `api.ts`
     - Test first: `packages/engine/test/engine/api.test.ts` (7 utterances, duplicate ids,
       501-character text, bad session id, `workers-ai` spelling, lexicon provider with signals,
       each rejected; a lexicon-only response accepted)
