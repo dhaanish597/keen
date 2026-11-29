@@ -1,0 +1,28 @@
+/* Séance motion (seance-view R6.2, R8; ui-design Motion). Everything here is decoration: it stays
+   outside the text plate, under 8% opacity, and stops in calm mode and under reduced motion. */
+@keyframes seance-cord-plug {
+  0% { transform: translateY(-14px); }
+  75% { transform: translateY(3px); }
+  100% { transform: translateY(0); }
+}
+.seance-cord-plug {
+  animation: seance-cord-plug 400ms ease-out both;
+}
+@keyframes seance-ring {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+.seance-ring {
+  animation-name: seance-ring;
+  animation-timing-function: ease-in-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .seance-cord-plug,
+  .seance-ring {
+    animation: none;
+  }
+}
+[data-calm="true"] .seance-cord-plug,
+[data-calm="true"] .seance-ring {
+  animation: none;
+}

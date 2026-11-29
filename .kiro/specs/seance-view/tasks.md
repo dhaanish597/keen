@@ -93,7 +93,7 @@ thing to cut; Telegram covers closed pages. Task group 7 is optional and blocked
       stage-4 underline also shown as a non-colour style
     - Files: `apps/web/src/seance/ui/{SeancePage,SeanceMeter,RiskPanel,Transcript}.tsx`, tests
     - _Requirements: 4.1, 4.3, 5.1, 5.2, 5.4, 5.5_
-  - [ ] 4.3 Switchboard lamps and taar banner
+  - [x] 4.3 Switchboard lamps and taar banner
     - Test first: one jack per guardian, "You" marked, text per state, cord plug motion off under
       reduced motion; banner text from keys, `role="alert"` once, `banner_rendered` dispatched after
       commit, replaced only by a higher stage
