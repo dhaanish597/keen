@@ -47,7 +47,7 @@ guardian-switchboard depends on tasks 4.3 and 4.4 here.
     - _Requirements: 8.1, 9.1_
 
 - [ ] 3. Provider clients
-  - [ ] 3.1 Types, config constants, outcome mapping and cooldown
+  - [x] 3.1 Types, config constants, outcome mapping and cooldown
     - Test first: cooldown expiry, 60 s cap, default 30 s; `outcomeOf` maps every `FailureKind`
       and `parse_failed`; `WORKERS_AI_MODEL` is `@cf/openai/gpt-oss-20b`
     - Files: `apps/worker/src/ai/{types,config,cooldown}.ts`, `apps/worker/test/ai/cooldown.test.ts`
