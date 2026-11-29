@@ -724,5 +724,11 @@
   "hi.seance.more",
   "ta.seance.more",
   "hi.seance.standby.none_short",
-  "ta.seance.standby.none_short"
+  "ta.seance.standby.none_short",
+  "hi.pair.step.open",
+  "ta.pair.step.open",
+  "hi.pair.step.choose",
+  "ta.pair.step.choose",
+  "hi.pair.step.taar",
+  "ta.pair.step.taar"
 ]

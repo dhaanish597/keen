@@ -364,5 +364,8 @@
   "lab.more": "More",
   "keen.station.speaking": "Keen is speaking",
   "seance.more": "More",
-  "seance.standby.none_short": "This browser is not paired yet."
+  "seance.standby.none_short": "This browser is not paired yet.",
+  "pair.step.open": "Open the link or scan the code",
+  "pair.step.choose": "Choose Telegram or this browser",
+  "pair.step.taar": "You get a taar when a call sounds unsafe"
 }

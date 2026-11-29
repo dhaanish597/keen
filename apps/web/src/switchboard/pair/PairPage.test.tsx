@@ -40,6 +40,20 @@ describe("PairPage (R5.1, R5.2)", () => {
     expect(fetchFn).not.toHaveBeenCalled();
     expect(openExternal).not.toHaveBeenCalled();
   });
+  it("shows three numbered pictogram steps as a list, in the order of the flow, and one illustration", () => {
+    const { container } = render(<I18nProvider lang="en"><PairPage hash={`#c=${CODE}`} /></I18nProvider>);
+    const steps = [...container.querySelectorAll("ol > li")];
+    expect(steps.map((li) => li.textContent)).toEqual(["1Open the link or scan the code", "2Choose Telegram or this browser", "3You get a taar when a call sounds unsafe"]);
+    for (const li of steps) expect(li.querySelector("svg[aria-hidden='true']")).not.toBeNull();
+    expect(container.querySelectorAll("[data-art='guardian-pair']")).toHaveLength(1);
+  });
+  it("Telegram is the main plate button with the Telegram pictogram; this browser is a white plate", () => {
+    setup(`#c=${CODE}`);
+    const telegram = screen.getByRole("button", { name: "Get taar on Telegram" });
+    expect(telegram.className).toContain("btn-plate");
+    expect(telegram.querySelector("svg[aria-hidden='true']")).not.toBeNull();
+    expect(screen.getByRole("button", { name: "Use this browser" }).className).not.toContain("btn-plate");
+  });
   it("opens Telegram with the same code, and still sends nothing to Keen", () => {
     const { fetchFn, openExternal, clearFragment } = setup(`#c=${CODE}&x=1`);
     fireEvent.click(screen.getByRole("button", { name: "Get taar on Telegram" }));
@@ -59,6 +73,16 @@ describe("PairPage (R5.1, R5.2)", () => {
     expect(loadGuardian(storage, STATION)).toMatchObject({ gid: "guardian0001", guardianKey: GOOD.guardianKey, nickname: "Amma" });
     expect(storage.getItem(guardianKeyName(STATION))).not.toBeNull();
     expect(clearFragment).toHaveBeenCalledTimes(1);
+  });
+  it("keeps saying who you are paired with after the code has been cleared from the address bar (the page reads the hash once)", async () => {
+    window.history.replaceState(null, "", `/pair#c=${CODE}`);
+    const storage = memoryStorage();
+    render(<I18nProvider lang="en"><Announcer /><PairPage fetchFn={vi.fn<typeof fetch>(async () => new Response(JSON.stringify(GOOD)))} storage={storage} /></I18nProvider>);
+    fireEvent.click(screen.getByRole("button", { name: "Use this browser" }));
+    await waitFor(() => expect(message(/You are paired with Amma/)).toBeTruthy());
+    expect(window.location.hash).toBe("");
+    expect(screen.queryByText(/no pairing code/, IGNORE)).toBeNull();
+    window.history.replaceState(null, "", "/");
   });
   it.each([[410, "This code is no longer valid"], [409, "already used"], [429, "Too many tries"], [500, "could not be reached"]])(
     "shows a calm message for HTTP %i and stores nothing", async (status, text) => {
@@ -86,14 +110,14 @@ describe("PairPage (R5.1, R5.2)", () => {
       expect(fetchFn).not.toHaveBeenCalled();
     }
   });
-  it("is built for assistive technology: one h1 that takes focus, labelled buttons at least 56 px high, one polite live region (the Announcer)", () => {
+  it("is built for assistive technology: one h1 that takes focus, labelled buttons at least 64 px high, one polite live region (the Announcer)", () => {
     setup(`#c=${CODE}`);
     const heading = screen.getByRole("heading", { level: 1 });
     expect(document.activeElement).toBe(heading);
     expect(screen.getAllByRole("heading")).toHaveLength(1);
     for (const button of screen.getAllByRole("button")) {
       expect(button.getAttribute("type")).toBe("button");
-      expect((button as HTMLElement).style.minHeight).toBe("56px");
+      expect(Number.parseInt((button as HTMLElement).style.minHeight, 10)).toBeGreaterThanOrEqual(64);
       expect(button.textContent?.trim().length).toBeGreaterThan(0);
     }
     expect(screen.getAllByRole("status")).toHaveLength(1);

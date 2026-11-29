@@ -364,5 +364,8 @@
   "lab.more": "और",
   "keen.station.speaking": "Keen बोल रहा है",
   "seance.more": "और देखें",
-  "seance.standby.none_short": "यह ब्राउज़र अभी जुड़ा नहीं है।"
+  "seance.standby.none_short": "यह ब्राउज़र अभी जुड़ा नहीं है।",
+  "pair.step.open": "लिंक खोलें या कोड स्कैन करें",
+  "pair.step.choose": "Telegram या यह ब्राउज़र चुनें",
+  "pair.step.taar": "कॉल ठीक न लगे तो आपको तार मिलेगा"
 }

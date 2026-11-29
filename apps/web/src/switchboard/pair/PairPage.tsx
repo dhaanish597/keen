@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useAnnounceMessages } from "../../a11y/Announcer.tsx";
+import { GuardianPairArt } from "../../art/guardian-pair.tsx";
+import { Family, Globe, Telegram } from "../../art/index.ts";
 import { useI18n } from "../../i18n/I18nProvider.tsx";
 import type { TFunction } from "../../i18n/t.ts";
+import "../../seance/seance.css";
 import { saveGuardian } from "../guardian-store.ts";
 import { codeFromHash, pairThisBrowser } from "./pair-client.ts";
 export type PairPageProps = Readonly<{
@@ -14,13 +17,33 @@ export type PairPageProps = Readonly<{
 type Phase = Readonly<{ kind: "idle" } | { kind: "working" } | { kind: "done"; nickname: string } | { kind: "error"; key: string }>;
 const TELEGRAM = "https://t.me/KeenOperatorBot?start=";
 const ERROR_KEYS = { expired: "pair.error.expired", used_or_full: "pair.error.used_or_full", rate: "pair.error.rate", network: "pair.error.network" } as const;
+const STEPS = [
+  { key: "pair.step.open", Picto: Globe },
+  { key: "pair.step.choose", Picto: Family },
+  { key: "pair.step.taar", Picto: Telegram },
+] as const;
 const defaultOpen = (url: string): void => { window.open(url, "_blank", "noopener,noreferrer"); };
 const defaultClear = (): void => { history.replaceState(null, "", window.location.pathname + window.location.search); };
+/** Three numbered steps, each a pictogram plate. The page has one heading; the steps are a list. */
+function Steps() {
+  const { t } = useI18n();
+  return (
+    <ol className="flex flex-col gap-3">
+      {STEPS.map(({ key, Picto }, i) => (
+        <li key={key} className="plate flex items-center gap-4">
+          <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-[3px] border-ink bg-signal font-mono text-[1.2em] font-bold">{i + 1}</span>
+          <Picto size={44} className="shrink-0 text-exchange" />
+          <span className="font-bold">{t(key)}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
 /** `/pair#c=<code>`: nothing is sent until the family member chooses (R5.1). */
 export function PairPage(props: PairPageProps) {
   const { t, lang } = useI18n();
-  const hash = props.hash ?? window.location.hash;
-  const code = codeFromHash(hash);
+  // Read once: pairing clears the fragment from the address bar, and the page must not then claim there was no code.
+  const [code] = useState(() => codeFromHash(props.hash ?? window.location.hash));
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
@@ -38,21 +61,31 @@ export function PairPage(props: PairPageProps) {
   const message = say(t);
   useAnnounceMessages([message === "" ? null : { id: `pair:${code === null ? "no_code" : phase.kind}:${phase.kind === "error" ? phase.key : ""}`, say }]);
   const showActions = code !== null && phase.kind !== "done";
+  const busy = phase.kind === "working";
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-6 p-6">
-      <h1 ref={heading} tabIndex={-1} className="font-heading text-[32px] font-semibold outline-none">{t("pair.title")}</h1>
-      <p>{t("pair.intro")}</p>
+    <main className="mx-auto flex max-w-xl flex-col gap-5 p-4">
+      <section className="plate flex flex-col gap-4">
+        <h1 ref={heading} tabIndex={-1} style={{ outline: "none", boxShadow: "none" }}>{t("pair.title")}</h1>
+        <GuardianPairArt />
+        <p>{t("pair.intro")}</p>
+      </section>
       {showActions ? (
         <>
-          <button type="button" className="station-button" style={{ minHeight: 56 }} disabled={phase.kind === "working"}
-            onClick={() => (props.openExternal ?? defaultOpen)(`${TELEGRAM}${code}`)}>{t("pair.telegram")}</button>
-          <p className="opacity-80">{t("pair.telegram_hint")}</p>
-          <button type="button" className="station-secondary" style={{ minHeight: 56 }} disabled={phase.kind === "working"}
-            onClick={() => void pairBrowser()}>{t("pair.browser")}</button>
-          <p className="opacity-80">{t("pair.browser_hint")}</p>
+          <Steps />
+          <div className="flex flex-col gap-2">
+            <button type="button" className="btn-plate w-full" style={{ minHeight: 64 }} disabled={busy}
+              onClick={() => (props.openExternal ?? defaultOpen)(`${TELEGRAM}${code}`)}>
+              <Telegram size={36} className="shrink-0" />{t("pair.telegram")}
+            </button>
+            <p className="seance-small px-1 text-muted">{t("pair.telegram_hint")}</p>
+          </div>
+          <div className="flex flex-col gap-2">
+            <button type="button" className="plate w-full font-bold" style={{ minHeight: 64 }} disabled={busy} onClick={() => void pairBrowser()}>{t("pair.browser")}</button>
+            <p className="seance-small px-1 text-muted">{t("pair.browser_hint")}</p>
+          </div>
         </>
       ) : null}
-      <p className="text-[22px]">{message}</p>
+      {message === "" ? null : <p className="plate font-bold">{message}</p>}
     </main>
   );
 }
