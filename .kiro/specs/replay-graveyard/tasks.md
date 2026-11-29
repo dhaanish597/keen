@@ -131,7 +131,7 @@ if time runs out. Task 8 is blocked. Group 10 is optional.
       status, family, stage or an approved row without `approved_day`
     - Files: `apps/worker/migrations/0004_tombstones.sql`, `apps/worker/test/migrations.test.ts`
     - _Requirements: 8.1_
-  - [ ] 6.2 Tombstone repo and India day
+  - [x] 6.2 Tombstone repo and India day
     - Test first: insert, approve, reject, paged list with cursor, pending cleanup; rows reparsed and
       bad rows skipped by id; `indiaDay` around 18:30 UTC
     - Files: `apps/worker/src/graveyard/{repo,day}.ts`, `apps/worker/test/graveyard/repo.test.ts`
