@@ -10,7 +10,7 @@ Corpus content (the scripts in `packages/corpus/data/all/`) is drafted outside t
 task 11.6 waits for it.
 
 - [ ] 1. Signal schema
-  - [ ] 1.1 Signal types, schema and stage map
+  - [x] 1.1 Signal types, schema and stage map
     - Test first: `packages/engine/test/engine/signals.test.ts` (11 types, confidence bounds,
       empty and 201-character evidence rejected, `STAGE_OF` matches the engine-rules table)
     - Implement: `packages/engine/src/signals.ts`
