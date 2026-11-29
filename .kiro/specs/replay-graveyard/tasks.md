@@ -62,7 +62,7 @@ if time runs out. Task 8 is blocked. Group 10 is optional.
     - _Requirements: 1.4_
 
 - [ ] 3. Replay core
-  - [ ] 3.1 Timeline reducer
+  - [x] 3.1 Timeline reducer
     - Test first: examples (gap scaling, speech longer than the gap, pause and resume, speed change
       from the next turn, block during a turn); property P42 with generated scripts and events
     - Files: `apps/web/src/replay/timeline.ts`, `apps/web/src/replay/timeline.prop.test.ts`
