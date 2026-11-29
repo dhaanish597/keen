@@ -87,7 +87,7 @@ thing to cut; Telegram covers closed pages. Task group 7 is optional and blocked
       token, runs effects, reconnect backoff and visible-again reconnect, status call after 3 failures
     - Files: `apps/web/src/seance/useSeance.ts`, test next to it; `apps/web/src/App.tsx` route
     - _Requirements: 1.1, 3.3, 3.5, 9.3_
-  - [ ] 4.2 Meter, risk panel and transcript
+  - [x] 4.2 Meter, risk panel and transcript
     - Test first: plain label first, folklore secondary, live region once per change, risk text and
       band, explanation keys only, lines as text nodes, "Heard on the call", follow and latest button,
       stage-4 underline also shown as a non-colour style
