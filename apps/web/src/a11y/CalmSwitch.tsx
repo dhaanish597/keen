@@ -7,8 +7,10 @@ import { useSettings } from "../settings/SettingsProvider.tsx";
 export function CalmSwitch() {
   const { t } = useI18n();
   const { settings, update } = useSettings();
+  // 20 px, and the calm +25% rule (25 px) once calm mode is on: the switch grows with the mode it controls.
+  const size = settings.calm ? "text-[25px]" : "text-xl";
   return (
-    <label className="flex items-center gap-4 text-xl font-bold" style={{ minHeight: 64 }}>
+    <label className={`flex items-center gap-4 font-bold ${size}`} style={{ minHeight: 64 }}>
       <input
         type="checkbox" role="switch" aria-checked={settings.calm} checked={settings.calm}
         onChange={(event) => update({ calm: event.target.checked })} className="switch-plate"

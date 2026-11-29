@@ -30,6 +30,14 @@ describe("ScreenTools", () => {
     expect(document.documentElement.dataset.mode).toBe("night");
     expect(screen.getByText("Off")).toBeTruthy();
   });
+  it("the calm switch's words are 20 px and grow to 25 px (+25%) in calm mode", () => {
+    const store = show();
+    const label = screen.getByText("Calm mode").closest("label") as HTMLElement;
+    expect(label.className).toContain("text-xl");
+    act(() => store.update({ calm: true }));
+    expect(label.className).toContain("text-[25px]");
+    expect(label.textContent).toContain("On");
+  });
   it("shows the pending note only while the chosen language has pending strings", () => {
     const store = show();
     expect(screen.queryByText(/shown in English while the translation is checked/)).toBeNull();
