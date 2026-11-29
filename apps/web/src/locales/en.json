@@ -8,5 +8,16 @@
   "keen.card.ward": "Real officials will let you call back tomorrow.",
   "keen.card.action": "Hold to close",
   "keen.card.hold_hint": "Keep holding",
-  "keen.card.hold_progress": "{percent}%"
+  "keen.card.hold_progress": "{percent}%",
+  "help.1930": "Cyber crime helpline: call 1930",
+  "help.portal": "Report online: cybercrime.gov.in",
+  "help.bank": "Call your bank on the number printed on your card.",
+  "consent.title": "Before Keen listens",
+  "consent.speech": "Your browser's own speech service turns the call into text. On Chrome this is Google's speech service.",
+  "consent.redacted": "Keen hides numbers and personal details on this device first. Only that redacted text goes to an AI model (Groq or Workers AI) to help spot a scam script.",
+  "consent.no_audio": "No audio is stored. Keen does not record the call.",
+  "consent.own_calls": "Use Keen only on calls you are part of.",
+  "consent.local_law": "Laws on monitoring calls differ by place. Please follow the law where you live.",
+  "consent.not_legal": "Keen is not legal advice. It can be wrong, and it never hangs up for you.",
+  "consent.agree": "I agree"
 }

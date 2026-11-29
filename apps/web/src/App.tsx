@@ -3,6 +3,8 @@ import { fetchHealth, type HealthState } from "./health.ts";
 import { I18nProvider } from "./i18n/I18nProvider.tsx";
 import { resolveRoute } from "./routes.ts";
 import { SettingsProvider, useSettings } from "./settings/SettingsProvider.tsx";
+import type { SettingsStore } from "./settings/settings-store.ts";
+import { ConsentGate } from "./setup/ConsentScreen.tsx";
 import { SetupFlow } from "./setup/SetupFlow.tsx";
 
 function healthLabel(health: HealthState): string {
@@ -52,18 +54,16 @@ function Screens() {
         <Suspense fallback={null}>
           <SpikePage />
         </Suspense>
-      ) : route === "setup" ? (
-        <SetupFlow />
       ) : (
-        <HealthShell />
+        <ConsentGate>{route === "setup" ? <SetupFlow /> : <HealthShell />}</ConsentGate>
       )}
     </I18nProvider>
   );
 }
 
-export function App() {
+export function App(props: Readonly<{ store?: SettingsStore }>) {
   return (
-    <SettingsProvider>
+    <SettingsProvider {...(props.store ? { store: props.store } : {})}>
       <Screens />
     </SettingsProvider>
   );

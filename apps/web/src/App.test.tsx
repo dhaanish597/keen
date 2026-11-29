@@ -1,7 +1,15 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { App } from "./App.tsx";
+import { CONSENT_VERSION } from "./setup/consent.ts";
+import { createSettingsStore, type SettingsStore } from "./settings/settings-store.ts";
 
+function freshStore(consented: boolean): SettingsStore {
+  window.localStorage.clear();
+  const store = createSettingsStore(window.localStorage);
+  if (consented) store.update({ consent: { version: CONSENT_VERSION, at: "2026-11-29T10:00:00.000Z" } });
+  return store;
+}
 afterEach(() => {
   cleanup();
   window.localStorage.clear();
@@ -15,20 +23,29 @@ describe("App shell", () => {
       "fetch",
       vi.fn(async () => new Response(JSON.stringify({ ok: true, version: "0.0.0" }))),
     );
-    render(<App />);
+    render(<App store={freshStore(true)} />);
     expect(screen.getByRole("heading", { name: "Keen" })).toBeDefined();
     expect(await screen.findByText("Exchange online (v0.0.0)")).toBeDefined();
   });
 
   it("shows the setup screen at /setup", async () => {
     window.history.pushState({}, "", "/setup");
-    render(<App />);
+    render(<App store={freshStore(true)} />);
     expect(await screen.findByRole("heading", { name: "Set up Keen" })).toBeDefined();
+  });
+  it("shows the consent screen before anything else when consent is missing", () => {
+    for (const path of ["/", "/setup"]) {
+      window.history.pushState({}, "", path);
+      const view = render(<App store={freshStore(false)} />);
+      expect(screen.getByRole("heading", { name: "Before Keen listens" })).toBeDefined();
+      expect(screen.queryByRole("heading", { name: "Set up Keen" })).toBeNull();
+      view.unmount();
+    }
   });
   it("shows the station shell for an unknown path", () => {
     window.history.pushState({}, "", "/nowhere");
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ ok: true, version: "0.0.0" }))));
-    render(<App />);
+    render(<App store={freshStore(true)} />);
     expect(screen.getByRole("heading", { name: "Keen" })).toBeDefined();
   });
   it("shows the hidden spike page only at /spike", async () => {

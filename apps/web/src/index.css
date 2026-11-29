@@ -24,11 +24,48 @@
   --color-dress-deep: #1e6b3a;
   --color-amber-deep: #8a5300;
   --color-focus-day: #0b57d0;
+  /* Self-hosted OFL fonts arrive later; until then these fall back to system fonts. */
+  --font-body: "Atkinson Hyperlegible Next", "Noto Sans Devanagari", "Noto Sans Tamil", system-ui, sans-serif;
+  --font-heading: "Tiro Devanagari Hindi", "Tiro Tamil", "Noto Serif Devanagari", "Noto Serif Tamil", Georgia, serif;
+  --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
 }
 
 body {
   background-color: var(--color-bakelite);
   color: var(--color-bone);
+  font-family: var(--font-body);
+}
+
+/* Station sizes (ui-design): body 22 px, button labels 28 px bold, targets at least 56 px.
+   Calm mode sets --station-scale to 1.25 on the screen frame. Line height is 1.5 for Latin and
+   1.7 for Devanagari and Tamil (checked on a device). */
+.station-text {
+  font-size: calc(22px * var(--station-scale, 1));
+  line-height: 1.5;
+}
+:lang(hi) .station-text,
+:lang(ta) .station-text {
+  line-height: 1.7;
+}
+.station-button {
+  min-height: 56px;
+  width: 100%;
+  padding: 0.5rem 1rem;
+  border: 3px solid currentColor;
+  font-size: calc(28px * var(--station-scale, 1));
+  font-weight: 700;
+}
+.station-button:focus-visible,
+.station-text a:focus-visible,
+.station-text input:focus-visible,
+.station-text select:focus-visible {
+  outline: 3px solid var(--color-focus-night);
+  outline-offset: 3px;
+}
+[data-calm="true"] .station-button:focus-visible,
+[data-calm="true"] a:focus-visible,
+[data-calm="true"] input:focus-visible {
+  outline-color: var(--color-focus-day);
 }
 
 /* The mourning card enters with a 300 ms cross-fade: opacity only, no zoom, shake or scale. */

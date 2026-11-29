@@ -87,7 +87,7 @@ operator lines (4.3 falls back to `speechSynthesis`) before cutting anything els
     - _Requirements: 8.3, 4.4_
 
 - [ ] 5. Screens
-  - [ ] 5.1 Consent screen
+  - [x] 5.1 Consent screen
     - Test first: shown first without a stored consent, every required statement present, no
       microphone request before "I agree", asked again on a version change
     - Files: `apps/web/src/setup/ConsentScreen.tsx`, test
