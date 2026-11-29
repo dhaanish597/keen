@@ -21,6 +21,7 @@
     "typecheck": "pnpm -r run typecheck",
     "lint": "pnpm run typecheck && pnpm run check-size",
     "check-size": "node scripts/check-size.mjs",
+    "check-claims": "node scripts/claims.mjs --check",
     "check-locales": "node scripts/check-locales.mjs",
     "check-tokens": "node scripts/check-tokens.mjs",
     "check-fonts": "node scripts/check-fonts.mjs",
