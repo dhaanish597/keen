@@ -55,7 +55,7 @@ operator lines (4.3 falls back to `speechSynthesis`) before cutting anything els
     - Files: `apps/web/src/station/pipeline/{holdback,window,ends-in-digit}.ts`,
       `apps/web/src/station/pipeline/holdback.prop.test.ts`
     - _Requirements: 5.2, 5.3_
-  - [ ] 3.2 Analyze scheduler and client
+  - [x] 3.2 Analyze scheduler and client
     - Test first with fake timers and `fetch`: 1.2 s debounce, one in flight, 40 cap, 429 pauses
       60 s, 401 stops, 8 s timeout, schema failure counts as failed, Bearer header, no text in logs
     - Files: `apps/web/src/station/analyze/{scheduler,client}.ts`, tests next to them
