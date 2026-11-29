@@ -1,7 +1,7 @@
 import { fc, test } from "@fast-check/vitest";
 import { describe, expect, it } from "vitest";
-import { redact } from "../../src/redaction/redact.ts";
-import { anyString, card, email, ifsc, longRun, mixedText, noiseText, pan, upi } from "./arbitraries.ts";
+import { redact, redactWindow } from "../../src/redaction/redact.ts";
+import { anyString, card, email, ifsc, longRun, mixedText, noiseText, pan, splitWindow, upi } from "./arbitraries.ts";
 
 const RUNS = { numRuns: 300 };
 
@@ -45,5 +45,19 @@ describe("P11 idempotent", () => {
   it("P11 · R6.1 regression: an EMAIL exposed by a replaced number (one-pass mutant)", () => {
     expect(redact(".@0.aa0000000000000")).toBe("[EMAIL][CARD]");
     expect(redact(redact(".@0.aa0000000000000"))).toBe("[EMAIL][CARD]");
+  });
+});
+
+describe("P11 idempotent across a window", () => {
+  const windows = fc.array(fc.oneof(anyString, glued), { minLength: 1, maxLength: 6 });
+
+  test.prop([splitWindow], RUNS)("P11 · R7.5 redactWindow twice equals once (split runs)", (texts) => {
+    const once = redactWindow(texts);
+    expect(redactWindow(once)).toEqual(once);
+  });
+
+  test.prop([windows], RUNS)("P11 · R7.5 redactWindow twice equals once (any window)", (texts) => {
+    const once = redactWindow(texts);
+    expect(redactWindow(once)).toEqual(once);
   });
 });

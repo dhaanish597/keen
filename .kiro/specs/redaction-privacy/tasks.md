@@ -70,7 +70,7 @@ commit. This spec comes before scam-engine, which depends on `redact`.
     - `packages/engine/test/redaction/p13-unchanged.test.ts`, test name `P13 · R6.2 …`
     - _Requirements: 1.5, 2.3, 2.4, 2.6, 3.2, 6.2_
 
-- [ ] 5. `redactWindow()`
+- [x] 5. `redactWindow()`
   - [x] 5.1 Joined measurement and per-text splitting
     - Test first: `packages/engine/test/redaction/window.test.ts` (a run split across two and
       three texts; output length equals input length; empty texts kept)
@@ -78,7 +78,7 @@ commit. This spec comes before scam-engine, which depends on `redact`.
       `packages/engine/src/redaction/window.ts` if the file nears 300 lines); export
       `redactWindow`
     - _Requirements: 1.1, 7.1, 7.2, 7.3_
-  - [ ] 5.2 Window properties: P10 (windows), P11 (windows) and P24
+  - [x] 5.2 Window properties: P10 (windows), P11 (windows) and P24
     - Add window cases to the P10 and P11 test files; add
       `packages/engine/test/redaction/p24-window-consistency.test.ts`, test name `P24 · R7.4 …`
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5_
