@@ -50,7 +50,7 @@ line then plays instead.
     - _Requirements: 8.1_
 
 - [ ] 4. Private data on the station
-  - [ ] 4.1 Secret-word mask
+  - [x] 4.1 Secret-word mask
     - Test first: examples (Hindi word in a Hinglish line, case, punctuation, word inside a longer
       word stays); property P36 (mask part) with Latin, Devanagari and Tamil words
     - Files: `apps/web/src/private/mask.ts`, `apps/web/src/private/mask.prop.test.ts`

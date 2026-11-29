@@ -23,3 +23,21 @@ defect, `MAX_PASSES` was set to 1 for one run. fast-check reported:
   it; `redact(".@0.aa0000000000000")` is `[EMAIL][CARD]`. The case is pinned as a regression
   example in `p11-idempotent.test.ts`, and `MAX_PASSES` is back at 8.
 With the committed code, no property has failed.
+## 2026-11-29 the-keen T4.1
+Real failure of property P36 (mask part), found by fast-check on the first run of `mask.prop.test.ts`.
+- Property: `P36 · R6.2, R6.3 the mask removes every whole-word occurrence` (also
+  `masking never touches text outside the matches`)
+- Seed: `-2118197354`, shrunk counterexample: `[["a-",["a "]]]` (secret word `a-`, final `a `).
+  The second property failed with seed `-679013262` and counterexample `[["ल-हडक9","अ "]]`.
+- Failure: `SyntaxError: Invalid regular expression: /(?<![\p{L}\p{M}\p{N}])a\-(?![\p{L}\p{M}\p{N}])/giu: Invalid escape`.
+  `maskSecretWord` threw for any secret word containing `-`, because `\-` is not a legal escape
+  outside a character class in a regular expression with the `u` flag. A throw in the mask would
+  stop the pipeline before the word was masked.
+- Requirement: R6.3 (replace every whole-word occurrence before any other processing).
+- Decision: the code was wrong; the property and requirement were right. `escapeRegExp` no longer
+  escapes `-`. The two counterexamples are pinned in `mask.test.ts` ("masks a word that contains a
+  hyphen"). The property and generators are unchanged.
+- Spec note, not a failure: a secret word spelled `word` is replaced by `[WORD]`, which spells the
+  word. The token is a constant and reveals nothing, so the property removes `[WORD]` tokens before
+  it looks for the word. design.md P36 says "contains no whole-word occurrence"; read it as
+  "outside the mask token". No generated example reached this case.
