@@ -1,0 +1,28 @@
+{
+  "type": "ISOLATION_DEMAND",
+  "version": 1,
+  "sources": [
+    "hand"
+  ],
+  "phrases": {
+    "en": [
+      "do not tell anyone",
+      "do not cut the call",
+      "stay on the line",
+      "do not discuss this with your family"
+    ],
+    "hi": [],
+    "ta": [],
+    "hinglish": [
+      "kisi ko mat batana",
+      "kisi ko mat bataiye",
+      "call cut mat karna",
+      "line par bane rahiye"
+    ],
+    "tanglish": [
+      "yaarukitta solladhinga",
+      "yaarukum sollaathinga",
+      "call cut pannaathinga"
+    ]
+  }
+}

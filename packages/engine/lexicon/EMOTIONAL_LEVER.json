@@ -1,0 +1,25 @@
+{
+  "type": "EMOTIONAL_LEVER",
+  "version": 1,
+  "sources": [
+    "hand"
+  ],
+  "phrases": {
+    "en": [
+      "your son is in trouble",
+      "your son has been arrested",
+      "he has had an accident"
+    ],
+    "hi": [],
+    "ta": [],
+    "hinglish": [
+      "aapka beta musibat mein hai",
+      "accident ho gaya hai",
+      "beta jail mein hai"
+    ],
+    "tanglish": [
+      "unga paiyan problem la irukkaan",
+      "accident aagiduchu"
+    ]
+  }
+}

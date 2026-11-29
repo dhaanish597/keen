@@ -1,0 +1,26 @@
+{
+  "type": "PROMISE_OF_GAIN",
+  "version": 1,
+  "sources": [
+    "hand"
+  ],
+  "phrases": {
+    "en": [
+      "guaranteed returns",
+      "double your money",
+      "you have won a prize",
+      "earn money from home"
+    ],
+    "hi": [],
+    "ta": [],
+    "hinglish": [
+      "paisa double ho jayega",
+      "guaranteed return milega",
+      "inaam jeeta hai"
+    ],
+    "tanglish": [
+      "panam double aagum",
+      "parisu jeychirukeenga"
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "type": "REMOTE_ACCESS",
+  "version": 1,
+  "sources": [
+    "hand"
+  ],
+  "phrases": {
+    "en": [
+      "install anydesk",
+      "install teamviewer",
+      "share your screen",
+      "download this app"
+    ],
+    "hi": [],
+    "ta": [],
+    "hinglish": [
+      "screen share karo",
+      "anydesk download karo",
+      "app install karo"
+    ],
+    "tanglish": [
+      "screen share pannunga",
+      "anydesk download pannunga"
+    ]
+  }
+}

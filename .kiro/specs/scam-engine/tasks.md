@@ -21,7 +21,7 @@ task 11.6 waits for it.
     - Implement: `packages/engine/src/signals.ts`
     - _Requirements: 1.4_
 
-- [ ] 2. Configuration data and loader
+- [x] 2. Configuration data and loader
   - [x] 2.1 Weights schema and starting weights
     - Test first: `packages/engine/test/engine/weights.test.ts` (bundled file parses; credential
       floor 69, isolation floor 49, authority_payment floor 84 or missing, threshold 3→4,
@@ -33,7 +33,7 @@ task 11.6 waits for it.
       extra field, empty `sources`, bad source id)
     - Implement: `packages/engine/src/config/lexicon-schema.ts`, `packages/engine/lexicon/variants.json`
     - _Requirements: 2.1_
-  - [ ] 2.3 `compileConfig` and the bundled config
+  - [x] 2.3 `compileConfig` and the bundled config
     - Test first: `packages/engine/test/engine/load.test.ts` (type/file mismatch, duplicate
       phrase across files, 13-token phrase, phrase containing a 6-digit run, each throws
       `EngineConfigError` with file and path and without the phrase)
@@ -41,7 +41,7 @@ task 11.6 waits for it.
       files with a few hand-written English phrases each and `"sources": ["hand"]`
     - _Requirements: 2.1, 2.4, 2.5_
 
-- [ ] 3. Normalisation
+- [x] 3. Normalisation
   - [x] 3.1 Tokenizer and token normalisation
     - Test first: `packages/engine/test/engine/normalize.test.ts` (offsets map back to the
       original; "paisaa"/"paisa", "jaldee"/"jaldi", "पाँच"/"पांच", nukta, ZWJ/ZWNJ, apostrophes,

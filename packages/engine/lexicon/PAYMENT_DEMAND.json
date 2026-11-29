@@ -1,0 +1,29 @@
+{
+  "type": "PAYMENT_DEMAND",
+  "version": 1,
+  "sources": [
+    "hand"
+  ],
+  "phrases": {
+    "en": [
+      "safe account",
+      "transfer the money",
+      "send the money",
+      "pay the fine",
+      "deposit the amount"
+    ],
+    "hi": [],
+    "ta": [],
+    "hinglish": [
+      "paisa transfer karo",
+      "paise bhejo",
+      "safe account mein paisa daalo",
+      "jurmana bharo"
+    ],
+    "tanglish": [
+      "panam anuppunga",
+      "safe account ku panam anuppunga",
+      "panam transfer pannunga"
+    ]
+  }
+}

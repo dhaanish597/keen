@@ -1,0 +1,24 @@
+{
+  "type": "VERIFICATION_PRETEXT",
+  "version": 1,
+  "sources": [
+    "hand"
+  ],
+  "phrases": {
+    "en": [
+      "for verification",
+      "to verify your identity",
+      "we need to verify your account"
+    ],
+    "hi": [],
+    "ta": [],
+    "hinglish": [
+      "verification ke liye",
+      "aapki jaanch ke liye"
+    ],
+    "tanglish": [
+      "verification ku",
+      "check panna"
+    ]
+  }
+}

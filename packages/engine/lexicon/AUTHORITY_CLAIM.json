@@ -1,0 +1,27 @@
+{
+  "type": "AUTHORITY_CLAIM",
+  "version": 1,
+  "sources": [
+    "hand"
+  ],
+  "phrases": {
+    "en": [
+      "cyber crime branch",
+      "i am calling from the police",
+      "i am a police officer",
+      "calling from customs office",
+      "this is the narcotics bureau"
+    ],
+    "hi": [],
+    "ta": [],
+    "hinglish": [
+      "main police station se bol raha hoon",
+      "main cyber crime se bol raha hoon",
+      "customs office se bol raha hoon"
+    ],
+    "tanglish": [
+      "naan police station la irundhu pesuren",
+      "naan cyber crime la irundhu pesuren"
+    ]
+  }
+}

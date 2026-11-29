@@ -1,0 +1,27 @@
+{
+  "type": "URGENCY_THREAT",
+  "version": 1,
+  "sources": [
+    "hand"
+  ],
+  "phrases": {
+    "en": [
+      "you will be arrested today",
+      "do it right now",
+      "within one hour",
+      "or your account will be blocked"
+    ],
+    "hi": [],
+    "ta": [],
+    "hinglish": [
+      "abhi turant karo",
+      "warna aapko arrest kar liya jayega",
+      "jaldi karo"
+    ],
+    "tanglish": [
+      "udane pannunga",
+      "ippove pannunga",
+      "illana arrest pannuvom"
+    ]
+  }
+}

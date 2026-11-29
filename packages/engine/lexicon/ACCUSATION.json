@@ -1,0 +1,25 @@
+{
+  "type": "ACCUSATION",
+  "version": 1,
+  "sources": [
+    "hand"
+  ],
+  "phrases": {
+    "en": [
+      "you are under investigation",
+      "a case has been registered against you",
+      "your number is involved in illegal activity"
+    ],
+    "hi": [],
+    "ta": [],
+    "hinglish": [
+      "aapke naam par case hai",
+      "aapke khilaf case darj hua hai",
+      "aap par arrest warrant hai"
+    ],
+    "tanglish": [
+      "unga mela case irukku",
+      "unga peril case pathivu aagi irukku"
+    ]
+  }
+}

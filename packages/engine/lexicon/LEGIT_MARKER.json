@@ -1,0 +1,29 @@
+{
+  "type": "LEGIT_MARKER",
+  "version": 1,
+  "sources": [
+    "hand"
+  ],
+  "phrases": {
+    "en": [
+      "we will never ask for your otp",
+      "we never ask for your otp",
+      "we never ask for otp",
+      "never share your otp with anyone",
+      "call us back on the number printed on your card",
+      "this is a reminder of your appointment",
+      "your parcel has been delivered"
+    ],
+    "hi": [],
+    "ta": [],
+    "hinglish": [
+      "hum kabhi otp nahi maangte",
+      "card par chhapa number par call karein",
+      "aapka appointment confirm hai"
+    ],
+    "tanglish": [
+      "naanga ethukkum otp ketka maattom",
+      "card la irukkura number ku call pannunga"
+    ]
+  }
+}
