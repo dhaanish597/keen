@@ -216,3 +216,26 @@ The setup asks for one language, used for the screen and for recognition. Tamil 
 off until the device check passes (`LIVE_SPEECH_LANGS.ta`); until then a Tamil screen listens in
 `en-IN` and says so (`station.speech.ta_pending`).
 Rejected for now: separate screen and listening languages, which adds a setup step.
+## D34. The secret word lives in the station's IndexedDB only
+It is never sent, logged, spoken or shown on the station view. Storing it locally lets the
+station mask it (`[WORD]`) before any other processing, so it cannot reach the model or a séance
+if the parent says it near the station.
+Rejected: D1 or room storage (a breach or log leak hands scammers the word); guardian devices
+(they cannot mask the station's text); not storing it (the word would reach the model).
+## D35. Family recordings are made on the station and never uploaded
+The `family.keen` clip is recorded in the browser during setup and kept in the station's
+IndexedDB. A family elsewhere gets the operator fallback line.
+Rejected: recording on the guardian's phone and syncing, because an uploaded voice could be misused.
+## D36. Sounds are checked data
+Every sound is a `SoundSpec` of envelope phrases. Pure functions check peak level, attack,
+duration, phrase count, onset rate and pitch before an adapter schedules it on Web Audio, so the
+level rules are proved in tests rather than by ear.
+Rejected: hand-written Web Audio graphs per sound, whose limits cannot be tested.
+## D37. One mourning card with two action modes
+`KeenCard` renders the station and séance cards. The station passes a hold-to-close action; the
+séance passes a press action (**Hang up now**) and closes through a separate hold area.
+Rejected: two cards, which drift apart.
+## D38. "No sirens" means pitch never rises within a phrase
+The guardian keen allows at most 3 phrases in 12 s, a first attack of at least 0.8 s, and no
+phrase whose end pitch is above its start pitch. A pure check enforces it (P35).
+Rejected: "no sirens" as a review-only rule.
