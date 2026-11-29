@@ -124,6 +124,23 @@ describe("SessionRoom (R8.1, R10.4, R10.6, R15.1)", () => {
     await until(() => ofType(station, "presence").some((m) => m.state === "unpaired"), "presence unpaired");
     expect(await stub.liveFor(SE.gid)).toBeNull();
   });
+  it("end() tells everyone, closes every socket and wipes storage and the alarm at once (privacy L10)", async () => {
+    const stub = room();
+    await stub.init({ meta: meta(), guardians: [SE] });
+    const station = await connect(stub, "station");
+    const guardian = await connect(stub, "guardian", SE.gid);
+    station.ws.send(JSON.stringify({ type: "utterance", id: "u1", t: 1, text: "hello there" }));
+    await until(() => ofType(guardian, "utterance").length === 1, "utterance");
+    expect(await storedKeys(stub)).toContain("transcript");
+    await stub.end();
+    await until(() => station.closed.length === 1 && guardian.closed.length === 1, "both sockets closed");
+    expect(ofType(station, "session_ended")).toEqual([{ type: "session_ended", reason: "station" }]);
+    expect(ofType(guardian, "session_ended")).toEqual([{ type: "session_ended", reason: "station" }]);
+    expect(await storedKeys(stub)).toEqual([]);
+    expect(await runInDurableObject(stub, (_i, state) => state.storage.getAlarm())).toBeNull();
+    expect(await stub.isLive(SID)).toBe(false);
+    await stub.end(); // a second call changes nothing and does not throw
+  });
   it("isLive is true for the current session only and leaves storage and the alarm alone (seance-view R3.2)", async () => {
     const stub = room();
     expect(await stub.isLive(SID)).toBe(false);

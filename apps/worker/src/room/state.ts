@@ -36,6 +36,7 @@ export type RoomEvent =
   | Readonly<{ kind: "telegram_result"; gid: string; alertId: string; ok: boolean }>
   | Readonly<{ kind: "live_for"; gid: string }>
   | Readonly<{ kind: "is_live"; sessionId: string }>
+  | Readonly<{ kind: "end" }>
   | Readonly<{ kind: "alarm" }>;
 export type SendTarget = "station" | "all" | Readonly<{ gid: string }> | Readonly<{ socket: string }>;
 export type CloseTarget = "all" | Readonly<{ gid: string }> | Readonly<{ socket: string }>;

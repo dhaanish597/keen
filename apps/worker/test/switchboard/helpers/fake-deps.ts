@@ -41,6 +41,10 @@ export class FakeRooms implements RoomClient {
     this.calls.push(`remove:${room}:${gid}`);
     this.step(room, { kind: "remove_guardian", gid }, this.clock());
   }
+  async end(room: string): Promise<void> {
+    this.calls.push(`end:${room}`);
+    this.step(room, { kind: "end" }, this.clock());
+  }
   async liveFor(room: string, gid: string) {
     const out = this.step(room, { kind: "live_for", gid }, this.clock());
     return out.reply?.kind === "live_for" ? out.reply.value : null;

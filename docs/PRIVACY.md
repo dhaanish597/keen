@@ -153,7 +153,9 @@ Everything below can be done from a screen. Nothing needs a support request.
   word is hidden there and shows only while you hold a button for 2 seconds.
 - **Remove this station.** Open `/settings`, then **Remove this station**, and hold the button for 2
   seconds (a tap does nothing). Keen first asks the service to delete the station row, with its guardians
-  and pairing codes. If the service cannot be reached, nothing is removed and the screen says so. When
+  and pairing codes, and it ends a live call's room at once: the room tells everyone the session ended,
+  closes its sockets and deletes its stored transcript, without waiting for the 60-minute alarm. If the
+  service cannot be reached, nothing is removed and the screen says so. When
   the service has deleted it, Keen clears this device: the station credential, settings and setup
   status, the call snapshot, the family recording, the secret word and the IndexedDB database. The
   guardian side of the same browser (a paired séance key, viewer settings) is not touched; unpair it

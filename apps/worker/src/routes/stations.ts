@@ -9,7 +9,7 @@ import type { Deps, DepsFactory } from "../stations/deps.ts";
 import { type Ctx, bearer, fail, readBody } from "../stations/http.ts";
 import { admit, clientOf } from "../stations/limits.ts";
 import type { StationRow } from "../stations/repo.ts";
-import { afterUnpair, unpairAll } from "../stations/service.ts";
+import { afterUnpair, endLiveRoom, unpairAll } from "../stations/service.ts";
 export type Authed = Readonly<{ ok: true; station: StationRow } | { ok: false; res: Response }>;
 /** A credential is valid only while its station row exists, so deleting the row revokes it (D25). */
 export async function requireStation(c: Ctx, deps: Deps): Promise<Authed> {
@@ -66,6 +66,7 @@ const removeStation = (factory: Factory) => async (c: Ctx): Promise<Response> =>
   const auth = await requireStation(c, deps);
   if (!auth.ok) return auth.res;
   const rows = await deps.repo.deleteStation(auth.station.id);
+  await endLiveRoom(deps, auth.station);
   await unpairAll(deps, auth.station, rows);
   return c.json({ ok: true as const });
 };

@@ -39,6 +39,10 @@ export async function afterUnpair(deps: Deps, station: StationRow, row: Guardian
     await deps.telegram.sendMessage(row.chatId, t(row.lang, "taar.telegram.unpaired", { nickname: station.nickname }));
   }
 }
+/** A removed station must not leave its transcript in a live room until the 60-minute alarm (privacy L10). */
+export async function endLiveRoom(deps: Deps, station: StationRow): Promise<void> {
+  await tell(() => deps.rooms.end(liveRoom(station.id)), "end_room");
+}
 export async function unpairAll(deps: Deps, station: StationRow, rows: readonly GuardianRow[]): Promise<void> {
   await Promise.all(rows.map((row) => afterUnpair(deps, station, row)));
 }

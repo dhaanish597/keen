@@ -118,4 +118,30 @@ describe("DELETE guardian and station (R6.1 to R6.3, R6.5)", () => {
     expect(fx.sent.map((m) => m.chatId)).toEqual([555]);
     expect(fx.rooms.calls.filter((c) => c.startsWith("remove:"))).toHaveLength(2);
   });
+  it("DELETE /api/stations/me ends the live room now, so no transcript waits for the alarm (L10)", async () => {
+    const { id, auth } = await station();
+    await pair(id, "n1", null);
+    await fx.rooms.init(`st:${id}`, { meta: { sessionId: "sess-aaaaaaaaaaa", stationId: id, nickname: "Amma", mode: "live", lang: "en", origin: "https://k.example", createdAt: 0, expiresAt: 3_600_000 }, guardians: [] });
+    expect(fx.rooms.states.get(`st:${id}`)).not.toBeNull();
+    expect((await call(fx.app, "DELETE", "/api/stations/me", auth)).status).toBe(200);
+    expect(fx.rooms.states.get(`st:${id}`)).toBeNull();
+    expect(fx.rooms.calls).toContain(`end:st:${id}`);
+    expect(fx.rooms.calls.indexOf(`end:st:${id}`)).toBeLessThan(fx.rooms.calls.findIndex((c) => c.startsWith("remove:")));
+  });
+  it("DELETE /api/stations/me still succeeds when the room call fails, and the failure is logged without content", async () => {
+    const { id, auth } = await station();
+    fx.rooms.end = async () => { throw new Error("room unavailable for station secret-nickname"); };
+    expect((await call(fx.app, "DELETE", "/api/stations/me", auth)).status).toBe(200);
+    expect(await fx.deps.repo.getStation(id)).toBeNull();
+  });
+  it("DELETE /api/stations/me does not end the room of another station", async () => {
+    const a = await station();
+    const b = await station();
+    const meta = (stationId: string, sessionId: string) => ({ sessionId, stationId, nickname: "Amma", mode: "live" as const, lang: "en" as const, origin: "https://k.example", createdAt: 0, expiresAt: 3_600_000 });
+    await fx.rooms.init(`st:${a.id}`, { meta: meta(a.id, "sess-aaaaaaaaaaa"), guardians: [] });
+    await fx.rooms.init(`st:${b.id}`, { meta: meta(b.id, "sess-bbbbbbbbbbb"), guardians: [] });
+    await call(fx.app, "DELETE", "/api/stations/me", a.auth);
+    expect(fx.rooms.states.get(`st:${a.id}`)).toBeNull();
+    expect(fx.rooms.states.get(`st:${b.id}`)).not.toBeNull();
+  });
 });

@@ -12,6 +12,7 @@ function createRoomClient(namespace: DurableObjectNamespace<SessionRoom>): RoomC
     init: (room, input) => stub(room).init({ meta: input.meta, guardians: [...input.guardians] }),
     addGuardian: (room, guardian) => stub(room).addGuardian(guardian),
     removeGuardian: (room, gid) => stub(room).removeGuardian(gid),
+    end: (room) => stub(room).end(),
     liveFor: (room, gid) => stub(room).liveFor(gid),
     isLive: (room, sessionId) => stub(room).isLive(sessionId),
     telegramHangup: (room, input): Promise<HangupResult> => stub(room).telegramHangup({ ...input }),

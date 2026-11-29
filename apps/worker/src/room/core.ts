@@ -39,6 +39,8 @@ function step(state: RoomState, event: RoomEvent, env: StepEnv): StepOut {
       return { state, effects: [], reply: state === null ? { kind: "live_for", value: null } : liveFor(state, event.gid, env) };
     case "is_live":
       return { state, effects: [], reply: state === null ? { kind: "is_live", value: false } : isLive(state, event.sessionId, env) };
+    case "end": // the station was deleted from outside: same effects as its own end_session (privacy L10)
+      return withSession(state, () => ({ state: null, effects: endEffects("station") }));
     case "alarm":
       if (env.wipePending === true) return { state: null, effects: [{ kind: "delete_all" }] };
       return withSession(state, (s) => (env.now >= s.meta.expiresAt ? { state: null, effects: endEffects("expired") }

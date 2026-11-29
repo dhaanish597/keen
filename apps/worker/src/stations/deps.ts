@@ -9,6 +9,8 @@ export interface RoomClient {
   init(room: string, input: Readonly<{ meta: RoomMeta; guardians: readonly GuardianSeed[] }>): Promise<void>;
   addGuardian(room: string, guardian: GuardianSeed): Promise<void>;
   removeGuardian(room: string, gid: string): Promise<void>;
+  /** Ends the room's session now and deletes its storage (the station was removed mid-call). */
+  end(room: string): Promise<void>;
   liveFor(room: string, gid: string): Promise<Readonly<{ sessionId: string; expiresAt: number }> | null>;
   /** Read-only check for `GET /api/seance/status`. */
   isLive(room: string, sessionId: string): Promise<boolean>;

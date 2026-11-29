@@ -29,6 +29,10 @@ export class SessionRoom extends DurableObject<Env> {
   async removeGuardian(gid: string): Promise<void> {
     await this.run({ kind: "remove_guardian", gid });
   }
+  /** Ends the live session now: the same effects as the station's own end_session (privacy L10). */
+  async end(): Promise<void> {
+    await this.run({ kind: "end" });
+  }
   async liveFor(gid: string): Promise<{ sessionId: string; expiresAt: number } | null> {
     const reply = (await this.run({ kind: "live_for", gid })).reply;
     return reply?.kind === "live_for" ? reply.value : null;
