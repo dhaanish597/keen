@@ -79,7 +79,9 @@ export const INITIAL_STATION: StationState = {
 };
 export const toSnapshot = (s: StationState): PersistSnapshot => ({
   sessionId: s.sessionId,
-  displayedStage: s.displayedStage,
+  // A restored session's stage waits in carriedStage until that session reopens; saving only the
+  // displayed 0 would lose it on a second reload (P29, CI seed -1305927134).
+  displayedStage: Math.max(s.displayedStage, s.carriedStage) as PersistSnapshot["displayedStage"],
   cutIn: s.cutIn.status,
   keen: s.keen,
 });

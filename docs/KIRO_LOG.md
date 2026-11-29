@@ -476,3 +476,11 @@ wipe-pending.test.ts > the marker and the delete both fail (privacy audit L3)
 - Requirement: safety-privacy data rule 3 (the session room deletes its storage at session end and on the 60-minute alarm); ops-hardening R15.1.
 - Decision: the code was wrong. `alarmEffect` now always sets the next alarm for an `alarm` event that leaves a live session. The test Harness gained
   a `markFails` switch that keeps the old session in storage the way the class does; no existing assertion changed.
+
+## 2026-11-29 bugfix-stale-station-snapshot T4 (found by CI)
+- **Property:** P29 (the displayed stage never goes down and equals the highest verdict stage, across reloads).
+- **Where:** GitHub Actions, run 46267886860. Local runs had passed; CI drew a new seed.
+- **Seed:** -1305927134, path `268:3:1:2:6:6:6:6:9:11:11:11:13:13`.
+- **Counterexample:** `[{session abcdefghijklmnop}, {verdict stage 5}, reload, reload, {session abcdefghijklmnop}]` gave stage 0, expected 5.
+- **Which was wrong:** the code. After the first reload the stage waits in `carriedStage` while the meter shows 0, but `toSnapshot` saved only the displayed 0, so the second reload lost it.
+- **Fix:** `toSnapshot` saves `max(displayedStage, carriedStage)` (`apps/web/src/station/core/station-state.ts`). Regression test `station-state.snapshot.test.ts` failed before the fix and passes after. The property was not changed.
