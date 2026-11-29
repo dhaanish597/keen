@@ -1,0 +1,26 @@
+{
+  "seed": 20261129,
+  "ratios": {
+    "train": 0.6,
+    "dev": 0.2,
+    "heldout": 0.2
+  },
+  "source": {
+    "count": 120,
+    "sha256": "0a557f814735900d4abcd89033754fd2793e56742eebf67ce0b27a638ef32832"
+  },
+  "splits": {
+    "train": {
+      "count": 58,
+      "sha256": "ada571e58ed9bfe9032cd1c0f460a529be92342f17d3e6bdf1c92d579a35e19e"
+    },
+    "dev": {
+      "count": 31,
+      "sha256": "05ac4f589a40bee402600396fe76970249ac4cdb9ea1924cd629907f62e46598"
+    },
+    "heldout": {
+      "count": 31,
+      "sha256": "20602fb1b93fb300e9b1b7b2844e66ca3105741b35ab6b9787aebf9d4afc878e"
+    }
+  }
+}

@@ -188,7 +188,7 @@ task 11.6 waits for it.
     - Test first: extend `validate-corpus.test.mjs` (a `sources` id from dev fails; `hand` passes)
     - Implement: `scripts/validate-corpus.mjs`
     - _Requirements: 2.1, 10.1_
-  - [ ] 11.6 Run the split once (owner)
+  - [x] 11.6 Run the split once (owner)
     - Gate: `pnpm validate-corpus` passes on the complete `data/all/`
     - Run `node scripts/split-corpus.mjs`; commit `data/{train,dev,heldout}/` and
       `data/split-manifest.json` as `chore(corpus): T11.6 split seed 20261129 [scam-engine]`
