@@ -96,3 +96,16 @@ to make it pass. No fast-check counterexample applies and no seed is recorded.
   The first version of the P35 generator also failed these mutation checks for the onset rule
   (onsets were too spread out), so the generator was widened before the commit: onset gaps now
   cluster around 1/3 s, and a sanity test requires accepted and rejected specs in a sample.
+## 2026-11-29 keen-mcp T1.1
+Spike, not a test failure. No fast-check counterexample applies and no seed is recorded.
+- SDK validation text (`@modelcontextprotocol/sdk` 1.32.2, zod 4.6.7, `InMemoryTransport`): a bad
+  argument gives a tool result with `isError: true` and text
+  `MCP error -32602: Input validation error: Invalid arguments for tool <name>: <zod message> at <path>`.
+  The zod messages name the rule and the field path ("Too big: expected string to have <=5
+  characters at text", "expected one of "a"|"b" at n"). They do not quote the rejected value.
+- Two ways a value can still reach an error: an unknown tool name is echoed ("Tool nope not found"),
+  and a `.strict()` object would echo an unrecognised key name. keen-mcp therefore uses plain
+  (non-strict) input objects and no `z.record` inputs, so no argument value or key is echoed.
+  Arguments that are not an object at all give a thrown `McpError -32603` with the zod issue
+  ("expected record, received string"), also without the value. Task 3.4 (P49) checks all of this.
+- Working directory of a workspace MCP server: see the T5.1 entry below.
