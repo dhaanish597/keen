@@ -41,7 +41,7 @@ thing to cut; Telegram covers closed pages. Task group 7 is optional and blocked
       `localStorage`
     - Files: `apps/web/src/seance/{route,token-store}.ts`, tests next to them
     - _Requirements: 1.1, 1.2, 1.3, 1.4_
-  - [ ] 2.2 Transcript merge
+  - [x] 2.2 Transcript merge
     - Test first: examples (duplicate id, out-of-order `t`, cap at 200, a digit run re-redacted);
       property P37 (merge part) with the engine's redaction arbitraries
     - Files: `apps/web/src/seance/core/transcript.ts`, `apps/web/src/seance/core/transcript.prop.test.ts`
