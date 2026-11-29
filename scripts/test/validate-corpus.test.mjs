@@ -1,6 +1,6 @@
 // R10.1 and R10.2: one fixture per validation rule; messages carry file, line and
 // rule but never turn text.
-import { appendFileSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import { formatFailure, validateCorpus } from "../lib/corpus-validate.mjs";
@@ -195,5 +195,63 @@ describe("R10.5 manifest checks", () => {
     const dataDir = splitCorpus();
     writeFileSync(join(dataDir, "train", "job_task.jsonl"), read(dataDir, "train/job_task.jsonl").replace('"done"', '"pending"'));
     expect(rules(check(dataDir))).toEqual(["split-line-mismatch"]);
+  });
+});
+
+describe("R2.1 and R10.1 lexicon source check", () => {
+  function withLexicon(sources, { raw } = {}) {
+    const dataDir = splitCorpus();
+    const lexiconDir = join(dataDir, "..", "lexicon");
+    mkdirSync(lexiconDir, { recursive: true });
+    writeFileSync(join(lexiconDir, "PAYMENT_DEMAND.json"), raw ?? JSON.stringify({ type: "PAYMENT_DEMAND", version: 1, sources, phrases: {} }));
+    writeFileSync(join(lexiconDir, "weights.json"), JSON.stringify({ version: 1 }));
+    return { dataDir, lexiconDir };
+  }
+
+  const idIn = (dataDir, split) => JSON.parse(readFileSync(join(dataDir, split, "job_task.jsonl"), "utf8").split("\n")[0]).id;
+  const check = ({ dataDir, lexiconDir }) => validateCorpus({ dataDir, lexiconDir, redact: fakeRedact });
+
+  test("hand passes", () => {
+    expect(check(withLexicon(["hand"]))).toEqual([]);
+  });
+
+  test("a train id passes", () => {
+    const base = withLexicon(["hand"]);
+    const id = idIn(base.dataDir, "train");
+    writeFileSync(join(base.lexiconDir, "PAYMENT_DEMAND.json"), JSON.stringify({ sources: ["hand", id] }));
+    expect(check(base)).toEqual([]);
+  });
+
+  test.each(["dev", "heldout"])("an id from %s fails", (split) => {
+    const base = withLexicon(["hand"]);
+    const id = idIn(base.dataDir, split);
+    writeFileSync(join(base.lexiconDir, "PAYMENT_DEMAND.json"), JSON.stringify({ sources: [id] }));
+    expect(check(base)).toEqual([{ file: "lexicon/PAYMENT_DEMAND.json", rule: "lexicon-source", detail: "sources.0" }]);
+  });
+
+  test("an id that exists nowhere fails", () => {
+    expect(rules(check(withLexicon(["bank_kyc-en-99"])))).toEqual(["lexicon-source"]);
+  });
+
+  test("a lexicon file that is not JSON or has a bad sources field fails", () => {
+    expect(rules(check(withLexicon([], { raw: "{oops" })))).toEqual(["lexicon-source"]);
+    expect(rules(check(withLexicon([], { raw: '{"sources":"hand"}' })))).toEqual(["lexicon-source"]);
+  });
+
+  test("files without a sources field, such as weights.json, are ignored", () => {
+    expect(check(withLexicon(["hand"]))).toEqual([]);
+  });
+
+  test("a missing lexicon folder is fine", () => {
+    const dataDir = splitCorpus();
+    expect(validateCorpus({ dataDir, lexiconDir: join(dataDir, "..", "nope"), redact: fakeRedact })).toEqual([]);
+  });
+
+  test("the check reads only train, so it works before a split exists too", () => {
+    const dataDir = makeCorpus();
+    const lexiconDir = join(dataDir, "..", "lexicon");
+    mkdirSync(lexiconDir);
+    writeFileSync(join(lexiconDir, "A.json"), JSON.stringify({ sources: ["bank_kyc-en-01"] }));
+    expect(rules(validateCorpus({ dataDir, lexiconDir, redact: fakeRedact }))).toEqual(["lexicon-source"]);
   });
 });

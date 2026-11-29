@@ -2,6 +2,7 @@
 // `{ file, line, rule, detail? }`. A failure never holds turn text.
 import { ScriptSchema, checkScript, describeIssues } from "./corpus-schema.mjs";
 import { SPLITS, readSplit } from "./corpus-io.mjs";
+import { validateLexiconSources } from "./corpus-lexicon.mjs";
 import { validateSplits } from "./corpus-manifest.mjs";
 
 export const FOLDERS = ["all", ...SPLITS];
@@ -41,10 +42,10 @@ export function validateFolder(dataDir, folder, redact) {
 }
 
 /**
- * @param {{ dataDir: string, redact: (text: string) => string }} options
+ * @param {{ dataDir: string, redact: (text: string) => string, lexiconDir?: string }} options
  * @returns {{ file: string, line?: number, rule: string, detail?: string }[]}
  */
-export function validateCorpus({ dataDir, redact }) {
+export function validateCorpus({ dataDir, redact, lexiconDir }) {
   const perFolder = FOLDERS.flatMap((folder) => validateFolder(dataDir, folder, redact));
-  return [...perFolder, ...validateSplits(dataDir)];
+  return [...perFolder, ...validateSplits(dataDir), ...validateLexiconSources(dataDir, lexiconDir)];
 }

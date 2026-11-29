@@ -184,7 +184,7 @@ task 11.6 waits for it.
       line)
     - Implement: `scripts/validate-corpus.mjs`
     - _Requirements: 10.1, 10.5_
-  - [ ] 11.5 Lexicon source check
+  - [x] 11.5 Lexicon source check
     - Test first: extend `validate-corpus.test.mjs` (a `sources` id from dev fails; `hand` passes)
     - Implement: `scripts/validate-corpus.mjs`
     - _Requirements: 2.1, 10.1_
