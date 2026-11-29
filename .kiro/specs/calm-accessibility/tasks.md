@@ -103,6 +103,12 @@ out, ship Atkinson Next and the two Noto fallbacks only and record the cut in DE
       keyboard-only judge path
     - Files: `tests/e2e/a11y.spec.ts`
     - _Requirements: 1.3, 1.4, 3.4, 3.5, 4.1, 5.1, 5.2, 5.3, 5.4, 6.1, 6.4, 6.5, 6.6, 6.7, 7.1, 12.1, 12.2_
+  - [x] 5.2b `/settings` joins the sweep (29 Nov 2026)
+    - `tests/e2e/support/routes.ts` KEY_ROUTES gains `settings` (scope station, 56 px). It reuses the set-up
+      station that `seedScopes` stores for every route. The sweep found nothing to fix: axe, targets, one
+      live region, lang, 200% zoom, calm and reduced motion all pass on phone and desktop, and WebKit night.
+      The sweep sees the page with its fake station credential, so the family list is in its error or empty state.
+    - _Requirements: 5.1, 5.2_
   - [x] 5.3 CI job
     - Add job `e2e` (needs `check`) that installs Chromium and WebKit and runs `pnpm test:e2e`, with
       no repository secrets; upload the report on failure

@@ -22,6 +22,8 @@ export const KEY_ROUTES: readonly KeyRoute[] = [
     await expect(page.getByRole("button", { name: /Start listening|listening/i }).first()).toBeVisible();
   } },
   { name: "setup", scope: "station", minTarget: 56, open: simple("/setup") },
+  // A set-up station: `seedScopes` stores the station credential and nickname, so Settings lists its family and shows every control.
+  { name: "settings", scope: "station", minTarget: 56, open: simple("/settings") },
   { name: "replay", scope: "station", minTarget: 44, open: simple("/replay") },
   { name: "graveyard", scope: "viewer", minTarget: 44, open: simple("/graveyard") },
   { name: "lab", scope: "viewer", minTarget: 44, open: simple("/lab") },
