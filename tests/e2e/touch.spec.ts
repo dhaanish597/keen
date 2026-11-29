@@ -2,7 +2,7 @@
 // the built app on the local Worker. It checks what a pointer-driven run cannot: a tap is not a hold, a long
 // press opens no menu and selects nothing, and nothing needs a mouse. No model is called.
 // Run: pnpm exec playwright test --project=android-touch
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { playReplayToKeen } from "./support/replay-keen";
 import { answerAnalyze, fromRandomClient, prepareReplayContext } from "./support/replay";
 import { KEY_ROUTES } from "./support/routes";
