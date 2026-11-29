@@ -27,14 +27,15 @@ function useCardFocus(card: React.RefObject<HTMLElement | null>): void {
   }, [card]);
 }
 
-function PressAction({ labelKey, onActivate }: Readonly<{ labelKey: string; onActivate: () => void }>) {
+function PressAction({ labelKey, onActivate, disabled }: Readonly<{ labelKey: string; onActivate: () => void; disabled: boolean }>) {
   const { t } = useI18n();
   return (
     <button
       type="button"
       data-keen-primary=""
-      onClick={onActivate}
-      className="w-full border-4 border-mourning bg-ink px-4 text-[28px] font-bold text-paper"
+      onClick={disabled ? undefined : onActivate}
+      aria-disabled={disabled || undefined}
+      className={`w-full border-4 border-mourning bg-ink px-4 text-[28px] font-bold text-paper${disabled ? " opacity-60" : ""}`}
       style={{ minHeight: KEEN_ACTION_MIN_PX }}
     >
       {t(labelKey)}
@@ -52,7 +53,7 @@ function CardText(props: Pick<KeenCardProps, "headlineKey" | "lineKeys" | "param
       </h2>
       {secondaryLabelKey ? <p className="text-[22px] text-graphite">{t(secondaryLabelKey)}</p> : null}
       <p id={`${id}-l1`} className="text-[28px] leading-snug">{t(lineKeys[0], params)}</p>
-      <p id={`${id}-l2`} className="text-[28px] leading-snug">{t(lineKeys[1], params)}</p>
+      <p id={`${id}-l2`} aria-live="polite" className="text-[28px] leading-snug">{t(lineKeys[1], params)}</p>
     </div>
   );
 }
@@ -82,9 +83,9 @@ export function KeenCard(props: KeenCardProps) {
     >
       <CardText {...props} id={id} />
       <div className="flex flex-col gap-4">
-        {pressMode ? <PressAction labelKey={action.labelKey} onActivate={action.onActivate} /> : null}
+        {pressMode ? <PressAction labelKey={action.labelKey} onActivate={action.onActivate} disabled={action.disabled === true} /> : null}
         <HoldAction
-          labelKey={pressMode ? "keen.card.action" : action.labelKey}
+          labelKey={pressMode ? (props.closeLabelKey ?? "keen.card.action") : action.labelKey}
           onComplete={onClose}
           primary={!pressMode}
         />

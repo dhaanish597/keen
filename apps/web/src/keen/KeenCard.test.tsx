@@ -241,3 +241,28 @@ describe("KeenCard press action (séance)", () => {
     expect(document.activeElement).toBe(hold);
   });
 });
+describe("KeenCard séance options (seance-view R7.4, D52)", () => {
+  const press = { labelKey: "t.press", kind: "press" as const, onActivate: noop };
+  it("can label the hold area for closing a false alarm", () => {
+    render(ui(card({ action: press, closeLabelKey: "t.folklore" })));
+    expect(screen.getByRole("button", { name: /The keen/ })).toBeDefined();
+    expect(screen.queryByRole("button", { name: /Hold to close/ })).toBeNull();
+  });
+  it("can disable the press action: it keeps focus and does not activate", () => {
+    const onActivate = vi.fn();
+    render(ui(card({ action: { ...press, onActivate, disabled: true } })));
+    const button = screen.getByRole("button", { name: "Hang up now" });
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+    fireEvent.click(button);
+    expect(onActivate).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(button);
+  });
+  it("keeps a disabled action reachable by its text: it is still in the card and still labelled", () => {
+    render(ui(card({ action: { ...press, disabled: true } })));
+    expect(dialog().textContent).toContain("Hang up now");
+  });
+  it("announces a change of the second line politely", () => {
+    render(ui(card()));
+    expect(document.getElementById(dialog().getAttribute("aria-describedby")?.split(" ")[1] ?? "")?.getAttribute("aria-live")).toBe("polite");
+  });
+});

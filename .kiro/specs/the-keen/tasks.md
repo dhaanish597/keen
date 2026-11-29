@@ -88,7 +88,7 @@ line then plays instead.
     - _Requirements: 5.3, 6.2_
 
 - [ ] 6. Guardian keen
-  - [ ] 6.1 Séance trigger, card and sound
+  - [x] 6.1 Séance trigger, card and sound
     - Test first: `seanceKeenStep` plays once (P33, séance part), locked audio shows the note and
       plays on the next tap while open, Hang up now sends and shows sent then seen, close needs the
       hold; nickname in the headline

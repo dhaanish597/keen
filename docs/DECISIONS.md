@@ -447,3 +447,12 @@ Main holds exactly the 8 families of D7. The hook is shown on `demo/summon-ghost
 None of the seven writes a file or calls the network (P48, the no-network test), so `.kiro/settings/mcp.json` auto-approves them and headless red-team runs are not blocked. Rejected: a prompt per call.
 ## D68. Diff hunk headers are exempt from the P46 digit-run check
 `@@ -110,7 +110,8 @@` is line numbers the tool computes, but the redaction detectors read it as a digit run. Requirement 1.8 now exempts those exact lines and the hex hashes `configSha256` and `dataSha256`. The counterexample is in docs/KIRO_LOG.md (keen-mcp T3.4). Rejected: dropping the header, which breaks `git apply`.
+
+## D69. The guardian keen has no send step of its own, and KeenCard gains two options
+`seanceKeenStep` only decides when the card opens and when the sound plays (P33). Hang up now goes
+through the séance's single gate (D56), so the card shows sent, seen and unconfirmed from that gate
+instead of tracking a second status. `KeenCard` gained `closeLabelKey` (the hold area's label, so
+the séance can say "Hold to close if this is a false alarm", per D52), an `action.disabled` flag
+(`aria-disabled`, so focus stays on the action while offline), and a polite live region on its
+second line. A locked sound is shown in the card's secondary-label slot, so the card keeps three
+lines and one action.
