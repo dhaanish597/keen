@@ -46,7 +46,7 @@ guardian-switchboard depends on tasks 4.3 and 4.4 here.
     - Files: `packages/engine/src/ops-api.ts`, `packages/engine/test/ops-api.test.ts`
     - _Requirements: 8.1, 9.1_
 
-- [ ] 3. Provider clients
+- [x] 3. Provider clients
   - [x] 3.1 Types, config constants, outcome mapping and cooldown
     - Test first: cooldown expiry, 60 s cap, default 30 s; `outcomeOf` maps every `FailureKind`
       and `parse_failed`; `WORKERS_AI_MODEL` is `@cf/openai/gpt-oss-20b`
@@ -59,7 +59,7 @@ guardian-switchboard depends on tasks 4.3 and 4.4 here.
     - Files: `apps/worker/src/ai/groq.ts`, `apps/worker/src/ai/schemas.ts`,
       `apps/worker/test/ai/groq.test.ts`
     - _Requirements: 4.4, 4.5, 11.2_
-  - [ ] 3.3 Workers AI client with injected `AI`
+  - [x] 3.3 Workers AI client with injected `AI`
     - Test first: output shape from task 1.2 → text, thrown error, a `run` that never settles is
       cut by the signal; narrow `WorkersAiOutputSchema` to the confirmed shape
     - Files: `apps/worker/src/ai/workers-ai.ts`, `apps/worker/test/ai/workers-ai.test.ts`
