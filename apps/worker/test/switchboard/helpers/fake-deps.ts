@@ -16,8 +16,14 @@ export class FakeRooms implements RoomClient {
   states = new Map<string, RoomState>();
   calls: string[] = [];
   upgrades: { room: string; url: string; headers: Record<string, string> }[] = [];
+  /** Rooms where a station socket is open, so Hang up now can reach it. */
+  onlineStations = new Set<string>();
   private n = 0;
   private step(room: string, event: Parameters<typeof roomStep>[1], now: number, sockets: readonly SocketRef[] = []) {
+    const state = this.states.get(room) ?? null;
+    if (state !== null && this.onlineStations.has(room)) {
+      sockets = [{ id: "station-socket", role: "station", gid: null, sessionId: state.meta.sessionId, stats: { invalid: 0, windowStart: 0, count: 0 } }, ...sockets];
+    }
     const out = roomStep(this.states.get(room) ?? null, event, { now, newId: () => `fake${this.n++}`, sockets });
     this.states.set(room, out.state);
     return out;

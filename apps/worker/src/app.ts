@@ -8,6 +8,7 @@ import { labRoutes } from "./routes/lab.ts";
 import { pairRoutes } from "./routes/pair.ts";
 import { sessionRoutes } from "./routes/sessions.ts";
 import { stationRoutes } from "./routes/stations.ts";
+import { telegramRoutes } from "./routes/telegram.ts";
 import { wsRoutes } from "./routes/ws.ts";
 import { makeDeps } from "./stations/env-deps.ts";
 
@@ -26,6 +27,7 @@ export function createApp(overrides: Partial<AppDeps> = {}): Hono<AppEnv> {
   app.route("/", guardianRoutes(makeDeps));
   app.route("/", sessionRoutes(makeDeps));
   app.route("/", wsRoutes(makeDeps));
+  app.route("/", telegramRoutes(makeDeps));
 
   app.all("/api/*", (c) => c.json({ ok: false, error: "Not found" }, 404));
 

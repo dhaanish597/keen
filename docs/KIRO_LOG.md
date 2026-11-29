@@ -52,3 +52,35 @@ id is in the window (no substring check). fast-check reported:
 - Decision: no change to the property or generator. `grounding.ts` was restored and is byte-identical
   to the committed file.
 With the committed code, no property of T10, T12.2 or the existing T5 to T7 properties has failed.
+## 2026-11-29 guardian-switchboard T7.4
+Property P25 (a wrong webhook secret is rejected) failed on its first run.
+- Seed: `20261135` (run 6), shrunk counterexample: `{"header":"webhook-test-secret-00000000000 ","body":{}}`
+  (the exact secret followed by one space). The route answered 200, the property expected 401.
+- Requirement: R12.1 (a header value other than the exact secret is rejected).
+- Decision: the test generator was wrong; the route and the requirement were right. HTTP header
+  parsing (the Fetch `Headers` class, RFC 9110) removes leading and trailing spaces from a field
+  value, so the route receives the exact secret for `secret ` and ` secret`. No code can tell them
+  apart, and accepting them is no weaker: Telegram sends the exact secret. The generator now builds
+  the "extra whitespace" case with a space inside the secret, which does differ after parsing.
+- Fix: generator changed (the two edge cases above are removed from it, with an inner-space case
+  added) and a fixed regression test records that leading and trailing spaces are normalised away
+  while an inner space is rejected. The property itself is unchanged.
+## 2026-11-29 guardian-switchboard T4.2
+Property P17 (one alert per guardian per 60 seconds, spacing form) failed on its first run. The
+cause was in the test harness, not in the room.
+- Seed: `20261130` (run 1), shrunk counterexample: `[{"op":"connect","g":0},{"op":"cross","stage":4}]`,
+  message `gap for tg0000000001: expected 0 to be greater than or equal to 60000`.
+- Requirement: R10.1 and R10.2 (one alert per guardian per 60 s).
+- Decision: the test was wrong; the reducer and the requirement were right. A Telegram guardian
+  that also has a séance socket receives one alert on two channels: a `send` effect and a
+  `telegram_taar` effect with the same `alertId`. The harness logged each effect as its own alert,
+  so one alert looked like two at gap 0.
+- Fix: `Harness.step` in `test/switchboard/room/helpers.ts` records one alert per `alertId`. The
+  property is unchanged. Mutation checks after the fix: removing the 60 s check in `crossOne`, and
+  loosening it to 59 s, both make P17 fail with shrunk counterexamples; the committed code passes.
+## 2026-11-29 guardian-switchboard T3.2
+Mutation check, not a failure of the committed code. Removing `used_at IS NULL` from the redeem
+insert, and loosening the guardian cap from `< ?8` to `<= ?8`, each made P26 fail (shrunk
+counterexample for the first: `[{"op":"code","nonce":2,"station":1,"ttl":28},{"op":"redeem","nonce":2,"station":1,"chat":null},{"op":"redeem","nonce":2,"station":1,"chat":1}]`,
+seed `20261131`). `repo.ts` was
+restored and is byte-identical to the committed file.

@@ -12,7 +12,7 @@
   "taar.telegram.used": "This code was already used. Please ask for a new one.",
   "taar.telegram.expired": "This code is no longer valid. Please ask for a new one.",
   "taar.telegram.full": "This station already has all the family it can hold. One of them can send /stop to make room.",
-  "taar.telegram.help": "To pair, open the link shown on {nickname}'s station. Send /stop to unpair.",
+  "taar.telegram.help": "To pair, open the link shown on the station. Send /stop to unpair.",
   "taar.telegram.unpaired": "You will no longer get taar about {nickname}.",
   "taar.telegram.hangup_sent": "We asked {nickname} to hang up. Keen cannot end the call itself.",
   "taar.telegram.station_offline": "{nickname} is not on a call with Keen right now.",

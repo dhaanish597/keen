@@ -12,7 +12,7 @@
   "taar.telegram.used": "यह कोड पहले इस्तेमाल हो चुका है। कृपया नया कोड माँगें।",
   "taar.telegram.expired": "यह कोड अब चालू नहीं है। कृपया नया कोड माँगें।",
   "taar.telegram.full": "इस स्टेशन से जितने लोग जुड़ सकते हैं, जुड़ चुके हैं। जगह बनाने के लिए कोई एक /stop भेज सकता है।",
-  "taar.telegram.help": "जुड़ने के लिए {nickname} के स्टेशन पर दिखा लिंक खोलें। जुड़ाव हटाने के लिए /stop भेजें।",
+  "taar.telegram.help": "जुड़ने के लिए स्टेशन पर दिखा लिंक खोलें। जुड़ाव हटाने के लिए /stop भेजें।",
   "taar.telegram.unpaired": "अब आपको {nickname} के बारे में तार नहीं मिलेंगे।",
   "taar.telegram.hangup_sent": "हमने {nickname} से फ़ोन काटने को कहा है। Keen खुद कॉल नहीं काट सकता।",
   "taar.telegram.station_offline": "{nickname} अभी Keen के साथ किसी कॉल पर नहीं हैं।",
