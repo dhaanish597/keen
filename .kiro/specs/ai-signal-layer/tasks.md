@@ -52,7 +52,7 @@ guardian-switchboard depends on tasks 4.3 and 4.4 here.
       and `parse_failed`; `WORKERS_AI_MODEL` is `@cf/openai/gpt-oss-20b`
     - Files: `apps/worker/src/ai/{types,config,cooldown}.ts`, `apps/worker/test/ai/cooldown.test.ts`
     - _Requirements: 4.4, 7.4, 10.1_
-  - [ ] 3.2 Groq client with injected `fetch`
+  - [x] 3.2 Groq client with injected `fetch`
     - Test first: request body and headers, 200 → text, 429 with and without `retry-after`, 5xx,
       thrown error, abort → `timeout`, body failing `GroqChatSchema` → `bad_shape`; the key
       appears only in `Authorization`
