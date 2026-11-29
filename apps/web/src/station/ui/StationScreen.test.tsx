@@ -1,0 +1,130 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import type { Stage } from "@keen/engine";
+import { AppProviders } from "../../AppProviders.tsx";
+import { createSettingsStore } from "../../settings/settings-store.ts";
+import { INITIAL_STATION, type StationState } from "../core/station-step.ts";
+import { INITIAL_STATE, type StationViewState } from "../station-controller.ts";
+import type { StationView } from "../runtime.ts";
+import { StationScreen, type StationScreenProps } from "./StationScreen.tsx";
+const memory = (): Storage => {
+  const data = new Map<string, string>();
+  return { get length() { return data.size; }, clear: () => data.clear(), getItem: (k) => data.get(k) ?? null, key: (i) => [...data.keys()][i] ?? null, removeItem: (k) => void data.delete(k), setItem: (k, v) => void data.set(k, v) };
+};
+const view = (over: Partial<StationState> = {}, extra: Partial<StationView> = {}): StationView => ({
+  station: { ...INITIAL_STATION, ...over }, transcript: [], sessionOpen: true, announce: null, ...extra,
+});
+function show(props: Partial<StationScreenProps> = {}, settings: { calm?: boolean; lang?: "en" | "hi" } = {}) {
+  const store = createSettingsStore(memory());
+  store.update({ calm: settings.calm ?? false, lang: settings.lang ?? "en" });
+  const all: StationScreenProps = {
+    listening: { ...INITIAL_STATE, phase: "listening", localOnly: false } satisfies StationViewState,
+    view: view(), hasSecret: false, onStart: vi.fn(), onStop: vi.fn(), onDismissHangup: vi.fn(), onCloseKeen: vi.fn(), ...props,
+  };
+  return { ...render(<AppProviders store={store}><StationScreen {...all} /></AppProviders>), props: all };
+}
+afterEach(cleanup);
+const stage = (n: Stage) => view({ displayedStage: n });
+describe("meter (R7.1)", () => {
+  it.each([[0, "Nothing worrying heard yet"], [1, "Claiming to be an official"], [2, "Making accusations"], [3, "Told to keep it secret"], [4, "Pushed to act fast"], [5, "Asking for money or codes"]] as const)(
+    "stage %i shows only the plain label %s",
+    (n, label) => {
+      show({ view: stage(n) });
+      expect(screen.getAllByText(new RegExp(label)).length).toBeGreaterThan(0);
+      expect(document.body.textContent).not.toMatch(/Wail|Possession|banshee|keening/i);
+    },
+  );
+  it("announces each change once in a polite live region", () => {
+    const { rerender, props } = show({ view: stage(1) });
+    const region = screen.getByTestId("meter-live");
+    expect(region.getAttribute("aria-live")).toBe("polite");
+    expect(region.textContent).toContain("Step 1 of 5");
+    const store = createSettingsStore(memory());
+    rerender(<AppProviders store={store}><StationScreen {...props} view={stage(2)} /></AppProviders>);
+    expect(screen.getByTestId("meter-live").textContent).toContain("Step 2 of 5");
+    expect(screen.getAllByTestId("meter-live")).toHaveLength(1);
+  });
+  it("draws five lamps and lights as many as the stage, without colour alone", () => {
+    show({ view: stage(3) });
+    const lamps = screen.getAllByTestId("lamp");
+    expect(lamps).toHaveLength(5);
+    expect(lamps.filter((l) => l.getAttribute("data-lit") === "true")).toHaveLength(3);
+  });
+});
+describe("rite card (R7.3)", () => {
+  it.each([[1, "I will call back on the official number."], [2, "I will check this with my family first."], [3, "I don't keep secrets from my family."], [4, "I will not decide anything on this call."]] as const)(
+    "stage %i shows its rite line", (n, line) => {
+      show({ view: stage(n) });
+      expect(screen.getByText(line)).toBeDefined();
+    });
+  it("shows none at stage 0", () => {
+    show({ view: stage(0) });
+    expect(screen.queryByText(/call back on the official/)).toBeNull();
+  });
+});
+describe("degraded badge (R6.1)", () => {
+  it("shows while listening with no session, or after a lexicon-only answer, and clears", () => {
+    const { unmount } = show({ view: view({}, { sessionOpen: false }) });
+    expect(screen.getByText(/checking on this device only/)).toBeDefined();
+    unmount();
+    const second = show({ view: view({ degraded: true }) });
+    expect(screen.getByText(/checking on this device only/)).toBeDefined();
+    second.unmount();
+    show({ view: view({ degraded: false }) });
+    expect(screen.queryByText(/checking on this device only/)).toBeNull();
+  });
+  it("is not shown before listening starts", () => {
+    show({ listening: { ...INITIAL_STATE, phase: "idle" }, view: view({}, { sessionOpen: false }) });
+    expect(screen.queryByText(/checking on this device only/)).toBeNull();
+  });
+});
+describe("help footer and controls (R10.3)", () => {
+  it("has the 1930 link on idle and listening screens", () => {
+    const screens: Partial<StationScreenProps>[] = [
+      { listening: { ...INITIAL_STATE, phase: "idle" } },
+      { view: stage(2) },
+      { view: stage(4) },
+    ];
+    for (const props of screens) {
+      const shown = show(props);
+      expect(screen.getAllByRole("link", { name: /1930/ })[0]?.getAttribute("href")).toBe("tel:1930");
+      shown.unmount();
+    }
+  });
+  it("offers Start when idle and Stop when listening", () => {
+    const idle = show({ listening: { ...INITIAL_STATE, phase: "idle" } });
+    fireEvent.click(screen.getByRole("button", { name: "Start listening" }));
+    expect(idle.props.onStart).toHaveBeenCalled();
+    idle.unmount();
+    const live = show();
+    fireEvent.click(screen.getByRole("button", { name: "Stop listening" }));
+    expect(live.props.onStop).toHaveBeenCalled();
+  });
+  it("explains a denied microphone, a missing recogniser and the Tamil note", () => {
+    show({ listening: { ...INITIAL_STATE, phase: "idle", micDenied: true } });
+    expect(screen.getByText(/microphone is not allowed/)).toBeDefined();
+    cleanup();
+    show({ listening: { ...INITIAL_STATE, phase: "idle", speechSupported: false } });
+    expect(screen.getByText(/cannot listen/)).toBeDefined();
+    cleanup();
+    show({ listening: { ...INITIAL_STATE, phase: "listening", speechNoteKey: "station.speech.ta_pending" } });
+    expect(screen.getByText(/Tamil listening is not checked/)).toBeDefined();
+    cleanup();
+    show({ listening: { ...INITIAL_STATE, phase: "listening", offlineSpeech: true } });
+    expect(screen.getByText(/cannot hear right now/)).toBeDefined();
+  });
+});
+describe("cut-in and family text (R8)", () => {
+  it("shows the cut-in line as text, and the family lines only once they are true", () => {
+    show({ view: view({ displayedStage: 3, cutIn: { status: "spoken", waitUntil: null, line: "cutin.listening" } }) });
+    expect(screen.getByText(/I am listening to this call/)).toBeDefined();
+    expect(screen.queryByText("Your family has been alerted.")).toBeNull();
+    cleanup();
+    show({ view: view({ displayedStage: 3, cutIn: { status: "shown", waitUntil: null, line: "cutin.listening" }, notified: true }) });
+    expect(within(screen.getByTestId("family-note")).getByText("Your family has been alerted.")).toBeDefined();
+  });
+  it("shows what was heard, redacted, under the meter", () => {
+    show({ view: view({ displayedStage: 2 }, { transcript: ["hello caller"] }) });
+    expect(screen.getByText("hello caller")).toBeDefined();
+  });
+});

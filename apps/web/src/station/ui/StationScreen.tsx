@@ -1,0 +1,98 @@
+import type { ReactNode } from "react";
+import { useI18n } from "../../i18n/I18nProvider.tsx";
+import type { StationViewState } from "../station-controller.ts";
+import type { StationView } from "../runtime.ts";
+import { DegradedBadge } from "./DegradedBadge.tsx";
+import { Meter } from "./Meter.tsx";
+import { RiteCard } from "./RiteCard.tsx";
+import { StationFrame } from "./StationFrame.tsx";
+export type StationScreenProps = Readonly<{
+  listening: StationViewState;
+  view: StationView;
+  /** The family set a secret word (never the word itself). */
+  hasSecret: boolean;
+  onStart: () => void;
+  onStop: () => void;
+  onDismissHangup: () => void;
+  onCloseKeen: () => void;
+}>;
+function Notes({ listening }: Readonly<{ listening: StationViewState }>) {
+  const { t } = useI18n();
+  const notes: (string | null)[] = [
+    listening.micDenied ? t("station.mic.denied") : null,
+    listening.speechSupported ? null : t("station.speech.unsupported"),
+    listening.fatalError ? t("station.fatal", { code: listening.fatalError }) : null,
+    listening.speechNoteKey ? t(listening.speechNoteKey) : null,
+    listening.offlineSpeech ? t("station.offline.speech") : null,
+    listening.wakeLock === "failed" || listening.wakeLock === "unsupported" ? t("station.wakelock.failed") : null,
+  ];
+  return <>{notes.flatMap((note) => (note === null ? [] : [<p key={note} role="status">{note}</p>]))}</>;
+}
+function FamilyNotes({ view }: Readonly<{ view: StationView }>) {
+  const { t } = useI18n();
+  const { station } = view;
+  const alerted = station.notified && (station.cutIn.status === "shown" || station.cutIn.line === "cutin.alerted");
+  const lines = [station.cutIn.line ? t(station.cutIn.line) : null, alerted ? t("station.family.alerted") : null, station.joined ? t("station.family.joined") : null];
+  const shown = lines.flatMap((line) => (line === null ? [] : [line]));
+  if (shown.length === 0) return null;
+  return (
+    <section data-testid="family-note" className="flex flex-col gap-1">
+      {shown.map((line) => (
+        <p key={line}>{line}</p>
+      ))}
+    </section>
+  );
+}
+function Transcript({ lines }: Readonly<{ lines: readonly string[] }>) {
+  const { t } = useI18n();
+  if (lines.length === 0) return null;
+  return (
+    <section aria-label={t("station.transcript.title")} className="flex flex-col gap-1 text-[20px]">
+      {lines.map((line, index) => (
+        <p key={`${index}-${line}`}>{line}</p>
+      ))}
+    </section>
+  );
+}
+function Controls(props: Readonly<Pick<StationScreenProps, "listening" | "onStart" | "onStop">>) {
+  const { t } = useI18n();
+  const live = props.listening.phase === "listening";
+  return (
+    <section className="flex flex-col gap-3">
+      <p>{live ? t("station.listening") : t("station.idle")}</p>
+      <button type="button" onClick={live ? props.onStop : props.onStart} className="station-button">
+        {live ? t("station.stop") : t("station.start")}
+      </button>
+    </section>
+  );
+}
+function Panels(props: StationScreenProps): ReactNode {
+  const { listening, view } = props;
+  const { station } = view;
+  const badge = listening.phase === "listening" && (station.degraded || !view.sessionOpen);
+  return (
+    <>
+      <Meter stage={station.displayedStage} />
+      {badge ? <DegradedBadge /> : null}
+      <RiteCard stage={station.displayedStage} />
+      <FamilyNotes view={view} />
+      <Transcript lines={view.transcript} />
+      <Notes listening={listening} />
+      <Controls listening={listening} onStart={props.onStart} onStop={props.onStop} />
+    </>
+  );
+}
+/** The station: a meter, one rite line, one button. It gets quieter as the call gets worse. */
+export function StationScreen(props: StationScreenProps) {
+  const { t } = useI18n();
+  const { view } = props;
+  return (
+    <StationFrame>
+      <h1 className="font-heading text-[32px] font-semibold">{t("station.app")}</h1>
+      <Panels {...props} />
+      <p data-testid="announce" aria-live="polite" className="sr-only">
+        {view.announce ? t(view.announce) : ""}
+      </p>
+    </StationFrame>
+  );
+}

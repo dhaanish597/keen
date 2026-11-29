@@ -112,7 +112,7 @@ operator lines (4.3 falls back to `speechSynthesis`) before cutting anything els
     - _Requirements: 3.1–3.5, 6.2_
 
 - [ ] 6. Station view
-  - [ ] 6.1 Meter, rite card, badge and help footer
+  - [x] 6.1 Meter, rite card, badge and help footer
     - Test first: plain labels only, live region announces once per change, rite per stage, badge
       on and off, footer on every screen with `tel:1930`
     - Files: `apps/web/src/station/ui/{StationScreen,Meter,RiteCard,DegradedBadge,HelpFooter}.tsx`, tests
