@@ -104,4 +104,12 @@ test.describe("the séance on a 360 px phone", () => {
     expect(guardian.url()).not.toContain("#t=");
     expect(guardian.url()).toContain(`/seance/${demo.sessionId}`);
   });
+  test("/pair opens the pairing page outside the consent gate, and /seance opens standby", async ({ page }) => {
+    await page.goto("/pair");
+    await expect(page.getByRole("heading", { name: "Pair with a Keen station" })).toBeVisible();
+    await page.goto("/seance");
+    await expect(page.getByRole("heading", { level: 1, name: "Waiting for a call" })).toBeVisible();
+    await expect(page.getByText(/Telegram alone is also enough/)).toBeVisible();
+    expect(await axeIssues(page), "standby").toEqual([]);
+  });
 });

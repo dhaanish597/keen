@@ -37,6 +37,30 @@ function ConnectionNote(props: Readonly<{ state: SeanceState }>) {
   const [before = "", after = ""] = t("seance.conn.reconnecting", { time: SENTINEL }).split(SENTINEL);
   return <p role="status" className="text-lg">{before}<span className="font-mono">{time}</span>{after}</p>;
 }
+type Ids = ReturnType<typeof tokenIds>;
+/** 4003: this guardian was unpaired, so the browser forgets the key for that station (R9.4). */
+function useForgetUnpaired(state: SeanceState, ids: Ids): void {
+  useEffect(() => {
+    if (state.end !== "unpaired") return;
+    const stationId = ids?.stationId ?? listGuardians(window.localStorage).find((g) => g.gid === (state.selfGid ?? ids?.gid))?.stationId;
+    if (stationId !== undefined) clearGuardian(window.localStorage, stationId);
+  }, [state.end, state.selfGid, ids]);
+}
+function SeanceHeader(props: Readonly<{ state: SeanceState }>) {
+  const { t } = useI18n();
+  const { state } = props;
+  const hasKey = state.selfGid !== null && listGuardians(window.localStorage).some((g) => g.gid === state.selfGid);
+  return (
+    <header className="flex flex-col gap-2">
+      <h1 className="font-heading text-2xl font-semibold">
+        {state.nickname === null ? t("seance.title") : t("seance.header", { nickname: state.nickname })}
+      </h1>
+      {state.mode === "demo" ? <p className="border-2 border-current px-2 py-1 text-base font-semibold">{t("seance.demo.label")}</p> : null}
+      <ConnectionNote state={state} />
+      <SeanceMenu showPairOffer={state.mode === "live" && state.selfGid !== null && !hasKey} />
+    </header>
+  );
+}
 export function SeancePage(props: SeancePageProps) {
   const { settings } = useSettings();
   const { t } = useI18n();
@@ -45,26 +69,13 @@ export function SeancePage(props: SeancePageProps) {
   const seance = useSeance({ sessionId: props.sessionId, token: props.token, onKeen: keen.trigger, ...props.seanceOptions });
   const { state } = seance;
   const [ids] = useState(() => tokenIds(props.token ?? loadToken(window.sessionStorage, props.sessionId, Date.now())));
-  useEffect(() => {
-    // 4003: this guardian was unpaired, so the browser forgets the key for that station (R9.4).
-    if (state.end !== "unpaired") return;
-    const stationId = ids?.stationId ?? listGuardians(window.localStorage).find((g) => g.gid === (state.selfGid ?? ids?.gid))?.stationId;
-    if (stationId !== undefined) clearGuardian(window.localStorage, stationId);
-  }, [state.end, state.selfGid, ids]);
+  useForgetUnpaired(state, ids);
   if (state.end !== null) return <SeanceEnded end={state.end} />;
   const nickname = state.nickname ?? "";
-  const hasKey = state.selfGid !== null && listGuardians(window.localStorage).some((g) => g.gid === state.selfGid);
   const atmosphere = atmosphereFor(state.displayedStage, { calm: settings.calm, reducedMotion: reduced });
   return (
     <SeanceFrame backdrop={<Atmosphere atmosphere={atmosphere} />}>
-      <header className="flex flex-col gap-2">
-        <h1 className="font-heading text-2xl font-semibold">
-          {state.nickname === null ? t("seance.title") : t("seance.header", { nickname })}
-        </h1>
-        {state.mode === "demo" ? <p className="border-2 border-current px-2 py-1 text-base font-semibold">{t("seance.demo.label")}</p> : null}
-        <ConnectionNote state={state} />
-        <SeanceMenu showPairOffer={state.mode === "live" && state.selfGid !== null && !hasKey} />
-      </header>
+      <SeanceHeader state={state} />
       <TaarBanner taar={state.taar} nickname={state.nickname} onRendered={seance.bannerRendered} />
       <HangupButton nickname={nickname} status={state.hangup.status} availability={seance.availability} onPress={seance.pressHangup} announce={!keen.state.open} />
       <SeanceMeter stage={state.displayedStage} />

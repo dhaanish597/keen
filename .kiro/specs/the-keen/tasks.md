@@ -87,7 +87,7 @@ line then plays instead.
     - Files: `apps/web/src/station/station-privacy.prop.test.ts`
     - _Requirements: 5.3, 6.2_
 
-- [ ] 6. Guardian keen
+- [x] 6. Guardian keen
   - [x] 6.1 Séance trigger, card and sound
     - Test first: `seanceKeenStep` plays once (P33, séance part), locked audio shows the note and
       plays on the next tap while open, Hang up now sends and shows sent then seen, close needs the

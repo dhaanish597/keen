@@ -13,7 +13,7 @@ path switch) and 6.1 (`HelpFooter`); the-keen tasks 2.2 and 6.1 (`KeenCard`, `Se
 atmosphere (2.5, 4.5) comes next. Standby and "pair this browser" (2.7, 4.6 menu parts) are the first
 thing to cut; Telegram covers closed pages. Task group 7 is optional and blocked (see 7.0).
 
-- [ ] 1. Foundations
+- [x] 1. Foundations
   - [x] 1.1 Catalogue and decisions
     - Add P37–P40 to `.kiro/steering/pbt-honesty.md` (owner approves; P41 only with group 7);
       record the design decisions in docs/DECISIONS.md
@@ -34,7 +34,7 @@ thing to cut; Telegram covers closed pages. Task group 7 is optional and blocked
     - Files: `apps/web/src/locales/{en,hi,ta,pending}.json`
     - _Requirements: 4.1, 10.1_
 
-- [ ] 2. Pure cores
+- [x] 2. Pure cores
   - [x] 2.1 Route and token store
     - Test first: `/seance/<sid>#t=…`, `/seance`, bad ids and fragments → `invalid`; fragment stripped;
       live token in `sessionStorage` until `exp`, demo token never in any storage; no token in
@@ -72,7 +72,7 @@ thing to cut; Telegram covers closed pages. Task group 7 is optional and blocked
     - Files: `apps/web/src/seance/standby.ts`, test next to it
     - _Requirements: 2.1, 2.4_
 
-- [ ] 3. Worker
+- [x] 3. Worker
   - [x] 3.1 `GET /api/seance/status`
     - Test first with a fake room: valid guardian token → live or ended; station token, tampered or
       expired → 401; 30 per client key per hour → 429; no token in logs; add
@@ -81,7 +81,7 @@ thing to cut; Telegram covers closed pages. Task group 7 is optional and blocked
       `apps/worker/test/routes/seance-status.test.ts`
     - _Requirements: 3.2_
 
-- [ ] 4. Screens
+- [x] 4. Screens
   - [x] 4.1 `useSeance` wiring
     - Test first with a fake `WebSocket`, fake `fetch` and fake timers: connects with the stored
       token, runs effects, reconnect backoff and visible-again reconnect, status call after 3 failures
@@ -133,13 +133,13 @@ thing to cut; Telegram covers closed pages. Task group 7 is optional and blocked
   - `pnpm typecheck`, `pnpm test`, `pnpm check-size`, `pnpm check-locales`, `pnpm build` pass;
     coverage ≥ 80% for `apps/web/src/seance` and `apps/worker/src/routes/seance.ts`.
 
-- [ ] 7. (Optional, Should) Guardian voice note. Do not start before 7.0 is done.
-  - [ ] 7.0 Privacy gate (owner)
+- [~] 7. (Optional, Should) Guardian voice note. Dropped per D52: it would send audio through Keen, which safety rule 2 forbids.
+  - [~] 7.0 Privacy gate (owner) (dropped per D52)
     - Owner amends safety-privacy rule 2, the station consent text and PRIVACY.md; privacy-auditor
       reviews this design and writes `.kiro/reports/privacy-voicenote-<date>.md`; add P41 to the
       catalogue. Commit scope `docs`
     - _Requirements: 11.1_
-  - [ ] 7.1 Room relay
+  - [~] 7.1 Room relay (dropped per D52)
     - Test first: the station's `voicenoteAllowed` flag reaches guardian snapshots; a binary frame
       from a guardian is forwarded to the station socket only; > 48 KB, wrong
       role, no station socket, 30 s and 5-per-session limits; property P41 (room part) with storage
@@ -147,12 +147,12 @@ thing to cut; Telegram covers closed pages. Task group 7 is optional and blocked
     - Files: `apps/worker/src/room/voicenote.ts`, `apps/worker/src/session-room.ts`,
       `apps/worker/test/room/voicenote.prop.test.ts`
     - _Requirements: 11.3_
-  - [ ] 7.2 Station playback and setting
+  - [~] 7.2 Station playback and setting (dropped per D52)
     - Test first: off by default; note queued behind current speech, recognition paused, played
       once, dropped after play or 60 s; property P41 (station part)
     - Files: `apps/web/src/station/voicenote/{inbox,VoiceNoteSetting}.ts(x)`, tests
     - _Requirements: 11.2, 11.4_
-  - [ ] 7.3 Séance recorder
+  - [~] 7.3 Séance recorder (dropped per D52)
     - Test first: hidden unless the station allows it, warning shown before recording, 10 s cap,
       play-back, separate Send, undelivered message; nothing written to storage
     - Files: `apps/web/src/seance/voicenote/{VoiceNote.tsx,send.ts}`, tests

@@ -235,3 +235,17 @@ The builder agent read the code following the two auditor prompts and wrote
 `.kiro/reports/privacy-audit-2026-11-29.md` and `security-review-2026-11-29.md`. The auditor agents were not
 run headless. No Critical or High finding. `pnpm audit --prod`: no known vulnerabilities; `pnpm audit`: 23 in
 the dev toolchain (wrangler, miniflare, undici, sharp, workbox glob).
+## 2026-11-29 seance-view T2.2, T2.3, T2.4, T2.5 and the-keen T6.1
+Mutation checks, not failures of committed code. No property, generator or requirement was changed
+to make anything pass, and no counterexample was invented. The counterexamples below are the ones
+fast-check printed when a mutant was run; the committed code passes every property.
+- P37 (`transcript.prop.test.ts`): replacing `redact(u.text)` with `u.text` in `mergeLines` failed
+  "every line is redact(text)" with `[[[{"id":"A","t":0,"text":"0०००0௦"}]]]`; slicing the newest
+  300 lines instead of the newest 200 failed the cap property.
+- P38 (`hangup-gate.prop.test.ts`): shortening the cooldown to 9 s, and ignoring `open` in
+  `hangupAvailability`, each made three P38 tests fail.
+- P39 (`seance-step.prop.test.ts`): taking `v.stage` instead of the maximum failed with
+  `[[{"op":"alert","stage":3,"n":0},{"op":"verdict","stage":0,"risk":0}]]`; ignoring the persisted
+  stage on a reload failed with `[[{"op":"alert","stage":3,"n":0},{"op":"reload"}]]`.
+Not run: P40 and P33 (séance part) were not mutated. P40's generator covers every stage and option, and
+P33's second property restates the rule independently of the implementation.
