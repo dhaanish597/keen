@@ -58,7 +58,7 @@ thing to cut; Telegram covers closed pages. Task group 7 is optional and blocked
     - Files: `apps/web/src/seance/core/{seance-state,seance-step,persist}.ts`,
       `apps/web/src/seance/core/seance-step.prop.test.ts`
     - _Requirements: 3.5, 3.6, 4.2, 6.3, 6.4, 8.1, 9.1, 9.2, 9.4_
-  - [ ] 2.5 Atmosphere
+  - [x] 2.5 Atmosphere
     - Test first: the table per stage; calm and reduced motion give none; property P40
     - Files: `apps/web/src/seance/core/atmosphere.ts`, `apps/web/src/seance/core/atmosphere.prop.test.ts`
     - _Requirements: 8.1, 8.2, 8.3_
