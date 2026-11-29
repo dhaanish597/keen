@@ -3,7 +3,13 @@ import { resolveDeps } from "./ai/app-deps.ts";
 import type { AppDeps } from "./ai/app-deps.ts";
 import { analyzeRoutes } from "./routes/analyze.ts";
 import { healthRoutes } from "./routes/health.ts";
+import { guardianRoutes } from "./routes/guardian.ts";
 import { labRoutes } from "./routes/lab.ts";
+import { pairRoutes } from "./routes/pair.ts";
+import { sessionRoutes } from "./routes/sessions.ts";
+import { stationRoutes } from "./routes/stations.ts";
+import { wsRoutes } from "./routes/ws.ts";
+import { makeDeps } from "./stations/env-deps.ts";
 
 export type AppEnv = { Bindings: Env };
 
@@ -15,6 +21,11 @@ export function createApp(overrides: Partial<AppDeps> = {}): Hono<AppEnv> {
   app.route("/", healthRoutes());
   app.route("/", analyzeRoutes(deps));
   app.route("/", labRoutes(deps));
+  app.route("/", stationRoutes(makeDeps));
+  app.route("/", pairRoutes(makeDeps));
+  app.route("/", guardianRoutes(makeDeps));
+  app.route("/", sessionRoutes(makeDeps));
+  app.route("/", wsRoutes(makeDeps));
 
   app.all("/api/*", (c) => c.json({ ok: false, error: "Not found" }, 404));
 
