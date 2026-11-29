@@ -39,6 +39,10 @@ function onRestored(s: SeanceState, p: SeancePersist | null): StepOut {
   const acked = [...new Set([...p.ackedAlertIds, ...s.ackedAlertIds])].slice(-10);
   return out({ ...s, displayedStage: maxStage(s.displayedStage, p.displayedStage), hangup, ackedAlertIds: acked });
 }
+function onTick(s: SeanceState, now: number): StepOut {
+  const hangup = hangupTick(s.hangup, now);
+  return out(hangup === s.hangup ? s : { ...s, hangup });
+}
 function dispatch(s: SeanceState, e: SeanceEvent, now: number, newId: () => string): StepOut {
   switch (e.kind) {
     case "server": return onServer(s, e.message, now);
@@ -46,7 +50,7 @@ function dispatch(s: SeanceState, e: SeanceEvent, now: number, newId: () => stri
     case "status": return onStatus(s, e.result, now);
     case "hangup_pressed": return onHangup(s, now, newId);
     case "banner_rendered": return onBanner(s, e.alertId, newId);
-    case "tick": return out({ ...s, hangup: hangupTick(s.hangup, now) });
+    case "tick": return onTick(s, now);
     case "restored": return onRestored(s, e.snapshot);
   }
 }

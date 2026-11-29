@@ -6,7 +6,7 @@ import { ServerMessageSchema } from "@keen/engine/switchboard";
 import type { ClientMessage, ServerMessage } from "@keen/engine/switchboard";
 export type Status = "connecting" | "open" | "reconnecting" | "closed";
 export type ClientEvent =
-  | Readonly<{ type: "status"; status: Status }>
+  | Readonly<{ type: "status"; status: Status; /** The close code, when this status follows a close. */ code?: number }>
   | Readonly<{ type: "message"; message: ServerMessage }>
   | Readonly<{ type: "notified"; via: "telegram" | "seance"; alertId: string }>
   | Readonly<{ type: "hangup_request"; id: string }>
@@ -98,9 +98,9 @@ class Connection implements SwitchboardClient {
   private emit(event: ClientEvent): void {
     for (const listener of [...this.listeners]) listener(event);
   }
-  private setStatus(next: Status): void {
+  private setStatus(next: Status, code?: number): void {
     this.status = next;
-    this.emit({ type: "status", status: next });
+    this.emit(code === undefined ? { type: "status", status: next } : { type: "status", status: next, code });
   }
   private stopTimers(): void {
     clearTimeout(this.retry);
@@ -111,9 +111,10 @@ class Connection implements SwitchboardClient {
     this.setStatus(this.attempt === 0 ? "connecting" : "reconnecting");
     const ws = new Ctor(this.options.url, ["keen.v1", `keen.token.${this.options.token}`]);
     this.socket = ws;
-    ws.addEventListener("open", () => this.onOpen(ws));
-    ws.addEventListener("message", (event) => this.onMessage((event as MessageEvent).data));
-    ws.addEventListener("close", (event) => this.onClose((event as CloseEvent).code));
+    // A socket that close() and connect() replaced may still report its close later; ignore it.
+    ws.addEventListener("open", () => { if (ws === this.socket) this.onOpen(ws); });
+    ws.addEventListener("message", (event) => { if (ws === this.socket) this.onMessage((event as MessageEvent).data); });
+    ws.addEventListener("close", (event) => { if (ws === this.socket) this.onClose((event as CloseEvent).code); });
   }
   private onOpen(ws: WebSocket): void {
     this.attempt = 0;
@@ -148,12 +149,12 @@ class Connection implements SwitchboardClient {
     this.stopTimers();
     if (this.stopped || FINAL_CODES.has(code)) {
       this.stopped = true;
-      this.setStatus("closed");
+      this.setStatus("closed", code);
       return;
     }
     const delay = BACKOFF_MS[Math.min(this.attempt, BACKOFF_MS.length - 1)] ?? 15_000;
     this.attempt += 1;
-    this.setStatus("reconnecting");
+    this.setStatus("reconnecting", code);
     this.retry = setTimeout(() => this.open(), delay);
   }
 }

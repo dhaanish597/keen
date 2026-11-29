@@ -173,3 +173,44 @@ describe("messages (R9.5, R13, R14)", () => {
     expect(seen).toEqual([]);
   });
 });
+
+describe("close codes on status events (seance-view R9.4)", () => {
+  const codes = (): (number | undefined)[] => events.flatMap((e) => (e.type === "status" ? [e.code] : []));
+  it("a dropped socket reports its code with reconnecting, a final close reports it with closed", () => {
+    const client = make("guardian");
+    client.connect();
+    last().open();
+    last().drop(1006);
+    expect(events.at(-1)).toEqual({ type: "status", status: "reconnecting", code: 1006 });
+    vi.advanceTimersByTime(1000);
+    last().open();
+    last().drop(4003);
+    expect(events.at(-1)).toEqual({ type: "status", status: "closed", code: 4003 });
+    expect(codes().filter((c) => c !== undefined)).toEqual([1006, 4003]);
+  });
+  it("connecting, open and a close() the page asked for carry no code", () => {
+    const client = make("guardian");
+    client.connect();
+    last().open();
+    client.close();
+    expect(codes()).toEqual([undefined, undefined, undefined]);
+  });
+});
+
+describe("a replaced socket (seance-view R3.3, reconnect when visible)", () => {
+  it("close() then connect() opens one new socket and ignores the old socket's late close", () => {
+    const client = make("guardian");
+    client.connect();
+    const old = last();
+    old.open();
+    client.close();
+    client.connect();
+    const fresh = last();
+    expect(fresh).not.toBe(old);
+    old.drop(1000);
+    vi.advanceTimersByTime(60_000);
+    expect(FakeWebSocket.instances).toHaveLength(2);
+    fresh.open();
+    expect(client.getState().status).toBe("open");
+  });
+});
