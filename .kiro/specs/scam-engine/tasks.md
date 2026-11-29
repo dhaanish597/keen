@@ -211,7 +211,7 @@ task 11.6 waits for it.
       count; per-language and per-family groups)
     - Implement: `scripts/lib/eval-metrics.mjs`
     - _Requirements: 12.1, 12.2_
-  - [ ] 13.2 `eval.mjs` and the heldout guard
+  - [x] 13.2 `eval.mjs` and the heldout guard
     - Test first: `scripts/test/eval-cli.test.mjs` (4th heldout run refused before any heldout
       read; dirty `packages/engine` refused; run recorded before the read; heldout output has no
       per-script records)
