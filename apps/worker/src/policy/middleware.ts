@@ -69,5 +69,5 @@ export const policyMiddleware: MiddlewareHandler<AppEnv> = async (c, next) => {
   if (c.res.status === 101) return; // a WebSocket upgrade: its headers cannot change and need not
   editable(c);
   await normalise(c);
-  applyApiHeaders(c.res.headers, policy);
+  applyApiHeaders(c.res.headers, policy, c.res.status);
 };
