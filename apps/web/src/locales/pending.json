@@ -662,5 +662,7 @@
   "hi.setup.secret.tamil.label",
   "ta.setup.secret.tamil.label",
   "hi.station.secret.unreadable",
-  "ta.station.secret.unreadable"
+  "ta.station.secret.unreadable",
+  "hi.consent.family",
+  "ta.consent.family"
 ]

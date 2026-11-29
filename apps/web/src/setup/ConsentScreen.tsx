@@ -8,6 +8,7 @@ import type { Lang } from "@keen/engine";
 const STATEMENTS = [
   "consent.speech",
   "consent.redacted",
+  "consent.family",
   "consent.no_audio",
   "consent.own_calls",
   "consent.local_law",

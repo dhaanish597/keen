@@ -62,6 +62,7 @@ describe("consent gate (live-station R1)", () => {
     expect(text).toMatch(/Groq or Workers AI/);
     expect(text).toMatch(/does not record or store the call/);
     expect(text).toMatch(/only audio it keeps is a family message you may record, on this device/);
+    expect(text).toMatch(/family are paired with this station, they can read the redacted text of the call/);
     expect(text).toMatch(/calls you are part of/);
     expect(text).toMatch(/Laws on monitoring calls/);
     expect(text).toMatch(/not legal advice/);

@@ -70,4 +70,16 @@ describe("App shell", () => {
     render(<App />);
     expect(await screen.findByRole("heading", { name: "Keen listening spike" })).toBeDefined();
   });
+  it("does not serve the spike page in a production build: it has no consent gate and shows raw text (audit L2)", async () => {
+    vi.stubEnv("DEV", false);
+    try {
+      window.localStorage.clear();
+      window.history.pushState({}, "", "/spike");
+      render(<App />);
+      await screen.findByRole("heading", { level: 1 });
+      expect(screen.queryByRole("heading", { name: "Keen listening spike" })).toBeNull();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
 });

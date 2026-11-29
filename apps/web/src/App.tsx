@@ -28,7 +28,8 @@ function SetupRoute() {
 
 function Screens() {
   const route = resolveRoute(window.location.pathname);
-  if (route === "spike") {
+  // /spike shows raw, unredacted transcripts and has no consent gate, so it exists only in development (privacy audit L2).
+  if (route === "spike" && import.meta.env.DEV) {
     return (
       <Suspense fallback={null}>
         <SpikePage />

@@ -14,6 +14,7 @@
   "consent.title": "Before Keen listens",
   "consent.speech": "Your browser's own speech service turns the call into text. On Chrome this is Google's speech service.",
   "consent.redacted": "Keen hides numbers and personal details on this device first. Only that redacted text goes to an AI model (Groq or Workers AI) to help spot a scam script.",
+  "consent.family": "If family are paired with this station, they can read the redacted text of the call while it lasts, for up to 60 minutes.",
   "consent.no_audio": "Keen does not record or store the call. The only audio it keeps is a family message you may record, on this device.",
   "consent.own_calls": "Use Keen only on calls you are part of.",
   "consent.local_law": "Laws on monitoring calls differ by place. Please follow the law where you live.",
