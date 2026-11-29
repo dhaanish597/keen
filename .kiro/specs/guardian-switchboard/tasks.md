@@ -172,10 +172,12 @@ closed pages.
     - _Requirements: 4.1–4.4, 6.1, 6.5, 12.1–12.4, 18.3_
 
 - [ ] 8. Scripts and end to end
-  - [ ] 8.1 Demo guardian in a second tab (Playwright + axe)
+  - [x] 8.1 Demo guardian in a second tab (Playwright + axe)
     - Demo session, demo link in a second tab, verdict and alert arrive, guardian acks, station
       gets `guardian_notified`, Hang up now reaches the station, `end_session` closes both
-    - Files: `tests/e2e/demo-guardian.spec.ts`
+    - Files: `tests/e2e/guardian-demo.spec.ts` (named so the lane's `guardian*` pattern matches),
+      `tests/e2e/support/{guardian,worker}.ts`. The station is the real station page with a fake
+      recogniser, the room is the local Worker, and `/api/analyze` is answered by the test (no model)
     - _Requirements: 8.1, 13.1, 14.1, 16.1_
   - [x] 8.2 Webhook registration script
     - Test first with injected `fetch`, `readSecret` and output; add `"telegram:webhook"` to root
