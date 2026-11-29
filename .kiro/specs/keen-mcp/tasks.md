@@ -48,7 +48,7 @@ the red-team run. Budget: about 1.5 days for one builder.
     - Files: `packages/mcp/src/replay.ts`, `packages/mcp/src/tools/analyze.ts`,
       `packages/mcp/test/replay.test.ts`, `packages/mcp/test/analyze.test.ts`
     - _Requirements: 2.1, 2.2, 2.4, 2.5, 2.6_
-  - [ ] 2.3 `list_signal_types` and `explain_stage`
+  - [x] 2.3 `list_signal_types` and `explain_stage`
     - Test first: 11 types with stages from `STAGE_OF`; stage 3 fires cut-in and taar, stage 5 the
       keen; thresholds equal `weights.json`; pending languages listed from `pending.json`
     - Files: `packages/mcp/src/tools/{signals,explain-stage}.ts`, tests
