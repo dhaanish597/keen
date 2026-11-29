@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AppProviders } from "../../AppProviders.tsx";
 import { createSettingsStore } from "../../settings/settings-store.ts";
 import { FakeWebSocket } from "../../switchboard/fake-websocket.ts";
+import { saveGuardian } from "../../switchboard/guardian-store.ts";
 import { resetDemoPersist } from "../core/persist.ts";
 import { resetDemoTokens } from "../token-store.ts";
 import { SeancePage } from "./SeancePage.tsx";
@@ -128,5 +129,45 @@ describe("SeancePage (seance-view R4 to R7, R10.3)", () => {
     act(() => store.update({ calm: true }));
     expect(document.querySelectorAll("[data-layer]").length).toBe(0);
     expect(document.querySelectorAll("[data-lamp]").length).toBe(5);
+  });
+  it("session_ended shows the ended screen with the help footer and no hang-up button", () => {
+    mount();
+    act(() => { ws().open(); });
+    receive(snapshot({ utterances: [{ type: "utterance", id: "u1", t: 1, text: "hello there" }] }));
+    receive({ type: "session_ended", reason: "station" });
+    expect(screen.getByRole("heading", { level: 1, name: "This call has ended" })).toBeDefined();
+    expect(screen.getByText("Keen has deleted what it heard on this call.")).toBeDefined();
+    expect(screen.queryByText("hello there")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Hang up now" })).toBeNull();
+    expect(screen.getByRole("contentinfo")).toBeDefined();
+    act(() => { vi.advanceTimersByTime(60_000); });
+    expect(FakeWebSocket.instances).toHaveLength(1);
+  });
+  it("close code 4003 shows the unpaired screen and removes this station's stored key", () => {
+    const stationId = "station000000001";
+    saveGuardian(window.localStorage, { stationId, gid: GID, guardianKey: `v1.gk.${stationId}.${GID}.mac`, nickname: "Amma", lang: "en" });
+    render(
+      <AppProviders store={createSettingsStore(window.localStorage)}>
+        <SeancePage sessionId={SID} token={`v2.g.${SID}.${stationId}.${GID}.zzz.macmacmac`} seanceOptions={{ WebSocketCtor: FakeWebSocket as unknown as typeof WebSocket, fetchFn: vi.fn() as unknown as typeof fetch }} />
+      </AppProviders>,
+    );
+    act(() => ws().drop(4003));
+    expect(screen.getByRole("heading", { level: 1, name: "No longer paired" })).toBeDefined();
+    expect(window.localStorage.getItem(`keen.guardian.${stationId}`)).toBeNull();
+  });
+  it("the menu offers pairing only in a live call with no stored key for this guardian", () => {
+    mount();
+    act(() => { ws().open(); });
+    receive(snapshot());
+    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+    expect(screen.getByText(/Join future calls from this browser/)).toBeDefined();
+  });
+  it("the menu does not offer pairing when this browser already holds a key for this guardian", () => {
+    saveGuardian(window.localStorage, { stationId: "station000000001", gid: GID, guardianKey: `v1.gk.station000000001.${GID}.mac`, nickname: "Amma", lang: "en" });
+    mount();
+    act(() => { ws().open(); });
+    receive(snapshot());
+    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+    expect(screen.queryByText(/Join future calls from this browser/)).toBeNull();
   });
 });

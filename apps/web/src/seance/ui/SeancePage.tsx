@@ -1,14 +1,19 @@
 // The guardian's live view of one call (seance-view). It wires `useSeance` and the guardian keen to
 // the screens; every decision is in the cores they call.
+import { useEffect, useState } from "react";
 import { useSettings } from "../../settings/SettingsProvider.tsx";
+import { clearGuardian, listGuardians } from "../../switchboard/guardian-store.ts";
 import { useI18n } from "../../i18n/I18nProvider.tsx";
 import { SeanceKeen } from "../SeanceKeen.tsx";
+import { loadToken, tokenIds } from "../token-store.ts";
 import { useSeance, type UseSeanceOptions } from "../useSeance.ts";
 import { useSeanceKeen } from "../useSeanceKeen.ts";
 import { Atmosphere } from "./Atmosphere.tsx";
 import { HangupButton } from "./HangupButton.tsx";
 import { RiskPanel } from "./RiskPanel.tsx";
 import { SeanceFrame } from "./SeanceFrame.tsx";
+import { SeanceMenu } from "./SeanceMenu.tsx";
+import { SeanceEnded } from "./SeanceStates.tsx";
 import { SeanceMeter } from "./SeanceMeter.tsx";
 import { Switchboard } from "./Switchboard.tsx";
 import { TaarBanner } from "./TaarBanner.tsx";
@@ -39,8 +44,16 @@ export function SeancePage(props: SeancePageProps) {
   const keen = useSeanceKeen({ sessionId: props.sessionId, sound: settings.sound });
   const seance = useSeance({ sessionId: props.sessionId, token: props.token, onKeen: keen.trigger, ...props.seanceOptions });
   const { state } = seance;
-  if (state.end !== null) return null;
+  const [ids] = useState(() => tokenIds(props.token ?? loadToken(window.sessionStorage, props.sessionId, Date.now())));
+  useEffect(() => {
+    // 4003: this guardian was unpaired, so the browser forgets the key for that station (R9.4).
+    if (state.end !== "unpaired") return;
+    const stationId = ids?.stationId ?? listGuardians(window.localStorage).find((g) => g.gid === (state.selfGid ?? ids?.gid))?.stationId;
+    if (stationId !== undefined) clearGuardian(window.localStorage, stationId);
+  }, [state.end, state.selfGid, ids]);
+  if (state.end !== null) return <SeanceEnded end={state.end} />;
   const nickname = state.nickname ?? "";
+  const hasKey = state.selfGid !== null && listGuardians(window.localStorage).some((g) => g.gid === state.selfGid);
   const atmosphere = atmosphereFor(state.displayedStage, { calm: settings.calm, reducedMotion: reduced });
   return (
     <SeanceFrame backdrop={<Atmosphere atmosphere={atmosphere} />}>
@@ -50,6 +63,7 @@ export function SeancePage(props: SeancePageProps) {
         </h1>
         {state.mode === "demo" ? <p className="border-2 border-current px-2 py-1 text-base font-semibold">{t("seance.demo.label")}</p> : null}
         <ConnectionNote state={state} />
+        <SeanceMenu showPairOffer={state.mode === "live" && state.selfGid !== null && !hasKey} />
       </header>
       <TaarBanner taar={state.taar} nickname={state.nickname} onRendered={seance.bannerRendered} />
       <HangupButton nickname={nickname} status={state.hangup.status} availability={seance.availability} onPress={seance.pressHangup} />

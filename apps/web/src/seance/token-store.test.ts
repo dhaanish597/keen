@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { clearToken, loadToken, resetDemoTokens, saveToken, tokenKey } from "./token-store.ts";
+import { clearToken, loadToken, resetDemoTokens, saveToken, tokenIds, tokenKey } from "./token-store.ts";
 const SID = "abcdefghijklmnop";
 const OTHER = "ponmlkjihgfedcba";
 const TOKEN = "v2.g.fake.token.value";
@@ -62,5 +62,17 @@ describe("token store (seance-view R1.2, R1.3)", () => {
     const broken = { ...session, getItem: () => { throw new Error("denied"); }, setItem: () => { throw new Error("denied"); }, removeItem: () => { throw new Error("denied"); } } as unknown as Storage;
     expect(() => saveToken(broken, SID, TOKEN, NOW + 1000, false)).not.toThrow();
     expect(loadToken(broken, SID, NOW)).toBe(TOKEN);
+  });
+});
+
+describe("tokenIds (seance-view R9.4)", () => {
+  it("reads the station and guardian ids from the token's own fields, without trusting them", () => {
+    expect(tokenIds("v2.g.abcdefghijklmnop.station000000001.gid000000001.zzz.macmacmac")).toEqual({ stationId: "station000000001", gid: "gid000000001" });
+    expect(tokenIds("v2.g.abcdefghijklmnop.demo.gid000000001.zzz.macmacmac")).toEqual({ stationId: null, gid: "gid000000001" });
+  });
+  it("answers null for anything that is not shaped like a guardian token", () => {
+    for (const bad of [null, "", "nonsense", "v2.s.abcdefghijklmnop.station000000001._.zzz.mac", "v2.g.short.station000000001.gid000000001.zzz.mac", "v2.g.abcdefghijklmnop.station000000001.short.zzz.mac"]) {
+      expect(tokenIds(bad)).toBeNull();
+    }
   });
 });

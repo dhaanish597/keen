@@ -1,0 +1,47 @@
+import { useId, useState } from "react";
+import { useI18n } from "../../i18n/I18nProvider.tsx";
+import { useSettings } from "../../settings/SettingsProvider.tsx";
+import { SoundSetting } from "../../settings/SoundSetting.tsx";
+import type { Lang } from "@keen/engine";
+const LANGS: readonly Lang[] = ["en", "hi", "ta"];
+/** Language, calm mode, sound and (only when asked) the pair offer. It sits in a menu, never in the main action area. */
+export function SeanceMenu(props: Readonly<{ showPairOffer: boolean }>) {
+  const { t, lang } = useI18n();
+  const { settings, update } = useSettings();
+  const [open, setOpen] = useState(false);
+  const panel = useId();
+  const name = useId();
+  return (
+    <div className="flex flex-col gap-3">
+      <button
+        type="button" className="station-secondary self-start" style={{ minHeight: 56 }}
+        aria-expanded={open} aria-controls={panel} onClick={() => setOpen((v) => !v)}
+      >
+        {t("seance.menu.open")}
+      </button>
+      {open ? (
+        <div id={panel} className="flex flex-col gap-4 border-2 border-current/40 p-3">
+          <fieldset role="radiogroup" aria-labelledby={`${name}-lang`} className="flex flex-col gap-2">
+            <legend id={`${name}-lang`} className="font-semibold">{t("seance.menu.language")}</legend>
+            {LANGS.map((code) => (
+              <label key={code} className="flex items-center gap-3" style={{ minHeight: 56 }}>
+                <input type="radio" name={`${name}-l`} checked={lang === code} onChange={() => update({ lang: code })} className="h-6 w-6" />
+                <span lang={code}>{t(`seance.menu.lang.${code}`)}</span>
+              </label>
+            ))}
+          </fieldset>
+          <label className="flex items-center gap-3" style={{ minHeight: 56 }}>
+            <input
+              type="checkbox" role="switch" aria-checked={settings.calm} checked={settings.calm}
+              onChange={(event) => update({ calm: event.target.checked })} className="h-6 w-6"
+            />
+            <span>{t("seance.menu.calm")}</span>
+            <span className="ml-auto font-semibold">{t(settings.calm ? "seance.menu.calm_on" : "seance.menu.calm_off")}</span>
+          </label>
+          <SoundSetting />
+          {props.showPairOffer ? <p>{t("seance.pair.offer")}</p> : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}

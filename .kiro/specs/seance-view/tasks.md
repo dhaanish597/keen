@@ -110,7 +110,7 @@ thing to cut; Telegram covers closed pages. Task group 7 is optional and blocked
       `prefers-reduced-motion` remove them; layers pause while hidden; no sound outside the-keen
     - Files: `apps/web/src/seance/ui/Atmosphere.tsx`, `apps/web/src/index.css`, test
     - _Requirements: 8.1–8.4_
-  - [ ] 4.6 State screens and menu
+  - [x] 4.6 State screens and menu
     - Test first: standby, not-paired, ended, replaced, expired and unpaired screens with the help
       footer and no reconnect; privacy note and demo label; menu with language, calm mode and the
       pair offer only in live mode without a guardian key

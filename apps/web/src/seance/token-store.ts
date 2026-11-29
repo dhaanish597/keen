@@ -52,3 +52,12 @@ export function clearToken(storage: Storage, sessionId: string): void {
   fallback.delete(sessionId);
   try { storage.removeItem(tokenKey(sessionId)); } catch { /* nothing to clear */ }
 }
+/** The ids inside a guardian token, for the page only. The room checks the signature; this never decides access. */
+export function tokenIds(token: string | null): Readonly<{ stationId: string | null; gid: string }> | null {
+  const parts = token?.split(".") ?? [];
+  const [version, role, sessionId, room, gid] = parts;
+  if (parts.length !== 7 || version !== "v2" || role !== "g") return null;
+  if (!/^[A-Za-z0-9_-]{16}$/.test(sessionId ?? "") || !/^[A-Za-z0-9_-]{12}$/.test(gid ?? "")) return null;
+  if (room === "demo") return { stationId: null, gid: gid as string };
+  return /^[A-Za-z0-9_-]{16}$/.test(room ?? "") ? { stationId: room as string, gid: gid as string } : null;
+}
