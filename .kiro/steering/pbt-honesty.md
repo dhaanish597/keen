@@ -71,3 +71,27 @@ Never invent a counterexample for the write-up. If no property ever failed, say 
 | P34 | The keen card closes only after a hold of at least 2 s |
 | P35 | Synthesized sounds stay within the level and attack limits |
 | P36 | Voice recordings and the secret word never leave the station |
+| P37 | The séance transcript shows only redacted text received from the room |
+| P38 | Hang up now sends at most one request per 10 s |
+| P39 | The séance meter never goes down |
+| P40 | Séance ambient effects stay within motion limits and stop in calm mode and reduced motion |
+| P41 | A guardian voice note plays at most once and is never kept (optional feature) |
+| P42 | The Replay timeline plays each turn once, in order, never early |
+| P43 | No caller text reaches a tombstone |
+| P44 | Only owner-approved tombstones are public |
+| P45 | keen-mcp tools are deterministic and keep no state between calls |
+| P46 | No keen-mcp tool output contains unredacted PII |
+| P47 | keen-mcp corpus tools never read heldout or all |
+| P48 | `propose_lexicon_phrase` never writes and returns a valid diff |
+| P49 | Any tool arguments give a result or an error, never a crash |
+| P50 | Every colour pair in use meets its contrast minimum |
+| P51 | The page `lang` and fallback-English marks are always correct |
+| P52 | No pending string survives the production build |
+| P53 | One screen-reader announcement per state change |
+| P54 | The motion plan obeys calm mode and reduced motion |
+| P55 | Subset fonts cover every character in the locale files |
+| P56 | Every API answer has security headers and the error envelope, with no echoed content |
+| P57 | The Origin rule holds for every WebSocket upgrade and state-changing request |
+| P58 | Oversized bodies never reach a parser |
+| P59 | No request content reaches a log |
+| P60 | The /lab panel never shows NaN or "undefined" |
