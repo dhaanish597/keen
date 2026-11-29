@@ -1,21 +1,29 @@
 import { useEffect, useState } from "react";
 import { useReportListening } from "../a11y/listening.ts";
+import { BuryOffer } from "../graveyard/ui/BuryOffer.tsx";
 import { SetupFlow } from "../setup/SetupFlow.tsx";
 import { isSetupDone, markSetupDone } from "../setup/setup-done.ts";
+import type { CallEnd } from "./runtime.ts";
 import { StationScreen } from "./ui/StationScreen.tsx";
 import { useStationRuntime, type UseStationRuntimeOptions } from "./useStationRuntime.ts";
 function StationHome({ options }: Readonly<{ options?: UseStationRuntimeOptions }>) {
-  const station = useStationRuntime(options);
+  // The summary of the call that just ended (keys only), for the offer to bury it. A new call drops it.
+  const [callEnd, setCallEnd] = useState<CallEnd | null>(null);
+  const station = useStationRuntime({ ...options, beforeClear: setCallEnd });
   useReportListening(station.listening.phase === "listening");
   return (
     <StationScreen
       listening={station.listening}
       view={station.view}
       hasSecret={station.hasSecret}
-      onStart={() => void station.start()}
+      onStart={() => {
+        setCallEnd(null);
+        void station.start();
+      }}
       onStop={() => void station.stop()}
       onDismissHangup={station.dismissHangup}
       onCloseKeen={station.closeKeen}
+      extra={<BuryOffer callEnd={callEnd} source="live" {...(options?.fetchFn ? { fetchFn: options.fetchFn } : {})} />}
     />
   );
 }

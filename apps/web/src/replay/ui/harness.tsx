@@ -31,6 +31,7 @@ export function makeHarness(over: { sessions?: () => Response; analyze?: () => R
     const headers = (init?.headers ?? {}) as Record<string, string>;
     calls.push({ url, body: init?.body ? JSON.parse(String(init.body)) : null, auth: headers.authorization ?? null });
     if (url === "/api/sessions") return over.sessions?.() ?? new Response(JSON.stringify(demo));
+    if (url === "/api/graveyard") return new Response(JSON.stringify({ ok: true, id: "AbCdEfGhIjKl", status: "pending" }), { status: 201 });
     if (url === "/api/analyze") return over.analyze?.() ?? new Response(JSON.stringify(lexicon));
     return new Response("{}", { status: 404 });
   }) as unknown as typeof fetch;

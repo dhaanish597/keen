@@ -158,7 +158,7 @@ if time runs out. Task 8 is blocked. Group 10 is optional.
     - _Requirements: 8.4_
 
 - [ ] 7. Graveyard web and CLI
-  - [ ] 7.1 Bury offer
+  - [x] 7.1 Bury offer
     - Test first: offered only at stage ≥ 3 after Stop listening or a Replay end; summary built before
       memory is cleared and dropped after 10 minutes; family editable; preview equals the public card;
       sent, pending and failed states; the request body equals the previewed tombstone

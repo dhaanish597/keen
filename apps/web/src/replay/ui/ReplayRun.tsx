@@ -1,5 +1,6 @@
 import type { DemoScript } from "@keen/engine";
 import { useI18n } from "../../i18n/I18nProvider.tsx";
+import { BuryOffer } from "../../graveyard/ui/BuryOffer.tsx";
 import { StationScreen } from "../../station/ui/StationScreen.tsx";
 import { useReplay, type UseReplay, type UseReplayOptions } from "../useReplay.ts";
 import { CallLog } from "./CallLog.tsx";
@@ -42,6 +43,7 @@ export function ReplayRun({ script, onBack, options }: ReplayRunProps) {
           onStop={replay.end}
           onDismissHangup={station.dismissHangup}
           onCloseKeen={station.closeKeen}
+          extra={<BuryOffer callEnd={replay.callEnd} source="replay" {...(options?.fetchFn ? { fetchFn: options.fetchFn } : {})} />}
           controls={
             <ReplayControls
               phase={phase} timeline={replay.timeline} speed={replay.speed} ready={replay.ready} awaiting={replay.awaiting}

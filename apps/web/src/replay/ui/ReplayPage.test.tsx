@@ -138,4 +138,28 @@ describe("Replay page: a run through the real station", () => {
     expect(h.calls.every((c) => c.auth === null || c.auth === "Bearer tok-demo")).toBe(true);
     vi.restoreAllMocks();
   });
+
+  it("offers to bury the script after the call ended at stage 5, and sends only the card with the demo token", async () => {
+    const h = makeHarness();
+    await startRun(h);
+    await runFor(h, 60_000);
+    expect(screen.getByRole("alertdialog")).toBeTruthy();
+    expect(screen.queryByTestId("bury-offer")).toBeNull();
+    const hold = screen.getByRole("alertdialog").querySelector("[data-keen-primary]") as HTMLElement;
+    fireEvent.keyDown(hold, { key: "Enter" });
+    await act(async () => { await vi.advanceTimersByTimeAsync(2_200); });
+    fireEvent.keyUp(hold, { key: "Enter" });
+    await runFor(h, 300);
+    expect(screen.getByText("In a real call, this is where she hangs up.")).toBeTruthy();
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "End" })));
+    await runFor(h, 500);
+    expect(screen.getByText("The replay has ended.")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Bury this script" })).toBeTruthy();
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Send" })));
+    const post = h.calls.find((c) => c.url === "/api/graveyard");
+    expect(post?.auth).toBe("Bearer tok-demo");
+    expect(post?.body).toMatchObject({ source: "replay", lang: "en", maxStage: 5 });
+    expect(Object.keys(post?.body as object).toSorted()).toEqual(["day", "explanation", "family", "lang", "maxStage", "source", "trail"]);
+    expect(screen.getByText("Sent for review.")).toBeTruthy();
+  });
 });
