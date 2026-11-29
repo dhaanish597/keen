@@ -50,7 +50,11 @@ export class FakeRooms implements RoomClient {
   }
 }
 export type Fixture = Readonly<{ deps: Deps; app: Hono<AppEnv>; rooms: FakeRooms; sent: SentMessage[]; clock: { now: number }; raw: Awaited<ReturnType<typeof migratedD1>>["raw"] }>;
-export async function makeFixture(mount: (app: Hono<AppEnv>, deps: () => Deps) => void, telegramOk = true): Promise<Fixture> {
+export async function makeFixture(
+  mount: (app: Hono<AppEnv>, deps: () => Deps) => void,
+  telegramOk = true,
+  tweak: (deps: Deps) => Deps = (deps) => deps,
+): Promise<Fixture> {
   const fake = await migratedD1();
   const sent: SentMessage[] = [];
   const clock = { now: 1_800_000_000_000 };
@@ -59,10 +63,11 @@ export async function makeFixture(mount: (app: Hono<AppEnv>, deps: () => Deps) =
   const telegram: TelegramClient = {
     async sendMessage(chatId, text, markup) { sent.push({ chatId, text, ...(markup ? { markup } : {}) }); return { ok: telegramOk }; },
   };
-  const deps: Deps = {
+  const base: Deps = {
     repo: createStationRepo(fake.db), counters: createMemoryCounterStore(), telegram, rooms, key: KEY,
     webhookSecret: SECRET, now: () => clock.now,
   };
+  const deps = tweak(base);
   const app = new Hono<AppEnv>();
   mount(app, () => deps);
   return { deps, app, rooms, sent, clock, raw: fake.raw };
