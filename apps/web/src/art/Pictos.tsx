@@ -26,13 +26,12 @@ export const Ticket = picto(<><rect x="4" y="11" width="40" height="26" rx="4" /
 export const GhostCaller = picto(<><path d="M12 28 c0-3 2-4 4-4 l3 1 1 5 -3 2 c1 3 3 5 6 6 l2-3 5 1 1 3 c0 2-1 4-3 4 C19 43 12 37 12 28z" /><path d="M5 12 q4-5 8 0 t8 0 t8 0 t8 0 M9 20 q4-5 8 0 t8 0 t8 0" opacity="0.6" /></>);
 export const Gear = picto(<><path fillRule="evenodd" fill="currentColor" d="M24 12a12 12 0 1 0 0 24 12 12 0 1 0 0-24zm0 7a5 5 0 1 1 0 10 5 5 0 1 1 0-10z" />{[0, 45, 90, 135].map((a) => <path key={a} d="M24 3 v8 M24 37 v8" transform={`rotate(${a} 24 24)`} strokeWidth={6} />)}</>);
 export const Speaker = picto(<><path d="M6 18 h8 l11-9 v30 l-11-9 h-8z" /><path d="M32 17 a10 10 0 0 1 0 14 M37 11 a17 17 0 0 1 0 26" /></>);
+/** Two speech bubbles: a small Devanagari "अ" bubble behind a large Latin "A" one. Drawn as paths, so it is the same at 24, 32 and 44 px. */
 export const Language = picto(
   <>
-    <rect x="2" y="8" width="44" height="32" rx="5" />
-    <g stroke="none" fill="currentColor" fontSize="17" fontWeight="700" textAnchor="middle">
-      <text x="10" y="31" lang="hi">अ</text>
-      <text x="24" y="31" lang="ta">அ</text>
-      <text x="38" y="31">A</text>
-    </g>
+    <path d="M22 20 h20 a3 3 0 0 1 3 3 v16 a3 3 0 0 1 -3 3 h-2 l2 4 -8 -4 h-12 a3 3 0 0 1 -3 -3 v-16 a3 3 0 0 1 3 -3z" />
+    <path d="M28 28 h13 M38 28 v10 M38 32 c-2 -2 -8 -1.5 -8 2 c0 3 6 3.5 8 1.5" strokeWidth={2.5} />
+    <path d="M7 5 h19 a3 3 0 0 1 3 3 v14 a3 3 0 0 1 -3 3 h-13 l-6 6 v-6 h0 a3 3 0 0 1 -3 -3 v-14 a3 3 0 0 1 3 -3z" fill="var(--color-plate)" />
+    <path d="M8.5 22.5 l8 -16 l8 16 M11.5 17 h10" strokeWidth={4} />
   </>,
 );

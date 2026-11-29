@@ -111,4 +111,11 @@ describe("Plate, TollTicket, TelegramForm, Stamp, KeenWordmark", () => {
     expect(mark.className).toContain("font-wordmark");
     expect(parseInt(mark.style.fontSize, 10)).toBeGreaterThanOrEqual(28);
   });
+  it("Language is two paths-only speech bubbles (no font glyphs that blur at 24 px)", () => {
+    const { container } = render(<Language size={24} />);
+    const svg = svgOf(container);
+    expect(svg.getAttribute("aria-hidden")).toBe("true");
+    expect(svg.querySelector("text")).toBeNull();
+    expect(svg.querySelectorAll("path").length).toBe(4);
+  });
 });
