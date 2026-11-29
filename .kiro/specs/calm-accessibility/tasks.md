@@ -56,7 +56,7 @@ out, ship Atkinson Next and the two Noto fallbacks only and record the cut in DE
       focus to `main`
     - Files: `apps/web/src/a11y/{announce.ts,Announcer.tsx,SkipLink.tsx}`, tests
     - _Requirements: 4.5, 6.1, 6.2, 6.3_
-  - [ ] 2.4 Focus return and footer clearance
+  - [x] 2.4 Focus return and footer clearance
     - Test first: closing a dialog returns focus to the opener or the main heading;
       `scroll-padding-bottom` equals the footer height
     - Files: `apps/web/src/a11y/focus-return.ts`, `apps/web/src/keen/focus-trap.ts` (extend), tests

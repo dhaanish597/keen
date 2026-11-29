@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type KeyboardEvent } from "react";
 import { useI18n } from "../../i18n/I18nProvider.tsx";
+import { returnFocus } from "../../a11y/focus-return.ts";
 import { trapTab } from "../../keen/focus-trap.ts";
 import { HoldAction } from "../../keen/HoldAction.tsx";
 /**
@@ -14,7 +15,7 @@ export function HangupPrompt({ onDismiss }: Readonly<{ onDismiss: () => void }>)
   useEffect(() => {
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     ref.current?.querySelector<HTMLElement>("[data-keen-primary]")?.focus();
-    return () => opener?.focus();
+    return () => returnFocus(opener);
   }, []);
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
     if (event.key === "Escape") event.preventDefault();

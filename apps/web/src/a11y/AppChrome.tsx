@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { resolveRoute } from "../routes.ts";
 import { useSettings } from "../settings/SettingsProvider.tsx";
 import { Announcer } from "./Announcer.tsx";
+import { useFooterClearance } from "./focus-return.ts";
 import { ScreenTools } from "./ScreenTools.tsx";
 import { SkipLink } from "./SkipLink.tsx";
 /** The séance has its own menu with the same two switches; the consent screen has its own language choice. */
@@ -16,6 +17,7 @@ function showTools(route: ReturnType<typeof resolveRoute>, consented: boolean): 
  */
 export function AppChrome({ children }: Readonly<{ children: ReactNode }>) {
   const { settings } = useSettings();
+  useFooterClearance();
   const route = resolveRoute(window.location.pathname);
   return (
     <>

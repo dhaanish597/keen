@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { returnFocus } from "../a11y/focus-return.ts";
 import { useI18n } from "../i18n/I18nProvider.tsx";
 import { useReducedMotion } from "../hooks/useReducedMotion.ts";
 import { HoldAction, KEEN_ACTION_MIN_PX } from "./HoldAction.tsx";
@@ -25,7 +26,7 @@ function useCardFocus(card: React.RefObject<HTMLElement | null>): void {
   useEffect(() => {
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     card.current?.querySelector<HTMLElement>("[data-keen-primary]")?.focus();
-    return () => opener?.focus();
+    return () => returnFocus(opener);
   }, [card]);
 }
 
