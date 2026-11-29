@@ -39,8 +39,8 @@ commit. This spec comes before scam-engine, which depends on `redact`.
       3.6 strings and on "ninety eight ninety eight seven" (length 5)
     - _Requirements: 3.1, 3.5, 3.6_
 
-- [ ] 3. Typed identifiers
-  - [ ] 3.1 EMAIL and UPI scanner, PAN and IFSC patterns
+- [x] 3. Typed identifiers
+  - [x] 3.1 EMAIL and UPI scanner, PAN and IFSC patterns
     - Test first: `packages/engine/test/redaction/identifiers.test.ts` (`ramesh.k@example.com`,
       `ramesh@okbank`, `a@bank.x` → `[UPI].x`, digit-only UPI local part, `abcde1234f`,
       `ABCD0123456`, `xabcde1234f` unchanged, trailing sentence dot after an email)
