@@ -144,7 +144,7 @@ if time runs out. Task 8 is blocked. Group 10 is optional.
       `apps/worker/.dev.vars.example`, `apps/worker/worker-configuration.d.ts`,
       `.kiro/steering/tech.md`, `apps/worker/test/graveyard/admin-auth.test.ts`
     - _Requirements: 9.1, 9.2_
-  - [ ] 6.4 Graveyard routes
+  - [x] 6.4 Graveyard routes
     - Test first: submit needs a station-role token, 400 on any schema failure or day out of range,
       429 at 1 per session and 5 per day; public list approved only with cache header; admin 401,
       503, 429 at 60/hour; properties P43 (route part, generated bodies) and P44 (interleavings and

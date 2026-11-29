@@ -37,6 +37,14 @@ export const ROUTE_POLICY: readonly RoutePolicy[] = [
   row({ method: "DELETE", path: "/api/guardian/me", auth: "guardian", limits: gate("the guardian key") }),
   row({ method: "GET", path: "/api/seance/status", auth: "guardian", limits: ["seanceStatusPerIpHour"] }),
   row({ method: "POST", path: "/api/sessions", bodyLimit: 2 * KB, limits: ["sessionsPerIpDay"] }),
+  row({ method: "POST", path: "/api/graveyard", auth: "station", bodyLimit: 8 * KB, limits: ["graveyardPerSession", "graveyardPerClientDay"] }),
+  row({
+    method: "GET", path: "/api/graveyard", cache: "public-60",
+    limits: { exempt: "one indexed read of approved tombstones, which hold keys and no caller content, cacheable for 300 s" },
+  }),
+  row({ method: "GET", path: "/api/graveyard/pending", auth: "admin", limits: ["graveyardAdminPerClientHour"] }),
+  row({ method: "POST", path: "/api/graveyard/:id/approve", auth: "admin", limits: ["graveyardAdminPerClientHour"] }),
+  row({ method: "POST", path: "/api/graveyard/:id/reject", auth: "admin", limits: ["graveyardAdminPerClientHour"] }),
   row({ method: "GET", path: "/ws/sessions/:id", auth: "guardian", origin: "ws", limits: gate("the session token") }),
   row({
     method: "POST", path: "/api/telegram/webhook", auth: "telegram", origin: "exempt", bodyLimit: 64 * KB,

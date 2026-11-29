@@ -28,7 +28,7 @@ describe("limits (R3.2)", () => {
   // These routes check an HMAC credential or secret before any counter, D1 or room call.
   const EXEMPT = [
     "DELETE /api/guardian/me", "DELETE /api/stations/me", "DELETE /api/stations/me/guardians/:gid",
-    "GET /api/guardian/live", "GET /api/health", "GET /api/stations/me", "GET /ws/sessions/:id",
+    "GET /api/graveyard", "GET /api/guardian/live", "GET /api/health", "GET /api/stations/me", "GET /ws/sessions/:id",
     "POST /api/telegram/webhook",
   ];
 
@@ -56,12 +56,13 @@ describe("limits (R3.2)", () => {
   });
 
   it("every route that reads a body has a byte limit and the others take none", () => {
-    const withBody = ["/api/analyze", "/api/pair", "/api/sessions", "/api/stations", "/api/telegram/webhook"];
-    for (const p of ROUTE_POLICY) expect(p.bodyLimit > 0).toBe(withBody.includes(p.path));
+    const withBody = ["/api/analyze", "/api/graveyard", "/api/pair", "/api/sessions", "/api/stations", "/api/telegram/webhook"];
+    for (const p of ROUTE_POLICY) expect(p.bodyLimit > 0).toBe(withBody.includes(p.path) && p.method === "POST");
     const limit = (path: string) => ROUTE_POLICY.find((p) => p.path === path)?.bodyLimit;
     expect(limit("/api/analyze")).toBe(16 * 1024);
     for (const path of ["/api/sessions", "/api/stations", "/api/pair"]) expect(limit(path)).toBe(2 * 1024);
     expect(limit("/api/telegram/webhook")).toBe(64 * 1024);
+    expect(limit("/api/graveyard")).toBe(8 * 1024);
   });
 });
 

@@ -38,6 +38,8 @@ const window1 = { lang: "en", window: [{ id: "u1", t: 0, text: "hello there" }] 
 const analyze = async (app: ReturnType<typeof makeApp>, env: Env, sessionId: string, ip = IP): Promise<Sent> =>
   send(app, env, "POST", "/api/analyze", { ip, headers: { authorization: `Bearer ${await station(sessionId)}` }, body: window1 });
 const notRefused = (s: Sent) => s.status !== 429;
+const ADMIN_TOKEN = "matrix-admin-token-0123456789abcdef0123456789abcdef";
+const TOMBSTONE = { family: "bank_kyc", maxStage: 5, trail: [1, 3, 5], explanation: ["explain.signal.payment_demand"], lang: "en", day: "2026-11-29", source: "replay" };
 const CASES: Record<LimitName, () => Promise<void>> = {
   async analyzePerSessionMinute() {
     const app = makeApp(); const env = await envFor();
@@ -104,6 +106,25 @@ const CASES: Record<LimitName, () => Promise<void>> = {
   async seanceStatusPerIpHour() {
     const app = makeApp(); const env = await envFor();
     const next = await admitted(ALL_LIMITS.seanceStatusPerIpHour.limit, () => send(app, env, "GET", "/api/seance/status", { headers: { authorization: "Bearer nope" } }), notRefused);
+    expect(next).toMatchObject({ status: 429, error: RATE_LIMITED });
+  },
+  async graveyardPerSession() {
+    const app = makeApp(); const env = await envFor();
+    const authorization = `Bearer ${await station("Sess_0123456789a")}`;
+    const call = (i: number) => send(app, env, "POST", "/api/graveyard", { ip: `203.0.113.${100 + i}`, headers: { authorization }, body: TOMBSTONE });
+    const next = await admitted(ALL_LIMITS.graveyardPerSession.limit, call, (s) => s.status === 201);
+    expect(next).toMatchObject({ status: 429, error: RATE_LIMITED });
+  },
+  async graveyardPerClientDay() {
+    const app = makeApp(); const env = await envFor();
+    const call = async (i: number) => send(app, env, "POST", "/api/graveyard", { headers: { authorization: `Bearer ${await station(`Sess_graveyard${String(i).padStart(2, "0")}`)}` }, body: TOMBSTONE });
+    const next = await admitted(ALL_LIMITS.graveyardPerClientDay.limit, call, (s) => s.status === 201);
+    expect(next).toMatchObject({ status: 429, error: RATE_LIMITED });
+  },
+  async graveyardAdminPerClientHour() {
+    const app = makeApp(); const env = await envFor({ GRAVEYARD_ADMIN_TOKEN: ADMIN_TOKEN });
+    const call = () => send(app, env, "GET", "/api/graveyard/pending", { headers: { authorization: `Bearer ${ADMIN_TOKEN}` } });
+    const next = await admitted(ALL_LIMITS.graveyardAdminPerClientHour.limit, call, (s) => s.status === 200);
     expect(next).toMatchObject({ status: 429, error: RATE_LIMITED });
   },
 };

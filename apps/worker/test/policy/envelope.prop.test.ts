@@ -15,7 +15,9 @@ describe("P56 · R1.6 R1.7 R7.1-R7.3 every API answer has the headers and a safe
     const res = await app.request(toRequest(sample), undefined, env);
     for (const [name, value] of Object.entries(API_SET)) expect(res.headers.get(name)).toBe(value);
     for (const name of CORS) expect(res.headers.has(name)).toBe(false);
-    expect(res.headers.get("cache-control")).toBe("no-store");
+    // The one public route (the Graveyard list) may be cached when it answers 200 (replay-graveyard 10.1).
+    const publicList = res.status === 200 && new URL(`https://keen.test${sample.path}`).pathname === "/api/graveyard" && sample.method !== "POST";
+    expect(res.headers.get("cache-control")).toBe(publicList ? "public, max-age=300" : "no-store");
     const text = await res.text();
     expect(text).not.toContain(sample.marker);
     for (const [, value] of res.headers) expect(value).not.toContain(sample.marker);
