@@ -78,7 +78,7 @@ out, ship Atkinson Next and the two Noto fallbacks only and record the cut in DE
     - _Requirements: 2.3, 2.4, 10.2, 10.3, 10.4, 10.5, 10.6_
 
 - [ ] 4. Icons and manifest
-  - [ ] 4.1 Icon source and rasteriser
+  - [x] 4.1 Icon source and rasteriser
     - Test first: the script writes four PNGs of the right sizes; the maskable art stays inside the
       80% circle (pixel check); the manifest lists them; `index.html` links the apple-touch icon.
       After the next deploy, the owner checks installability in Chrome DevTools and logs it
