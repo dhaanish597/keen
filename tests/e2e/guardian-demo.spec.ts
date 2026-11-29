@@ -44,7 +44,7 @@ test.describe("demo guardian in a second tab", () => {
     const prompt = page.getByRole("alertdialog", { name: "Please hang up now." });
     await expect(prompt).toBeVisible();
     await expect(page.getByText("Your family asked.")).toBeVisible();
-    await expect(guardian.getByText("Keen showed Demo your message.")).toBeVisible();
+    await expect(guardian.locator("p", { hasText: "Keen showed Demo your message." })).toBeVisible();
     expect(await axeIssues(page), "station with the hang-up prompt").toEqual([]);
     await holdButton(page, /Hold: I hung up/, 1_200);
     await expect(prompt).toBeVisible(); // a short hold does not dismiss it

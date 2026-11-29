@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AppProviders } from "../AppProviders.tsx";
 import { createSettingsStore } from "../settings/settings-store.ts";
 import type { AnnounceState } from "./announce.ts";
-import { Announcer, useAnnounceState } from "./Announcer.tsx";
+import { Announcer, useAnnounceMessages, useAnnounceState, type Message } from "./Announcer.tsx";
 const base: AnnounceState = { stage: 0, cutIn: "", familyAlerted: false, familyJoined: 0, degraded: false, connection: "online", progress: null, result: null };
 function Screen(props: Readonly<{ state: AnnounceState }>) {
   useAnnounceState(props.state);
@@ -47,5 +47,49 @@ describe("Announcer", () => {
     view.rerender(ui({ ...base, stage: 3, familyAlerted: true }));
     expect(region().textContent).toBe("Told to keep it secret Your family has been alerted.");
     expect(screen.getAllByRole("status")).toHaveLength(1);
+  });
+});
+
+function Messages(props: Readonly<{ messages: readonly (Message | null)[] }>) {
+  useAnnounceMessages(props.messages);
+  return <p>screen</p>;
+}
+const withMessages = (messages: readonly (Message | null)[]) => (
+  <AppProviders store={createSettingsStore(window.localStorage)}><Announcer /><Messages messages={messages} /></AppProviders>
+);
+const stageMessage = (n: number, quiet = false): Message => ({
+  id: `stage:${n}`, quiet, say: (t) => t("station.meter.summary", { n, label: t(`stage.${n}.plain`) }),
+});
+describe("useAnnounceMessages (one call per screen)", () => {
+  it("says nothing on the first render, then each changed slot once, with the text the screen builds", () => {
+    const view = render(withMessages([stageMessage(1), null]));
+    expect(region().textContent).toBe("");
+    view.rerender(withMessages([stageMessage(2), null]));
+    expect(region().textContent).toBe("Step 2 of 5: Making accusations");
+    act(() => { vi.advanceTimersByTime(1_001); });
+    view.rerender(withMessages([stageMessage(2), null]));
+    expect(region().textContent).toBe("");
+  });
+  it("puts changes in several slots into one write, in slot order, and announces a slot again after it was empty", () => {
+    const view = render(withMessages([stageMessage(1), null]));
+    const alerted: Message = { id: "alerted", say: (t) => t("station.family.alerted") };
+    view.rerender(withMessages([stageMessage(2), alerted]));
+    expect(region().textContent).toBe("Step 2 of 5: Making accusations Your family has been alerted.");
+    act(() => { vi.advanceTimersByTime(1_001); });
+    view.rerender(withMessages([stageMessage(2), null]));
+    expect(region().textContent).toBe("");
+    view.rerender(withMessages([stageMessage(2), alerted]));
+    expect(region().textContent).toBe("Your family has been alerted.");
+  });
+  it("keeps a quiet slot silent and does not say it later", () => {
+    const view = render(withMessages([stageMessage(4)]));
+    view.rerender(withMessages([stageMessage(5, true)]));
+    expect(region().textContent).toBe("");
+    view.rerender(withMessages([stageMessage(5)]));
+    expect(region().textContent).toBe("");
+  });
+  it("never adds a second live region", () => {
+    render(withMessages([stageMessage(1)]));
+    expect(document.querySelectorAll('[aria-live], [role="status"]')).toHaveLength(1);
   });
 });

@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { Announcer } from "../a11y/Announcer.tsx";
 import { I18nProvider } from "../i18n/I18nProvider.tsx";
 import LabPage from "./LabPage.tsx";
 afterEach(() => {
@@ -22,7 +23,7 @@ function fetchOf(...handlers: Handler[]) {
   return { fn, fetchFn: fn as unknown as typeof fetch };
 }
 const view = (fetchFn: typeof fetch, lang: "en" | "hi" | "ta" = "en") =>
-  render(<I18nProvider lang={lang} showPending><LabPage fetchFn={fetchFn} /></I18nProvider>);
+  render(<I18nProvider lang={lang} showPending><Announcer /><LabPage fetchFn={fetchFn} /></I18nProvider>);
 describe("/lab (ops-hardening 11.2, 11.3, 11.5)", () => {
   it("fetches once on mount and shows the numbers in a table with a caption and header scopes", async () => {
     const { fn, fetchFn } = fetchOf(() => reply(body()));
@@ -87,7 +88,19 @@ describe("/lab (ops-hardening 11.2, 11.3, 11.5)", () => {
   });
   it("says it is loading before the first answer", () => {
     view((() => new Promise<Response>(() => undefined)) as unknown as typeof fetch);
-    expect(screen.getByRole("status").textContent).toBe("Loading…");
+    expect(screen.getByText("Loading…").getAttribute("role")).toBeNull();
+    expect(document.querySelectorAll('[aria-live], [role="status"], [role="log"]')).toHaveLength(1);
+  });
+  it("says Loading… once when Refresh starts a new load, through the one Announcer", async () => {
+    let release: (r: Response) => void = () => undefined;
+    const { fetchFn } = fetchOf(() => reply(body()), () => new Promise<Response>((resolve) => { release = resolve; }));
+    view(fetchFn);
+    await screen.findByRole("table");
+    const announced = () => (document.querySelector("[data-announcer]") as HTMLElement).textContent;
+    expect(announced()).toBe("");
+    fireEvent.click(screen.getByRole("button", { name: "Refresh" }));
+    expect(announced()).toBe("Loading…");
+    await act(async () => { release(reply(body())); });
   });
   it("shows a calm message on 429, with Refresh still available", async () => {
     const { fetchFn } = fetchOf(() => reply({ ok: false, error: "x" }, 429), () => reply(body()));
@@ -110,7 +123,8 @@ describe("/lab (ops-hardening 11.2, 11.3, 11.5)", () => {
   it("shows a calm message instead of a table of zeros when nothing happened in the window", async () => {
     const empty = body({ providers: { groq: idle, workers_ai: idle, lexicon: idle }, degradedResponses: 0, totalResponses: 0 });
     view(fetchOf(() => reply(empty)).fetchFn);
-    expect((await screen.findByText("Nothing has been asked of the helpers in the last 24 hours.")).getAttribute("role")).toBe("status");
+    expect((await screen.findByText("Nothing has been asked of the helpers in the last 24 hours.", { selector: "p" })).getAttribute("role")).toBeNull();
+    expect((document.querySelector("[data-announcer]") as HTMLElement).textContent).toBe("Nothing has been asked of the helpers in the last 24 hours.");
     expect(screen.queryByRole("table")).toBeNull();
     expect(screen.getByRole("button", { name: "Refresh" })).toBeDefined();
   });

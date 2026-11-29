@@ -1,6 +1,7 @@
 // The guardian's live view of one call (seance-view). It wires `useSeance` and the guardian keen to
 // the screens; every decision is in the cores they call.
 import { useEffect, useState } from "react";
+import { useAnnounceMessages } from "../../a11y/Announcer.tsx";
 import { useSettings } from "../../settings/SettingsProvider.tsx";
 import { clearGuardian, listGuardians } from "../../switchboard/guardian-store.ts";
 import { useI18n } from "../../i18n/I18nProvider.tsx";
@@ -15,6 +16,7 @@ import { SeanceFrame } from "./SeanceFrame.tsx";
 import { SeanceMenu } from "./SeanceMenu.tsx";
 import { SeanceEnded } from "./SeanceStates.tsx";
 import { SeanceMeter } from "./SeanceMeter.tsx";
+import { seanceMessages, updateTime } from "./seance-announce.ts";
 import { Switchboard } from "./Switchboard.tsx";
 import { TaarBanner } from "./TaarBanner.tsx";
 import { Transcript } from "./Transcript.tsx";
@@ -32,10 +34,10 @@ function ConnectionNote(props: Readonly<{ state: SeanceState }>) {
   const { t, lang } = useI18n();
   const { conn, lastUpdateAt } = props.state;
   if (conn === "open") return null;
-  if (lastUpdateAt === null && conn === "connecting") return <p role="status" className="text-lg">{t("seance.conn.connecting")}</p>;
-  const time = lastUpdateAt === null ? "–" : new Date(lastUpdateAt).toLocaleTimeString(lang);
+  if (lastUpdateAt === null && conn === "connecting") return <p className="text-lg">{t("seance.conn.connecting")}</p>;
+  const time = updateTime(lastUpdateAt, lang);
   const [before = "", after = ""] = t("seance.conn.reconnecting", { time: SENTINEL }).split(SENTINEL);
-  return <p role="status" className="text-lg">{before}<span className="font-mono">{time}</span>{after}</p>;
+  return <p className="text-lg">{before}<span className="font-mono">{time}</span>{after}</p>;
 }
 type Ids = ReturnType<typeof tokenIds>;
 /** 4003: this guardian was unpaired, so the browser forgets the key for that station (R9.4). */
@@ -63,13 +65,14 @@ function SeanceHeader(props: Readonly<{ state: SeanceState }>) {
 }
 export function SeancePage(props: SeancePageProps) {
   const { settings } = useSettings();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const reduced = useReducedMotion();
   const keen = useSeanceKeen({ sessionId: props.sessionId, sound: settings.sound });
   const seance = useSeance({ sessionId: props.sessionId, token: props.token, onKeen: keen.trigger, ...props.seanceOptions });
   const { state } = seance;
   const [ids] = useState(() => tokenIds(props.token ?? loadToken(window.sessionStorage, props.sessionId, Date.now())));
   useForgetUnpaired(state, ids);
+  useAnnounceMessages(seanceMessages(state, seance.availability, lang));
   if (state.end !== null) return <SeanceEnded end={state.end} />;
   const nickname = state.nickname ?? "";
   const atmosphere = atmosphereFor(state.displayedStage, { calm: settings.calm, reducedMotion: reduced });
@@ -77,7 +80,7 @@ export function SeancePage(props: SeancePageProps) {
     <SeanceFrame backdrop={<Atmosphere atmosphere={atmosphere} />}>
       <SeanceHeader state={state} />
       <TaarBanner taar={state.taar} nickname={state.nickname} onRendered={seance.bannerRendered} />
-      <HangupButton nickname={nickname} status={state.hangup.status} availability={seance.availability} onPress={seance.pressHangup} announce={!keen.state.open} />
+      <HangupButton nickname={nickname} status={state.hangup.status} availability={seance.availability} onPress={seance.pressHangup} />
       <SeanceMeter stage={state.displayedStage} />
       <RiskPanel risk={state.risk} explanation={state.explanation} />
       <Switchboard jacks={state.jacks} ring={atmosphere.ringJacks} still={settings.calm || reduced} />

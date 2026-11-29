@@ -1,0 +1,39 @@
+// What the station says through the screen's one polite region (calm-accessibility R6.1, R6.2).
+// The words are the visible text's keys: the meter's summary, the family line, and the notes under it.
+import type { Stage } from "@keen/engine";
+import type { Message } from "../../a11y/Announcer.tsx";
+import type { Params, TFunction } from "../../i18n/t.ts";
+import type { StationViewState } from "../station-controller.ts";
+import type { StationView } from "../runtime.ts";
+/** The meter's line: the plain label, with "Step n of 5" once a stage is reached. */
+export function stageSummary(t: TFunction, stage: Stage): string {
+  const label = t(`stage.${stage}.plain`);
+  return stage === 0 ? label : t("station.meter.summary", { n: stage, label });
+}
+export type NoteSpec = Readonly<{ key: string; params?: Params }>;
+/** The notes under the meter, one slot each, null when there is nothing to say. */
+export function noteSpecs(listening: StationViewState): readonly (NoteSpec | null)[] {
+  return [
+    listening.micDenied ? { key: "station.mic.denied" } : null,
+    listening.speechSupported ? null : { key: "station.speech.unsupported" },
+    listening.fatalError ? { key: "station.fatal", params: { code: listening.fatalError } } : null,
+    listening.speechNoteKey ? { key: listening.speechNoteKey } : null,
+    listening.offlineSpeech ? { key: "station.offline.speech" } : null,
+    listening.wakeLock === "failed" || listening.wakeLock === "unsupported" ? { key: "station.wakelock.failed" } : null,
+  ];
+}
+const noteMessage = (spec: NoteSpec | null, quiet: boolean): Message | null =>
+  spec === null ? null : { id: `note:${spec.key}:${JSON.stringify(spec.params ?? {})}`, quiet, say: (t) => t(spec.key, spec.params) };
+/**
+ * Slots, in order: stage, the family line the runtime raised, then the notes. While the keen card is
+ * open the card speaks through its role, so the stage and the notes it hides are quiet.
+ */
+export function stationMessages(listening: StationViewState, view: StationView, keenOpen: boolean): readonly (Message | null)[] {
+  const stage = view.station.displayedStage;
+  const announce = view.announce;
+  return [
+    { id: `stage:${stage}`, quiet: keenOpen, say: (t) => stageSummary(t, stage) },
+    announce === null ? null : { id: `family:${announce}`, say: (t) => t(announce) },
+    ...noteSpecs(listening).map((spec) => noteMessage(spec, keenOpen)),
+  ];
+}

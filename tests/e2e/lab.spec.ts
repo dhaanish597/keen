@@ -61,7 +61,7 @@ for (const calm of [false, true]) {
       await expect(page.getByRole("alert")).toHaveText("The numbers could not be loaded. Please try again.");
       expect(await axeIssues(page), "failure").toEqual([]);
       await page.getByRole("button", { name: "Refresh" }).click();
-      await expect(page.getByText("Nothing has been asked of the helpers in the last 24 hours.")).toBeVisible();
+      await expect(page.locator("main").getByText("Nothing has been asked of the helpers in the last 24 hours.")).toBeVisible();
       await expect(page.getByRole("table")).toHaveCount(0);
       expect(await axeIssues(page), "empty").toEqual([]);
       await page.getByRole("button", { name: "Refresh" }).click();
@@ -106,7 +106,7 @@ test.describe("against the real local Worker", () => {
     const answer = page.waitForResponse((r) => new URL(r.url()).pathname === "/api/lab");
     await page.goto("/lab");
     expect((await answer).status()).toBe(200);
-    await expect(page.getByRole("table").or(page.getByText("Nothing has been asked of the helpers in the last 24 hours."))).toBeVisible();
+    await expect(page.getByRole("table").or(page.locator("main").getByText("Nothing has been asked of the helpers in the last 24 hours."))).toBeVisible();
     await noBrokenNumbers(page);
     expect(await axeIssues(page), "real data").toEqual([]);
   });

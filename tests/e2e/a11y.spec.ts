@@ -13,8 +13,6 @@ import { CALLER, mockService, prepareDevice, say } from "./support/station";
 import { answerAnalyzeLexiconOnly, keepHttpOnLocalhost, seedScopes } from "./support/server";
 import { overflowCulprits, overflowX, runningAnimations, smallTargets, zoomText } from "./support/targets";
 const MODES = [["night", false], ["day", true]] as const;
-/** Polite regions that a screen still owns besides the Announcer (a11y audit finding M1). */
-const LEGACY_REGIONS: Readonly<Record<string, number>> = { station: 2, seance: 2, lab: 1 };
 test.describe("key routes: axe, targets, live region, mode, contrast pairs and CSP", () => {
   for (const route of KEY_ROUTES) {
     for (const [mode, calm] of MODES) {
@@ -31,11 +29,11 @@ test.describe("key routes: axe, targets, live region, mode, contrast pairs and C
         const regions = await politeRegions(page);
         const announcers = regions.filter((r) => r.announcer);
         expect.soft(announcers, "the one Announcer region, mounted at load").toHaveLength(1);
-        expect.soft(announcers[0]?.text ?? "", "and empty at first").toBe("");
-        // R6.1 wants no other polite region. These screens still carry their own (audit finding M1); the count
-        // is pinned so a new one cannot slip in, and goes to zero when they move to the Announcer.
+        // Empty at mount (Announcer.test.tsx). A page that loads data (/lab) may announce it, and the region clears after 1 s.
+        await expect.soft(page.locator("[data-announcer]"), "and empty once its first words have cleared").toHaveText("", { timeout: 3_000 });
+        // R6.1: the Announcer is the only polite region on a route.
         const others = regions.filter((r) => !r.announcer);
-        expect.soft(others.length, `other polite regions: ${describeRegions(others)}`).toBe(LEGACY_REGIONS[route.name] ?? 0);
+        expect.soft(others.length, `other polite regions: ${describeRegions(others)}`).toBe(0);
         expect.soft(await page.locator("html").getAttribute("data-mode")).toBe(calm ? "day" : "night");
         expect.soft(await page.locator("html").getAttribute("lang")).toBe("en");
         expect.soft(await page.locator("[tabindex]").evaluateAll((els) => els.filter((e) => Number(e.getAttribute("tabindex")) > 0).length), "no positive tabindex").toBe(0);

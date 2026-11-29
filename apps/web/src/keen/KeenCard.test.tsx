@@ -188,17 +188,18 @@ describe("KeenCard closing (R3)", () => {
     advance(5_000);
     expect(onClose).not.toHaveBeenCalled();
   });
-  it("shows progress as text and a fill, and announces the hint once", () => {
+  it("shows progress as text and a fill; the hint is plain text, not a live region (R6.4)", () => {
     render(ui(card()));
-    const status = screen.getByRole("status");
-    expect(status.textContent).toBe("");
+    expect(screen.queryByText("Keep holding")).toBeNull();
     fireEvent.pointerDown(action());
     advance(1_000);
-    expect(status.textContent).toBe("Keep holding");
+    const hint = screen.getByText("Keep holding");
+    expect(hint.getAttribute("role")).toBeNull();
+    expect(hint.getAttribute("aria-live")).toBeNull();
     expect(screen.getByText("50%")).toBeDefined();
     expect(screen.getByTestId("keen-hold-fill").style.width).toBe("50%");
     advance(500);
-    expect(status.textContent).toBe("Keep holding");
+    expect(screen.getByText("Keep holding")).toBe(hint);
   });
 });
 
@@ -261,8 +262,9 @@ describe("KeenCard séance options (seance-view R7.4, D52)", () => {
     render(ui(card({ action: { ...press, disabled: true } })));
     expect(dialog().textContent).toContain("Hang up now");
   });
-  it("announces a change of the second line politely", () => {
+  it("has no live region inside it: the alertdialog role announces the card (R6.1, R6.4)", () => {
     render(ui(card()));
-    expect(document.getElementById(dialog().getAttribute("aria-describedby")?.split(" ")[1] ?? "")?.getAttribute("aria-live")).toBe("polite");
+    expect(dialog().querySelectorAll('[aria-live], [role="status"], [role="log"], [role="alert"]')).toHaveLength(0);
+    expect(document.getElementById(dialog().getAttribute("aria-describedby")?.split(" ")[1] ?? "")?.getAttribute("aria-live")).toBeNull();
   });
 });

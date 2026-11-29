@@ -1,6 +1,7 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { Stage } from "@keen/engine";
+import { Announcer } from "../../a11y/Announcer.tsx";
 import { AppProviders } from "../../AppProviders.tsx";
 import { createSettingsStore } from "../../settings/settings-store.ts";
 import { INITIAL_STATION, type StationState } from "../core/station-step.ts";
@@ -21,9 +22,13 @@ function show(props: Partial<StationScreenProps> = {}, settings: { calm?: boolea
     listening: { ...INITIAL_STATE, phase: "listening", localOnly: false } satisfies StationViewState,
     view: view(), hasSecret: false, onStart: vi.fn(), onStop: vi.fn(), onDismissHangup: vi.fn(), onCloseKeen: vi.fn(), ...props,
   };
-  return { ...render(<AppProviders store={store}><StationScreen {...all} /></AppProviders>), props: all };
+  const ui = (p: StationScreenProps) => <AppProviders store={store}><Announcer /><StationScreen {...p} /></AppProviders>;
+  const result = render(ui(all));
+  return { ...result, props: all, update: (next: Partial<StationScreenProps>) => result.rerender(ui({ ...all, ...next })) };
 }
-afterEach(cleanup);
+const announcer = () => document.querySelector("[data-announcer]") as HTMLElement;
+beforeEach(() => { vi.useFakeTimers(); });
+afterEach(() => { cleanup(); vi.useRealTimers(); });
 const stage = (n: Stage) => view({ displayedStage: n });
 describe("replay link", () => {
   it("offers a small link to /replay while the station is idle, and not during a call", () => {
@@ -48,15 +53,39 @@ describe("meter (R7.1)", () => {
       expect(document.body.textContent).not.toMatch(/Wail|Possession|banshee|keening/i);
     },
   );
-  it("announces each change once in a polite live region", () => {
-    const { rerender, props } = show({ view: stage(1) });
-    const region = screen.getByTestId("meter-live");
-    expect(region.getAttribute("aria-live")).toBe("polite");
-    expect(region.textContent).toContain("Step 1 of 5");
-    const store = createSettingsStore(memory());
-    rerender(<AppProviders store={store}><StationScreen {...props} view={stage(2)} /></AppProviders>);
+  it("shows the summary as plain text; the one Announcer says each change once (R6.1, R6.2)", () => {
+    const { update } = show({ view: stage(1) });
+    expect(screen.getByTestId("meter-live").textContent).toContain("Step 1 of 5");
+    expect(screen.getByTestId("meter-live").getAttribute("aria-live")).toBeNull();
+    expect(announcer().textContent).toBe("");
+    update({ view: stage(2) });
     expect(screen.getByTestId("meter-live").textContent).toContain("Step 2 of 5");
-    expect(screen.getAllByTestId("meter-live")).toHaveLength(1);
+    expect(announcer().textContent).toBe("Step 2 of 5: Making accusations");
+    update({ view: stage(2) });
+    expect(announcer().textContent).toBe("Step 2 of 5: Making accusations");
+    act(() => { vi.advanceTimersByTime(1_001); });
+    expect(announcer().textContent).toBe("");
+    expect(document.querySelectorAll('[aria-live], [role="status"], [role="log"]')).toHaveLength(1);
+  });
+  it("says the family line the runtime raised once, with the same text as the screen", () => {
+    const { update } = show({ view: stage(3) });
+    update({ view: view({ displayedStage: 3, notified: true, cutIn: { status: "shown", waitUntil: null, line: "cutin.alerted" } }, { announce: "station.family.alerted" }) });
+    expect(announcer().textContent).toBe("Your family has been alerted.");
+    expect(within(screen.getByTestId("family-note")).getByText("Your family has been alerted.")).toBeDefined();
+  });
+  it("says a note once when it appears, and the note itself is plain text", () => {
+    const { update, props } = show({ view: stage(0) });
+    update({ listening: { ...props.listening, micDenied: true } });
+    expect(announcer().textContent).toBe("The microphone is not allowed. Open this site's settings in the browser, allow the microphone, then press Start listening.");
+    expect(screen.getByText(announcer().textContent as string, { selector: "p" }).getAttribute("role")).toBeNull();
+  });
+  it("does not speak the stage through the polite region when the keen card opens (R6.4)", () => {
+    const { update } = show({ view: stage(4) });
+    update({ view: view({ displayedStage: 5, keen: { fired: true, closed: false } }) });
+    expect(screen.getByRole("alertdialog")).toBeDefined();
+    expect(announcer().textContent).toBe("");
+    update({ view: view({ displayedStage: 5, keen: { fired: true, closed: true } }) });
+    expect(announcer().textContent).toBe("");
   });
   it("draws five lamps and lights as many as the stage, without colour alone", () => {
     show({ view: stage(3) });

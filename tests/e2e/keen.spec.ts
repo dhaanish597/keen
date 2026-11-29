@@ -130,7 +130,7 @@ test.describe("the station's mourning card at stage 5", () => {
     await pointerHold(page, 2_100);
     await expect(card(page)).toHaveCount(0);
   });
-  test("while held, progress shows as text and the hint is announced", async ({ page }) => {
+  test("while held, progress and the hint show as text, with no live region in the dialog (R6.4)", async ({ page }) => {
     await openKeenCard(page);
     await freezeClock(page);
     const box = await action(page).boundingBox();
@@ -138,7 +138,8 @@ test.describe("the station's mourning card at stage 5", () => {
     await page.mouse.down();
     await page.clock.runFor(1_000);
     await expect(action(page)).toContainText("50%");
-    await expect(card(page).getByRole("status")).toHaveText("Keep holding");
+    await expect(card(page).getByText("Keep holding")).toBeVisible();
+    await expect(card(page).locator('[aria-live], [role="status"], [role="log"]')).toHaveCount(0);
     await page.mouse.up();
   });
   test("after it closes the station keeps the stage-5 label, and the keen does not return in the same call", async ({ page }) => {
@@ -206,7 +207,7 @@ test.describe("the keen on the real Worker: station, and the séance card in a s
 
     await sceance.getByRole("button", { name: "Hang up now" }).click();
     await expect(card(page).getByRole("heading", { level: 2, name: "Please hang up now." })).toBeVisible();
-    await expect(sceance.getByText("Keen showed Demo your message.")).toBeVisible();
+    await expect(sceance.locator("p", { hasText: "Keen showed Demo your message." })).toBeVisible();
 
     await holdButton(guardian, /Hold to close if this is a false alarm/, 1_000);
     await expect(sceance).toBeVisible(); // a short hold does not close it

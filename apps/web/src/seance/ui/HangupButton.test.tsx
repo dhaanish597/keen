@@ -36,25 +36,20 @@ describe("HangupButton (seance-view R7.1 to R7.5)", () => {
     fireEvent.click(button());
     expect(onPress).not.toHaveBeenCalled();
   });
-  it("says sent, then seen, then unconfirmed, using the nickname, in one polite status region", () => {
+  it("writes sent, then seen, then unconfirmed under the button, using the nickname, as plain text", () => {
     const { rerender } = show({ status: "sent", availability: "wait" });
-    const region = screen.getByRole("status");
-    expect(region.getAttribute("aria-live")).toBe("polite");
-    expect(region.textContent).toBe("Sent. Keen is asking Amma to hang up.");
+    const note = screen.getByText("Sent. Keen is asking Amma to hang up.");
+    expect(note.getAttribute("role")).toBeNull();
+    expect(note.getAttribute("aria-live")).toBeNull();
     const next = (status: HangupButtonProps["status"]) => rerender(<I18nProvider lang="en" showPending><HangupButton {...props({ status, availability: "wait" })} /></I18nProvider>);
     next("seen");
-    expect(region.textContent).toBe("Keen showed Amma your message.");
+    expect(screen.getByText("Keen showed Amma your message.")).toBeDefined();
     next("unconfirmed");
-    expect(region.textContent).toMatch(/has not heard back from the station yet/);
-    expect(screen.getAllByRole("status")).toHaveLength(1);
+    expect(document.body.textContent).toMatch(/has not heard back from the station yet/);
+    expect(document.querySelectorAll('[aria-live], [role="status"]')).toHaveLength(0);
   });
   it("never says the call ended or that anyone hung up", () => {
     show({ status: "seen", availability: "wait" });
     expect(document.body.textContent).not.toMatch(/hung up|call ended|disconnected/i);
-  });
-  it("stays silent for screen readers when told the keen card announces the same status", () => {
-    show({ status: "sent", availability: "wait", announce: false });
-    expect(screen.queryByRole("status")).toBeNull();
-    expect(screen.getByText("Sent. Keen is asking Amma to hang up.")).toBeDefined();
   });
 });

@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { Announcer } from "../../a11y/Announcer.tsx";
 import { AppProviders } from "../../AppProviders.tsx";
 import { createSettingsStore } from "../../settings/settings-store.ts";
 import { FakeWebSocket } from "../../switchboard/fake-websocket.ts";
@@ -21,11 +22,13 @@ function mount() {
   const store = createSettingsStore(window.localStorage);
   const utils = render(
     <AppProviders store={store}>
+      <Announcer />
       <SeancePage sessionId={SID} token="v2.g.fake.token" seanceOptions={{ WebSocketCtor: FakeWebSocket as unknown as typeof WebSocket, fetchFn: vi.fn() as unknown as typeof fetch }} />
     </AppProviders>,
   );
   return { ...utils, store };
 }
+const announcer = () => document.querySelector("[data-announcer]") as HTMLElement;
 const receive = (message: unknown) => act(() => { ws().receive(message); });
 beforeEach(() => {
   vi.useFakeTimers({ now: T0 });
@@ -51,6 +54,28 @@ describe("SeancePage (seance-view R4 to R7, R10.3)", () => {
     expect(screen.getByText("Numbers are hidden. Everything here is deleted when the call ends.")).toBeDefined();
     expect(screen.getByRole("contentinfo")).toBeDefined();
   });
+  it("has one polite live region, the Announcer, and says each stage change once (R6.1, R6.2)", () => {
+    mount();
+    act(() => { ws().open(); });
+    receive(snapshot({ verdict: verdict(1, 20) }));
+    expect(document.querySelectorAll('[aria-live], [role="status"], [role="log"]')).toHaveLength(1);
+    expect(announcer().textContent).toBe("Stage 1 of 5: Claiming to be an official");
+    act(() => { vi.advanceTimersByTime(1_001); });
+    expect(announcer().textContent).toBe("");
+    receive({ type: "verdict", id: "v2", at: 1, verdict: verdict(2, 40) });
+    expect(announcer().textContent).toBe("Stage 2 of 5: Making accusations");
+    receive({ type: "verdict", id: "v2b", at: 2, verdict: verdict(2, 41) });
+    act(() => { vi.advanceTimersByTime(1_001); });
+    expect(announcer().textContent).toBe("");
+  });
+  it("says the Hang up now status once when it changes, and the note itself is plain text", () => {
+    mount();
+    act(() => { ws().open(); });
+    receive(snapshot());
+    fireEvent.click(screen.getByRole("button", { name: "Hang up now" }));
+    expect(announcer().textContent).toBe("Sent. Keen is asking Amma to hang up.");
+    expect(screen.getByText("Sent. Keen is asking Amma to hang up.", { selector: "p:not([data-announcer])" }).getAttribute("role")).toBeNull();
+  });
   it("labels a demo call as practice", () => {
     mount();
     act(() => { ws().open(); });
@@ -73,16 +98,27 @@ describe("SeancePage (seance-view R4 to R7, R10.3)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Hang up now" }));
     const requests = ws().sent.filter((m) => m.includes("hangup_request"));
     expect(requests).toHaveLength(1);
-    expect(screen.getByText("Sent. Keen is asking Amma to hang up.")).toBeDefined();
+    expect(screen.getByText("Sent. Keen is asking Amma to hang up.", { selector: "p" })).toBeDefined();
     receive({ type: "ack", ref: (JSON.parse(requests[0] as string) as { id: string }).id });
-    expect(screen.getByText("Keen showed Amma your message.")).toBeDefined();
+    expect(screen.getByText("Keen showed Amma your message.", { selector: "p" })).toBeDefined();
+    expect(announcer().textContent).toBe("Keen showed Amma your message.");
+  });
+  it("says the reconnecting note once, with the Hang up now note it brings, through the Announcer", () => {
+    mount();
+    expect(announcer().textContent).toBe("");
+    act(() => { ws().open(); });
+    receive(snapshot());
+    act(() => { vi.advanceTimersByTime(1_001); });
+    act(() => ws().drop(1006));
+    expect(announcer().textContent).toMatch(/^Not connected right now, so this cannot be sent\. Reconnecting\. Last update .*\.$/);
+    expect(screen.getByText(/Reconnecting\. Last update/, { selector: "p" }).getAttribute("role")).toBeNull();
   });
   it("keeps the last state and shows the reconnecting note with the last update time", () => {
     mount();
     act(() => { ws().open(); });
     receive(snapshot({ utterances: [{ type: "utterance", id: "u1", t: 1, text: "hello there" }] }));
     act(() => ws().drop(1006));
-    expect(screen.getByText(/Reconnecting\. Last update/)).toBeDefined();
+    expect(screen.getByText(/Reconnecting\. Last update/, { selector: "p" })).toBeDefined();
     expect(screen.getByText("hello there")).toBeDefined();
     expect(screen.getByRole("button", { name: "Hang up now" }).getAttribute("aria-disabled")).toBe("true");
   });
@@ -97,7 +133,8 @@ describe("SeancePage (seance-view R4 to R7, R10.3)", () => {
     fireEvent.click(within(card).getByRole("button", { name: "Hang up now" }));
     expect(ws().sent.filter((m) => m.includes("hangup_request"))).toHaveLength(1);
     expect(within(card).getByText("Sent. Keen is asking Amma to hang up.")).toBeDefined();
-    expect(screen.getAllByRole("status").filter((el) => el.textContent?.includes("Sent. Keen is asking"))).toHaveLength(0);
+    expect(card.querySelectorAll('[aria-live], [role="status"], [role="log"]')).toHaveLength(0);
+    expect(announcer().textContent, "the card repeats nothing: only the stage change was spoken").toBe("Stage 5 of 5: Asking for money or codes");
   });
   it("the keen card closes only after the 2 s hold, and never by itself", () => {
     mount();

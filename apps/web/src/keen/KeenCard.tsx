@@ -56,7 +56,7 @@ function CardText(props: Pick<KeenCardProps, "headlineKey" | "lineKeys" | "param
       </h2>
       {secondaryLabelKey ? <p className="text-[22px] text-graphite">{t(secondaryLabelKey)}</p> : null}
       <p id={`${id}-l1`} className="text-[28px] leading-snug">{t(lineKeys[0], params)}</p>
-      <p id={`${id}-l2`} aria-live="polite" className="text-[28px] leading-snug">{t(lineKeys[1], params)}</p>
+      <p id={`${id}-l2`} className="text-[28px] leading-snug">{t(lineKeys[1], params)}</p>
     </div>
   );
 }

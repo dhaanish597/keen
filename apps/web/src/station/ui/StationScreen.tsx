@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useAnnounceMessages } from "../../a11y/Announcer.tsx";
 import { keenCardOpen } from "../../keen/keen-flags.ts";
 import { StationKeen } from "../../keen/StationKeen.tsx";
 import { useI18n } from "../../i18n/I18nProvider.tsx";
@@ -10,6 +11,7 @@ import { Meter } from "./Meter.tsx";
 import { RiteCard } from "./RiteCard.tsx";
 import { isPressure } from "./escalation.ts";
 import { StationFrame } from "./StationFrame.tsx";
+import { noteSpecs, stationMessages } from "./station-announce.ts";
 export type StationScreenProps = Readonly<{
   listening: StationViewState;
   view: StationView;
@@ -24,17 +26,10 @@ export type StationScreenProps = Readonly<{
   /** Shown under the controls: the offer to bury a script once a call is over. */
   extra?: ReactNode;
 }>;
+/** Plain text: the screen's Announcer says each note once when it appears. */
 function Notes({ listening }: Readonly<{ listening: StationViewState }>) {
   const { t } = useI18n();
-  const notes: (string | null)[] = [
-    listening.micDenied ? t("station.mic.denied") : null,
-    listening.speechSupported ? null : t("station.speech.unsupported"),
-    listening.fatalError ? t("station.fatal", { code: listening.fatalError }) : null,
-    listening.speechNoteKey ? t(listening.speechNoteKey) : null,
-    listening.offlineSpeech ? t("station.offline.speech") : null,
-    listening.wakeLock === "failed" || listening.wakeLock === "unsupported" ? t("station.wakelock.failed") : null,
-  ];
-  return <>{notes.flatMap((note) => (note === null ? [] : [<p key={note} role="status">{note}</p>]))}</>;
+  return <>{noteSpecs(listening).flatMap((spec) => (spec === null ? [] : [<p key={spec.key}>{t(spec.key, spec.params)}</p>]))}</>;
 }
 function FamilyNotes({ view }: Readonly<{ view: StationView }>) {
   const { t } = useI18n();
@@ -116,6 +111,7 @@ export function StationScreen(props: StationScreenProps) {
   const { view } = props;
   const { station } = view;
   const keenOpen = keenCardOpen(station.keen);
+  useAnnounceMessages(stationMessages(props.listening, view, keenOpen));
   return (
     <StationFrame footer={!keenOpen} stage={station.keen.fired ? 5 : station.displayedStage}>
       {keenOpen ? (
@@ -129,9 +125,6 @@ export function StationScreen(props: StationScreenProps) {
           {station.hangupPrompt ? <HangupPrompt onDismiss={props.onDismissHangup} /> : null}
         </>
       )}
-      <p data-testid="announce" aria-live="polite" className="sr-only">
-        {view.announce ? t(view.announce) : ""}
-      </p>
     </StationFrame>
   );
 }

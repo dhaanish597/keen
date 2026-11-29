@@ -27,18 +27,11 @@ describe("SeanceMeter (seance-view R4.1)", () => {
   it("says nothing worrying has been heard at stage 0", () => {
     render(wrap(0));
     expect(screen.getByText("Nothing worrying heard yet.")).toBeDefined();
-    expect(screen.getByRole("status").textContent).toBe("");
+    expect(document.querySelectorAll('[aria-live], [role="status"]')).toHaveLength(0);
   });
-  it("announces each stage change once in a polite live region", () => {
-    const { rerender } = render(wrap(1));
-    const region = screen.getByRole("status");
-    expect(region.getAttribute("aria-live")).toBe("polite");
-    expect(region.textContent).toBe("Stage 1 of 5: Claiming to be an official");
-    rerender(wrap(1));
-    expect(region.textContent).toBe("Stage 1 of 5: Claiming to be an official");
-    rerender(wrap(4));
-    expect(region.textContent).toBe("Stage 4 of 5: Pushed to act fast");
-    expect(screen.getAllByRole("status")).toHaveLength(1);
+  it("has no live region of its own: the page's Announcer speaks stage changes (R6.1)", () => {
+    render(wrap(4));
+    expect(document.querySelectorAll('[aria-live], [role="status"], [role="log"]')).toHaveLength(0);
   });
   it("is a labelled group", () => {
     render(wrap(1));

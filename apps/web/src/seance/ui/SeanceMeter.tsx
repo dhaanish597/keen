@@ -1,10 +1,9 @@
 import type { Stage } from "@keen/engine";
 import { useI18n } from "../../i18n/I18nProvider.tsx";
 const STAGES = [1, 2, 3, 4, 5] as const;
-/** Five stage lamps. Plain label first, the folklore name smaller; reached is also written as text. */
+/** Five stage lamps. Plain label first, the folklore name smaller; reached is also written as text. The page's Announcer speaks stage changes. */
 export function SeanceMeter({ stage }: Readonly<{ stage: Stage }>) {
   const { t } = useI18n();
-  const announce = stage === 0 ? "" : t("seance.meter.announce", { stage, label: t(`stage.${stage}.plain`) });
   return (
     <section aria-labelledby="seance-meter-title" className="flex flex-col gap-3">
       <h2 id="seance-meter-title" className="font-heading text-xl font-semibold">{t("seance.meter.title")}</h2>
@@ -24,7 +23,6 @@ export function SeanceMeter({ stage }: Readonly<{ stage: Stage }>) {
           );
         })}
       </ol>
-      <p role="status" aria-live="polite" className="sr-only">{announce}</p>
     </section>
   );
 }

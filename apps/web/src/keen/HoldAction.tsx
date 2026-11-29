@@ -10,7 +10,7 @@ export type HoldActionProps = Readonly<{
   primary: boolean;
 }>;
 
-/** A button closed only by a 2 s hold. Progress is text and a fill, never colour alone. */
+/** A button closed only by a 2 s hold. Progress is text and a fill, never colour alone. The hint is plain text: the dialog's role announces the card (R6.4). */
 export function HoldAction({ labelKey, onComplete, primary }: HoldActionProps) {
   const { t } = useI18n();
   const { progress, holding, handlers } = useHold(onComplete);
@@ -37,7 +37,7 @@ export function HoldAction({ labelKey, onComplete, primary }: HoldActionProps) {
           </span>
         ) : null}
       </button>
-      <p role="status" className="min-h-6 text-[22px] text-ink">
+      <p className="min-h-6 text-[22px] text-ink">
         {holding ? t("keen.card.hold_hint") : ""}
       </p>
     </div>
