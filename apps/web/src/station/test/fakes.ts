@@ -6,7 +6,7 @@ import type { SpeechJob } from "../core/station-step.ts";
 import type { RoomConnection, RoomOpened } from "../room.ts";
 import type { StationEffects } from "../runtime.ts";
 export type FakeRoom = RoomConnection & Readonly<{
-  sent: ClientMessage[]; acks: string[]; emit: (event: ClientEvent) => void; closed: () => boolean;
+  sent: ClientMessage[]; acks: string[]; emit: (event: ClientEvent) => void; closed: () => boolean; opens: () => number;
   setReachable: (value: boolean) => void;
 }>;
 export function fakeRoom(opened: RoomOpened | null = { sessionId: "abcdefghijklmnop", token: "tok-1", telegramGuardians: 0 }): FakeRoom {
@@ -15,9 +15,11 @@ export function fakeRoom(opened: RoomOpened | null = { sessionId: "abcdefghijklm
   const acks: string[] = [];
   let open = false;
   let reachable = false;
+  let opens = 0;
   return {
     sent, acks,
-    async open() { open = opened !== null; return opened; },
+    async open() { opens += 1; open = opened !== null; return opened; },
+    opens: () => opens,
     close() { open = false; },
     send(message) { if (open) sent.push(message); return open; },
     ack(ref) { acks.push(ref); return open; },

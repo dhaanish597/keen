@@ -132,19 +132,6 @@ describe("runtime family", () => {
     expect(h.rt.getView().station.hangupPrompt).toBe(true);
     expect(h.fx.spoken).toEqual([{ kind: "hangup", key: "hangup.prompt.title" }]);
   });
-  it("sends the latest verdict and the unacknowledged alert again when the socket reopens", async () => {
-    const h = setup();
-    await h.rt.port.open("en");
-    say(h, stage3, 2_000);
-    const alert = h.room.sent.find((m) => m.type === "alert");
-    h.room.sent.length = 0;
-    h.room.emit({ type: "status", status: "open" });
-    expect(h.room.sent.map((m) => m.type)).toEqual(["verdict", "alert"]);
-    h.room.emit({ type: "message", message: { type: "ack", ref: (alert as { id: string }).id } });
-    h.room.sent.length = 0;
-    h.room.emit({ type: "status", status: "open" });
-    expect(h.room.sent.map((m) => m.type)).toEqual(["verdict"]);
-  });
 });
 describe("runtime persistence and reset", () => {
   it("keeps only the snapshot, restores it, and clears everything on reset", async () => {

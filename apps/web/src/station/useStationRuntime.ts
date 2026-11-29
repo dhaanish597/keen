@@ -67,6 +67,8 @@ type Bridge = {
   speech: RefObject<SpeechActivity> | null;
   store: PrivateStore | null;
   manifest: VoiceManifest;
+  /** The listening controller's `reopenSession`, set once it exists. */
+  reopen: () => Promise<void>;
 };
 
 const NO_PRIVATE_STORE: OpenedStore = { store: createUnavailablePrivateStore(), available: false };
@@ -158,6 +160,8 @@ function useCreated(options: UseStationRuntimeOptions, bridge: RefObject<Bridge>
       now: () => Date.now(), lang: () => latest.current.callLang ?? live.lang.current, room, fetchFn, effects, newId,
       sessionStorage: options.keepSnapshot === false ? null : window.sessionStorage,
       onTrace: (trace) => latest.current.onTrace?.(trace),
+      // The 60-minute alarm ended the session: a station that is still listening opens a new one (M2).
+      onSessionEnded: (reason) => void (reason === "expired" ? bridge.current.reopen() : undefined),
       beforeClear: (end) => latest.current.beforeClear?.(end),
       ...(options.limits ? { maxAnalyze: options.limits.maxAnalyze } : {}),
     });
@@ -180,7 +184,7 @@ export function useStationRuntime(options: UseStationRuntimeOptions = {}): UseSt
   // `privateStore: null` (Replay) means no private store at all: it is not even opened (requirement 4.2).
   const opened = usePrivateStore(options.privateStore === null ? NO_PRIVATE_STORE : undefined);
   const store = options.privateStore === undefined ? (opened?.available ? opened.store : null) : options.privateStore;
-  const bridge = useRef<Bridge>({ pause: () => undefined, resume: () => undefined, speech: null, store, manifest: EMPTY_MANIFEST });
+  const bridge = useRef<Bridge>({ pause: () => undefined, resume: () => undefined, speech: null, store, manifest: EMPTY_MANIFEST, reopen: async () => undefined });
   const runtime = useCreated(options, bridge);
   const injected: Partial<StationDeps> = options.recognizer
     ? { recognizerSupported: true, createRecognizer: options.recognizer, speech: () => IDLE_SPEECH }
@@ -190,8 +194,8 @@ export function useStationRuntime(options: UseStationRuntimeOptions = {}): UseSt
     deps: { keepOpen: () => cardOrPromptOpen(runtime), ...injected, ...options.deps },
   });
   useEffect(() => {
-    bridge.current = { ...bridge.current, pause: station.pause, resume: station.resume, speech: station.speech, store };
-  }, [station.pause, station.resume, station.speech, store]);
+    bridge.current = { ...bridge.current, pause: station.pause, resume: station.resume, speech: station.speech, store, reopen: station.reopenSession };
+  }, [station.pause, station.resume, station.speech, station.reopenSession, store]);
   useManifest(bridge, options.fetchFn ?? browserFetch);
   useSecretWord(runtime, store, station.state.phase);
   useTicker(runtime, station.state.phase === "listening");

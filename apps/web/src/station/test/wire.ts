@@ -33,9 +33,12 @@ export function createWire(options: WireOptions = {}): Wire {
   let n = 0;
   let stops = 0;
   let emit: (event: RecognizerEvent) => void = () => undefined;
+  let reopen: () => Promise<void> = async () => undefined;
   const runtime = createStationRuntime({
     now: () => clock, lang: () => "en", room, fetchFn: (async () => new Response("{}", { status: 500 })) as unknown as typeof fetch,
     sessionStorage: store, effects: fx, newId: () => `id${(n += 1)}`.padEnd(8, "x"),
+    // As `useStationRuntime` wires it: only the 60-minute alarm opens a new session.
+    onSessionEnded: (reason) => void (reason === "expired" ? reopen() : undefined),
   });
   const recognizer: Recognizer = { start: () => undefined, stop: () => void (stops += 1), pause: () => undefined, resume: () => undefined };
   const cardOpen = (): boolean => keenCardOpen(runtime.getView().station.keen);
@@ -54,6 +57,7 @@ export function createWire(options: WireOptions = {}): Wire {
     onReset: () => runtime.reset(),
     keepOpen: () => cardOpen() || promptOpen(),
   });
+  reopen = controller.reopenSession;
   return {
     controller, runtime, room, fx, store, recognizerStops: () => stops, cardOpen, promptOpen,
     say: (text) => emit({ type: "final", text, confidence: 0.9, at: (clock += 500) }),

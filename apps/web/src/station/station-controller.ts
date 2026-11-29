@@ -62,6 +62,8 @@ export interface StationController {
   resumeRecognition(): void;
   /** After a card or prompt is held closed: finishes a stop that an open card put off. */
   settle(): Promise<void>;
+  /** The room ended the session under a listening station: open a new one, quietly (bugfix-station-room-sync M2). */
+  reopenSession(): Promise<void>;
 }
 
 const MAX_RAW_FINALS = 50;
@@ -89,6 +91,7 @@ type Core = {
   sessionOpen: boolean;
   /** A fatal error stopped listening while a card or prompt was open: the reset waits for its close. */
   held: boolean;
+  reopening: boolean;
   readonly listeners: Set<() => void>;
 };
 
@@ -180,8 +183,23 @@ async function startListening(core: Core, deps: StationDeps): Promise<void> {
   patch(core, { localOnly: !opened });
 }
 
+/** One new session for a call in progress. The old one is gone already, so it is not ended. */
+async function reopenSession(core: Core, deps: StationDeps): Promise<void> {
+  if (core.state.phase !== "listening" || core.reopening) return;
+  core.reopening = true;
+  core.sessionOpen = true;
+  patch(core, { localOnly: true });
+  const opened = await openSession(deps);
+  core.reopening = false;
+  if (core.state.phase !== "listening") {
+    if (opened) deps.session?.end();
+    return;
+  }
+  core.sessionOpen = opened;
+  patch(core, { localOnly: !opened });
+}
 export function createStationController(deps: StationDeps): StationController {
-  const core: Core = { state: INITIAL_STATE, finals: [], recognizer: null, wakeLock: null, sessionOpen: false, held: false, listeners: new Set() };
+  const core: Core = { state: INITIAL_STATE, finals: [], recognizer: null, wakeLock: null, sessionOpen: false, held: false, reopening: false, listeners: new Set() };
   return {
     start: () => startListening(core, deps),
     async stop() {
@@ -189,6 +207,7 @@ export function createStationController(deps: StationDeps): StationController {
       patch(core, { phase: "idle" });
       await teardown(core, deps);
     },
+    reopenSession: () => reopenSession(core, deps),
     async settle() {
       if (!core.held || deps.keepOpen()) return;
       await teardown(core, deps);

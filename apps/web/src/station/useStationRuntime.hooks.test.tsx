@@ -21,11 +21,12 @@ function setup() {
   const traces: EngineTrace[] = [];
   const ends: CallEnd[] = [];
   const fetchFn = vi.fn(async () => new Response("{}", { status: 500 }));
+  const room = fakeRoom();
   const wrapper = ({ children }: { children: ReactNode }) => <AppProviders store={store}>{children}</AppProviders>;
   const hook = renderHook(
     () =>
       useStationRuntime({
-        room: fakeRoom(), fetchFn: fetchFn as unknown as typeof fetch, effects: fakeEffects(), privateStore: null,
+        room, fetchFn: fetchFn as unknown as typeof fetch, effects: fakeEffects(), privateStore: null,
         deps: { unlockAudio: async () => null, createWakeLock: () => ({ hold: async () => undefined, release: async () => undefined }) },
         recognizer: (onEvent) => ((emit = onEvent), recognizer),
         onTrace: (trace) => traces.push(trace),
@@ -35,7 +36,7 @@ function setup() {
       }),
     { wrapper },
   );
-  return { hook, recognizer, emit: (e: RecognizerEvent) => emit(e), traces, ends };
+  return { hook, room, recognizer, emit: (e: RecognizerEvent) => emit(e), traces, ends };
 }
 
 afterEach(cleanup);
@@ -103,5 +104,20 @@ describe("a recogniser error with the keen card open (bugfix-keen-card-self-clos
     await act(async () => emit({ type: "error", code: "not-allowed", message: "", at: 5_000 }));
     await act(async () => hook.result.current.stop());
     expect(hook.result.current.view.station.keen).toEqual({ fired: false, closed: false });
+  });
+});
+
+describe("the room ends the session (bugfix-station-room-sync M2)", () => {
+  it("opens a new session after the 60-minute alarm and not after a replacement", async () => {
+    const { hook, room } = setup();
+    await act(async () => hook.result.current.start());
+    expect(room.opens()).toBe(1);
+    await act(async () => room.emit({ type: "ended", reason: "replaced" }));
+    expect(room.opens()).toBe(1);
+    expect(hook.result.current.view.sessionOpen).toBe(false);
+    await act(async () => room.emit({ type: "ended", reason: "expired" }));
+    expect(room.opens()).toBe(2);
+    expect(hook.result.current.view.sessionOpen).toBe(true);
+    expect(hook.result.current.listening.localOnly).toBe(false);
   });
 });

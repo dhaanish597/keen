@@ -348,3 +348,25 @@ and `getByRole("button", { name: "2×" })` could not be found.
   (P30), at most one keen and exactly one unless a reload followed it (P33). Before the change the first P29 run against the fixed code
   printed `{ seed: -1589942910 ... } Counterexample: [verdict stage 3, reload, session abcdefghijklmnop]` with `expected 0 to be greater
   than or equal to 3`: the old model treated the new session as the old one.
+## 2026-11-29 bugfix-station-room-sync T1 M1 M2 alerts resent on every reconnect, and an ended session ignored
+Not property failures; example tests (`runtime.room.test.ts`, `station-controller.reopen.test.ts`) written first and run on the unfixed
+code. The real failures:
+```
+M1 does not send a delivered alert again within the 60 s window
+   AssertionError: expected [ 'verdict', 'alert' ] to deeply equal [ 'verdict' ]
+M1 sends an alert nobody was notified of at most once per 60 s window, however often the socket reconnects
+   AssertionError: expected 1 to be +0 // Object.is equality          (a reconnect 10 s after the last send)
+M1 stops resending once a guardian was notified (guardian_notified)
+   AssertionError: expected [ 'verdict', 'alert' ] to deeply equal [ 'verdict' ]     (reconnect 5 min later)
+M2 clears the session at once ...   AssertionError: expected true to be false // sessionOpen after { type: "ended", reason: "expired" }
+M2 tells the owner of the runtime ...   AssertionError: expected [] to deeply equal [ 'replaced' ]
+```
+- Requirement: guardian-switchboard R10.4 (the room's gate and trailing alert survive reconnects; the station need not repeat
+  them), live-station family-reachability claims; safety-privacy "the cut-in says only what is true".
+- Decision: the code was wrong; the old test "sends the latest verdict and the unacknowledged alert again when the socket reopens"
+  asserted the buggy rule, so it was replaced (not weakened) by the six M1 examples above, which still check that a lost or
+  never-sent alert is sent again.
+- Fix (station side): `alert-queue.ts`. The room's `alertId` is its own, so a `guardian_notified` cannot be matched to one station
+  alert; the station retires the alerts the room already holds on `guardian_notified` or a snapshot with `notified`, sends an alert
+  that never left the device at the next open, and sends an unconfirmed one again at most once per 60 s window. `ended` clears the
+  runtime's session (badge shows) and the controller opens one new session only for `expired`.

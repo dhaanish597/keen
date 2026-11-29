@@ -14,9 +14,10 @@ import type { Heard, SessionPort } from "./station-controller.ts";
 import { candidateStep, localStep } from "./pipeline/engine-bridge.ts";
 import { EMPTY_HOLD, holdOnFinal, holdOnTimer, type HoldOut, type HoldState, type Raw } from "./pipeline/holdback.ts";
 import { pushReleased } from "./pipeline/window.ts";
+import type { ServerMessage } from "@keen/engine/switchboard";
 import type { RoomConnection, RoomOpened } from "./room.ts";
 import { alertFor, stationEventsFor, utteranceMessage, verdictMessage } from "./room-sync.ts";
-import type { ClientMessage } from "@keen/engine/switchboard";
+import { EMPTY_ALERTS, addAlert, dueAlerts, removeAlert, retireDelivered, type AlertQueue } from "./alert-queue.ts";
 
 /** What the browser does for the runtime. */
 export interface StationEffects {
@@ -42,6 +43,8 @@ export type RuntimeDeps = Readonly<{
   beforeClear?: (end: CallEnd) => void;
   /** Analyze calls per session. A live station keeps the scheduler's own limit. */
   maxAnalyze?: number;
+  /** The room ended the session (the 60-minute alarm, a replacement, or this station's own end). */
+  onSessionEnded?: (reason: "station" | "replaced" | "expired") => void;
 }>;
 export type StationView = Readonly<{
   station: StationState;
@@ -87,7 +90,7 @@ class Runtime implements StationRuntime {
   private seq = 0;
   private generation = 0;
   private lastVerdict = "";
-  private alerts: ReadonlyMap<string, ClientMessage> = new Map();
+  private alerts: AlertQueue = EMPTY_ALERTS;
   private announce: string | null = null;
   private view: StationView = EMPTY_VIEW;
   private log: CallLog = EMPTY_LOG;
@@ -159,20 +162,34 @@ class Runtime implements StationRuntime {
 
   private onRoomEvent(event: ClientEvent): void {
     if (event.type === "status" && event.status === "open") this.resend();
-    if (event.type === "message" && event.message.type === "ack") {
-      const next = new Map(this.alerts);
-      next.delete(event.message.ref);
-      this.alerts = next;
-    }
+    if (event.type === "ended") return this.onEnded(event.reason);
+    if (event.type === "message") this.onRoomMessage(event.message);
     const telegram = this.session?.telegramGuardians ?? 0;
     stationEventsFor(event, telegram, this.deps.room.anyReachable()).forEach(this.dispatch);
   }
 
-  /** After a reconnect the room gets the latest verdict and every alert it has not acknowledged. */
+  private onRoomMessage(message: ServerMessage): void {
+    if (message.type === "ack") this.alerts = removeAlert(this.alerts, message.ref);
+    else if (message.type === "guardian_notified" || (message.type === "snapshot" && message.notified)) this.alerts = retireDelivered(this.alerts);
+  }
+  /**
+   * The room ended this session: nobody on it can be reached any more. The runtime forgets the session, so
+   * the screen shows the offline badge, and tells its owner, who may open a new one (M2).
+   */
+  private onEnded(reason: "station" | "replaced" | "expired"): void {
+    this.session = null;
+    this.sched = INITIAL_SCHED;
+    this.alerts = EMPTY_ALERTS;
+    this.dispatch({ kind: "session", sessionId: null, guardians: 0 });
+    this.deps.onSessionEnded?.(reason);
+  }
+  /** After a reconnect the room gets the latest verdict, and the alerts that are due (see alert-queue.ts). */
   private resend(): void {
-    const { room, newId } = this.deps;
+    const { room, newId, now } = this.deps;
     if (this.lastVerdict !== "") room.send({ type: "verdict", id: newId(), verdict: JSON.parse(this.lastVerdict) });
-    for (const alert of this.alerts.values()) room.send(alert);
+    for (const [id, alert] of dueAlerts(this.alerts, now())) {
+      this.alerts = addAlert(this.alerts, id, alert.message, now(), room.send(alert.message));
+    }
   }
 
   private sendVerdict(result: StepResult): void {
@@ -186,8 +203,7 @@ class Runtime implements StationRuntime {
     for (const event of result.events) {
       const alert = alertFor(newId(), event);
       if (alert === null || alert.type !== "alert") continue;
-      this.alerts = new Map(this.alerts).set(alert.id, alert);
-      room.send(alert);
+      this.alerts = addAlert(this.alerts, alert.id, alert, this.deps.now(), room.send(alert));
     }
   }
 
@@ -260,7 +276,7 @@ class Runtime implements StationRuntime {
     this.session = null;
     this.seq = 0;
     this.lastVerdict = "";
-    this.alerts = new Map();
+    this.alerts = EMPTY_ALERTS;
     this.announce = null;
     this.dispatch({ kind: "end" });
   }

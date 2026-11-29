@@ -30,6 +30,8 @@ export type UseStation = Readonly<{
   stop: () => Promise<void>;
   /** After a card or prompt is held closed: finishes a stop that it put off. */
   settle: () => Promise<void>;
+  /** The room ended the session under a listening station: open a new one, quietly. */
+  reopenSession: () => Promise<void>;
   pause: () => void;
   resume: () => void;
   /** What the station's own speaker is doing; the line player updates it for the echo guard. */
@@ -78,5 +80,5 @@ export function useStation(options: UseStationOptions = {}): UseStation {
   );
   useEffect(() => () => void controller.stop(), [controller]);
   const state = useSyncExternalStore(controller.subscribe, controller.getState, controller.getState);
-  return { state, start: controller.start, stop: controller.stop, settle: controller.settle, pause: controller.pauseRecognition, resume: controller.resumeRecognition, speech };
+  return { state, start: controller.start, stop: controller.stop, settle: controller.settle, reopenSession: controller.reopenSession, pause: controller.pauseRecognition, resume: controller.resumeRecognition, speech };
 }
