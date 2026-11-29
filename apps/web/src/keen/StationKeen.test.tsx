@@ -31,6 +31,14 @@ describe("StationKeen (the-keen R2)", () => {
     expect(screen.getAllByRole("alertdialog")).toHaveLength(1);
     expect(screen.getByRole("alertdialog", { name: "Please hang up now." })).toBeDefined();
   });
+  it("says once, in one short line, that listening stopped, and shows nothing when it did not", () => {
+    show({ stopped: true });
+    expect(screen.getByTestId("keen-stopped-note").textContent).toBe("Listening has stopped. This stays here until you close it.");
+    expect(screen.getAllByRole("alertdialog")).toHaveLength(1);
+    cleanup();
+    show();
+    expect(screen.queryByTestId("keen-stopped-note")).toBeNull();
+  });
   it("keeps the help footer inside the card, with one hold action", () => {
     show();
     expect(screen.getByRole("link", { name: /1930/ }).getAttribute("href")).toBe("tel:1930");

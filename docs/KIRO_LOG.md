@@ -290,3 +290,24 @@ Error: English text without lang="en" in ta
   next task and the next paint). The observer does not watch attributes, so setting `lang` does not call it again.
 - After the fix: the same load run gave 260 passed, 0 failed. One clean load run is weaker evidence than the unit tests,
   which are deterministic.
+## 2026-11-29 bugfix-keen-card-self-close T1 H1 a recogniser error closed the keen card and the hang-up prompt
+Not a catalogue property: a station-level extension of P34 (the card closes only after a hold of at least 2 s). The new
+property `station-card-p34.prop.test.ts` ("the card and the prompt close only by a completed hold or the user's Stop") ran
+against the unfixed controller and failed on its first generated runs:
+```
+{ seed: -1311964816, path: "3:2:0:3:4:4", endOnFailure: true }
+Counterexample: [[{"op":"hangup"},{"op":"error","code":"audio-capture"}]]
+AssertionError: the prompt closed after {"op":"error","code":"audio-capture"}: expected false to be true
+```
+- Requirement: safety-privacy "alerts cannot be dismissed by accident (hold to dismiss) and never dismiss themselves";
+  the-keen R3; live-station R3.3.
+- Decision: the code was wrong. `handleError` called `teardown` for every fatal code and `teardown` called `onReset`,
+  which dispatched `end` and wiped `keen` and `hangupPrompt`. The property and the requirement stand.
+- Test first: ten new controller tests failed too (`expected "vi.fn()" to not be called at all, but actually been called 1 times`
+  for `onReset`), and the two regression examples in the same file.
+- Fix: a `keepOpen` dependency; with a card or prompt open a fatal error stops the recogniser and the wake lock, keeps the
+  session and the screen, shows `station.listening.stopped`, and the reset waits for `settle()` after the hold or for the
+  user's Stop. Counterexample kept as the regression example "the hang-up prompt survives not-allowed".
+- An earlier shrink, `[[{"op":"error","code":"audio-capture"},{"op":"hangup"},{"op":"start"}]]`, showed the old reset ran
+  one microtask late and wiped a prompt that opened in between. The property now lets the controller's async work finish
+  between operations, as separate browser tasks do.

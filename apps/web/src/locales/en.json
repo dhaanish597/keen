@@ -98,6 +98,7 @@
   "station.mic.denied": "The microphone is not allowed. Open this site's settings in the browser, allow the microphone, then press Start listening.",
   "station.wakelock.failed": "Please keep the screen on while Keen listens.",
   "station.fatal": "Listening stopped ({code}). Please try again.",
+  "station.listening.stopped": "Listening has stopped. This stays here until you close it.",
   "station.family.alerted": "Your family has been alerted.",
   "station.family.joined": "Your family has joined.",
   "station.settings.link": "Change settings",

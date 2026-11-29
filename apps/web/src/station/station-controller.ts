@@ -32,6 +32,8 @@ export type StationDeps = Readonly<{
   onFinal: (heard: Heard) => void;
   /** Called on stop, so the pipeline drops its transcript and engine state. */
   onReset: () => void;
+  /** The keen card or the hang-up prompt is open: only a completed hold or the user's Stop may close it. */
+  keepOpen: () => boolean;
 }>;
 
 export type StationViewState = Readonly<{
@@ -44,6 +46,8 @@ export type StationViewState = Readonly<{
   speechNoteKey: string | null;
   offlineSpeech: boolean;
   fatalError: string | null;
+  /** Listening stopped on a recogniser error, and the card or prompt that is open stays until it is closed. */
+  stoppedOpen: boolean;
 }>;
 
 export interface StationController {
@@ -56,6 +60,8 @@ export interface StationController {
   /** For the station's own speech: stops hearing, then hears again, without counting a restart. */
   pauseRecognition(): void;
   resumeRecognition(): void;
+  /** After a card or prompt is held closed: finishes a stop that an open card put off. */
+  settle(): Promise<void>;
 }
 
 const MAX_RAW_FINALS = 50;
@@ -71,6 +77,7 @@ export const INITIAL_STATE: StationViewState = {
   speechNoteKey: null,
   offlineSpeech: false,
   fatalError: null,
+  stoppedOpen: false,
 };
 
 /** The controller's private bookkeeping. The view state inside it is replaced, never edited. */
@@ -80,6 +87,8 @@ type Core = {
   recognizer: Recognizer | null;
   wakeLock: WakeLock | null;
   sessionOpen: boolean;
+  /** A fatal error stopped listening while a card or prompt was open: the reset waits for its close. */
+  held: boolean;
   readonly listeners: Set<() => void>;
 };
 
@@ -97,7 +106,19 @@ async function teardown(core: Core, deps: StationDeps): Promise<void> {
   recognizer?.stop();
   await wakeLock?.release();
   core.finals = [];
+  if (core.held) patch(core, { stoppedOpen: false });
+  core.held = false;
   deps.onReset();
+}
+/** A fatal error with a card or prompt open: stop hearing, keep the session and everything on screen. */
+async function stopListeningOnly(core: Core): Promise<void> {
+  const { recognizer, wakeLock } = core;
+  core.recognizer = null;
+  core.wakeLock = null;
+  core.held = true;
+  core.finals = [];
+  recognizer?.stop();
+  await wakeLock?.release();
 }
 
 function handleFinal(core: Core, deps: StationDeps, event: Extract<RecognizerEvent, { type: "final" }>): void {
@@ -121,8 +142,9 @@ function handleError(core: Core, deps: StationDeps, code: string): void {
   if (code === "network") return patch(core, { offlineSpeech: true });
   if (!FATAL.includes(code)) return;
   const micDenied = MIC_ERRORS.includes(code);
-  patch(core, { phase: "idle", micDenied, fatalError: micDenied ? null : code });
-  void teardown(core, deps);
+  const keep = deps.keepOpen();
+  patch(core, { phase: "idle", micDenied, fatalError: micDenied ? null : code, stoppedOpen: keep });
+  void (keep ? stopListeningOnly(core) : teardown(core, deps));
 }
 
 async function openSession(deps: StationDeps): Promise<boolean> {
@@ -137,6 +159,8 @@ async function openSession(deps: StationDeps): Promise<boolean> {
 async function startListening(core: Core, deps: StationDeps): Promise<void> {
   if (core.state.phase === "listening") return;
   if (!deps.recognizerSupported) return patch(core, { speechSupported: false });
+  const resumed = core.held && core.sessionOpen;
+  core.held = false;
   const plan = deps.listen(deps.lang());
   void deps.unlockAudio();
   core.wakeLock = deps.createWakeLock((wakeLock) => patch(core, { wakeLock }));
@@ -148,7 +172,8 @@ async function startListening(core: Core, deps: StationDeps): Promise<void> {
   };
   core.recognizer = deps.createRecognizer(onEvent);
   core.recognizer.start(plan.recognitionLang);
-  patch(core, { ...INITIAL_STATE, phase: "listening", speechNoteKey: plan.noteKey });
+  patch(core, { ...INITIAL_STATE, phase: "listening", speechNoteKey: plan.noteKey, localOnly: !resumed });
+  if (resumed) return;
   core.sessionOpen = true;
   const opened = await openSession(deps);
   core.sessionOpen = opened;
@@ -156,12 +181,16 @@ async function startListening(core: Core, deps: StationDeps): Promise<void> {
 }
 
 export function createStationController(deps: StationDeps): StationController {
-  const core: Core = { state: INITIAL_STATE, finals: [], recognizer: null, wakeLock: null, sessionOpen: false, listeners: new Set() };
+  const core: Core = { state: INITIAL_STATE, finals: [], recognizer: null, wakeLock: null, sessionOpen: false, held: false, listeners: new Set() };
   return {
     start: () => startListening(core, deps),
     async stop() {
-      if (core.state.phase === "idle" && core.recognizer === null) return;
+      if (core.state.phase === "idle" && core.recognizer === null && !core.held) return;
       patch(core, { phase: "idle" });
+      await teardown(core, deps);
+    },
+    async settle() {
+      if (!core.held || deps.keepOpen()) return;
       await teardown(core, deps);
     },
     getState: () => core.state,

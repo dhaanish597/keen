@@ -117,7 +117,7 @@ export function StationScreen(props: StationScreenProps) {
   return (
     <StationFrame footer={!keenOpen} stage={station.keen.fired ? 5 : station.displayedStage}>
       {keenOpen ? (
-        <StationKeen hasSecret={props.hasSecret} hangupRequested={station.keenHangup} onClose={props.onCloseKeen} />
+        <StationKeen hasSecret={props.hasSecret} hangupRequested={station.keenHangup} stopped={props.listening.stoppedOpen} onClose={props.onCloseKeen} />
       ) : (
         <>
           <h1 className={isPressure(station.displayedStage) ? "sr-only" : "font-wordmark text-[32px] font-semibold"}>

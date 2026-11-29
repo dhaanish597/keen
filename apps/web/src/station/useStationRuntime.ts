@@ -2,6 +2,7 @@
 // and the browser adapters, wired once. Tests replace the room, fetch and effects.
 import type { Lang } from "@keen/engine";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from "react";
+import { keenCardOpen } from "../keen/keen-flags.ts";
 import { audioHub } from "../audio/context.ts";
 import { useI18n } from "../i18n/I18nProvider.tsx";
 import { createUnavailablePrivateStore, type OpenedStore, type PrivateStore } from "../private/store.ts";
@@ -14,6 +15,7 @@ import { EMPTY_MANIFEST, loadManifest, type VoiceManifest } from "./lines.ts";
 import type { EngineTrace } from "../replay/trace.ts";
 import { createRoom, type RoomConnection } from "./room.ts";
 import { createStationRuntime, type CallEnd, type StationEffects, type StationRuntime, type StationView } from "./runtime.ts";
+import type { StationEvent } from "./core/station-step.ts";
 import type { StationDeps, StationViewState } from "./station-controller.ts";
 import type { Recognizer, RecognizerEvent } from "./speech/recognizer.ts";
 import { IDLE_SPEECH, type SpeechActivity } from "./speech/speech-activity.ts";
@@ -159,6 +161,16 @@ function useCreated(options: UseStationRuntimeOptions, bridge: RefObject<Bridge>
   }, []);
 }
 
+/** The keen card or the hang-up prompt is on screen: a recogniser error must not close it. */
+function cardOrPromptOpen(runtime: StationRuntime): boolean {
+  const { station } = runtime.getView();
+  return keenCardOpen(station.keen) || station.hangupPrompt;
+}
+/** A hold completed: close the card or prompt, then finish a stop that it put off (H1). */
+function closeThenSettle(runtime: StationRuntime, settle: () => Promise<void>, event: StationEvent): void {
+  runtime.dispatch(event);
+  void settle();
+}
 export function useStationRuntime(options: UseStationRuntimeOptions = {}): UseStationRuntime {
   // `privateStore: null` (Replay) means no private store at all: it is not even opened (requirement 4.2).
   const opened = usePrivateStore(options.privateStore === null ? NO_PRIVATE_STORE : undefined);
@@ -170,7 +182,7 @@ export function useStationRuntime(options: UseStationRuntimeOptions = {}): UseSt
     : {};
   const station = useStation({
     session: runtime.port, onFinal: runtime.onFinal.bind(runtime), onReset: runtime.reset.bind(runtime),
-    deps: { ...injected, ...options.deps },
+    deps: { keepOpen: () => cardOrPromptOpen(runtime), ...injected, ...options.deps },
   });
   useEffect(() => {
     bridge.current = { ...bridge.current, pause: station.pause, resume: station.resume, speech: station.speech, store };
@@ -182,7 +194,7 @@ export function useStationRuntime(options: UseStationRuntimeOptions = {}): UseSt
   const view = useSyncExternalStore(runtime.subscribe, runtime.getView, runtime.getView);
   return {
     listening: station.state, view, start: station.start, stop: station.stop, runtime, hasSecret,
-    dismissHangup: () => runtime.dispatch({ kind: "hangup_dismissed" }),
-    closeKeen: () => runtime.dispatch({ kind: "keen_closed" }),
+    dismissHangup: () => closeThenSettle(runtime, station.settle, { kind: "hangup_dismissed" }),
+    closeKeen: () => closeThenSettle(runtime, station.settle, { kind: "keen_closed" }),
   };
 }

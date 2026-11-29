@@ -10,6 +10,7 @@ import type { CallEnd } from "./runtime.ts";
 import type { Recognizer, RecognizerEvent } from "./speech/recognizer.ts";
 import { fakeEffects, fakeRoom, memoryStorage } from "./test/fakes.ts";
 import { useStationRuntime } from "./useStationRuntime.ts";
+import { SCAM_LINES } from "./test/wire.ts";
 
 const LINES = ["Hello, this is officer Sharma from the Cyber Crime Branch.", "you must not tell anyone and do not tell your family about this call, stay on the line"];
 
@@ -74,5 +75,33 @@ describe("useStationRuntime without a private store", () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+});
+
+describe("a recogniser error with the keen card open (bugfix-keen-card-self-close H1)", () => {
+  async function toKeen() {
+    const t = setup();
+    await act(async () => t.hook.result.current.start());
+    let at = 100;
+    for (const line of SCAM_LINES) act(() => t.emit({ type: "final", text: line, confidence: 1, at: (at += 500) }));
+    expect(t.hook.result.current.view.station.keen).toEqual({ fired: true, closed: false });
+    return t;
+  }
+  it("keeps the card, stops the recogniser, and resets only when the card is held closed", async () => {
+    const { hook, emit, recognizer } = await toKeen();
+    await act(async () => emit({ type: "error", code: "audio-capture", message: "", at: 5_000 }));
+    expect(hook.result.current.view.station.keen).toEqual({ fired: true, closed: false });
+    expect(hook.result.current.listening).toMatchObject({ phase: "idle", stoppedOpen: true });
+    expect(recognizer.stop).toHaveBeenCalledTimes(1);
+    await act(async () => hook.result.current.closeKeen());
+    expect(hook.result.current.view.station.keen).toEqual({ fired: false, closed: false });
+    expect(hook.result.current.view.station.displayedStage).toBe(0);
+    expect(hook.result.current.listening.stoppedOpen).toBe(false);
+  });
+  it("the user's Stop still resets at once", async () => {
+    const { hook, emit } = await toKeen();
+    await act(async () => emit({ type: "error", code: "not-allowed", message: "", at: 5_000 }));
+    await act(async () => hook.result.current.stop());
+    expect(hook.result.current.view.station.keen).toEqual({ fired: false, closed: false });
   });
 });

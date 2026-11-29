@@ -191,6 +191,8 @@
   "ta.station.wakelock.failed",
   "hi.station.fatal",
   "ta.station.fatal",
+  "hi.station.listening.stopped",
+  "ta.station.listening.stopped",
   "hi.station.family.alerted",
   "ta.station.family.alerted",
   "hi.station.family.joined",

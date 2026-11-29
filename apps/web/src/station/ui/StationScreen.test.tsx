@@ -240,3 +240,20 @@ describe("escalation layout (R7.4, R7.5, R7.6)", () => {
     vi.unstubAllGlobals();
   });
 });
+
+describe("listening stopped while a card is open (bugfix-keen-card-self-close)", () => {
+  const stopped = { ...INITIAL_STATE, phase: "idle", stoppedOpen: true, micDenied: true } satisfies StationViewState;
+  it("keeps the keen card, says that listening stopped, and the Announcer says it once", () => {
+    const { update } = show({ view: view({ keen: { fired: true, closed: false } }) });
+    update({ listening: stopped });
+    expect(screen.getByRole("alertdialog")).toBeDefined();
+    expect(screen.getByTestId("keen-stopped-note")).toBeDefined();
+    act(() => { vi.advanceTimersByTime(10); });
+    expect(announcer().textContent).toContain("Listening has stopped.");
+  });
+  it("keeps the hang-up prompt and shows the note on the screen behind it", () => {
+    show({ listening: stopped, view: view({ hangupPrompt: true }) });
+    expect(screen.getByRole("alertdialog", { name: "Please hang up now." })).toBeDefined();
+    expect(screen.getByText("Listening has stopped. This stays here until you close it.")).toBeDefined();
+  });
+});

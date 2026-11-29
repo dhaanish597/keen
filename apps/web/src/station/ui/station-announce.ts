@@ -10,6 +10,8 @@ export function stageSummary(t: TFunction, stage: Stage): string {
   const label = t(`stage.${stage}.plain`);
   return stage === 0 ? label : t("station.meter.summary", { n: stage, label });
 }
+/** Listening stopped on an error and a card or prompt stays open: said even while the card is up (H1). */
+export const STOPPED_KEY = "station.listening.stopped";
 export type NoteSpec = Readonly<{ key: string; params?: Params }>;
 /** The notes under the meter, one slot each, null when there is nothing to say. */
 export function noteSpecs(listening: StationViewState): readonly (NoteSpec | null)[] {
@@ -17,6 +19,7 @@ export function noteSpecs(listening: StationViewState): readonly (NoteSpec | nul
     listening.micDenied ? { key: "station.mic.denied" } : null,
     listening.speechSupported ? null : { key: "station.speech.unsupported" },
     listening.fatalError ? { key: "station.fatal", params: { code: listening.fatalError } } : null,
+    listening.stoppedOpen ? { key: STOPPED_KEY } : null,
     listening.speechNoteKey ? { key: listening.speechNoteKey } : null,
     listening.offlineSpeech ? { key: "station.offline.speech" } : null,
     listening.wakeLock === "failed" || listening.wakeLock === "unsupported" ? { key: "station.wakelock.failed" } : null,
@@ -34,6 +37,6 @@ export function stationMessages(listening: StationViewState, view: StationView, 
   return [
     { id: `stage:${stage}`, quiet: keenOpen, say: (t) => stageSummary(t, stage) },
     announce === null ? null : { id: `family:${announce}`, say: (t) => t(announce) },
-    ...noteSpecs(listening).map((spec) => noteMessage(spec, keenOpen)),
+    ...noteSpecs(listening).map((spec) => noteMessage(spec, keenOpen && spec?.key !== STOPPED_KEY)),
   ];
 }
