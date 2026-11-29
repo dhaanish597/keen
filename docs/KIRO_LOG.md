@@ -136,3 +136,16 @@ written was too broad; the code and the intent were right.
 - P49 also failed once, before any tool ran: the test's own generator built invalid JSON
   (`SyntaxError: Expected ':' after property name`). That was a harness bug and no counterexample
   applies. The generator now marks strings recursively.
+## 2026-11-29 keen-mcp T5.1
+Manual check, not a test failure. No fast-check counterexample applies and no seed is recorded.
+- Registered `keen` in `.kiro/settings/mcp.json` (`node packages/mcp/src/index.ts`, no env, seven
+  tools auto-approved). The owner's whitespace edit (a space before the first `{`) was normalised;
+  the other three servers are unchanged.
+- Headless call from a Kiro session (`kiro-cli 3.7.1`):
+  `kiro-cli chat --agent-engine v3 --trust-workspace --no-interactive --require-mcp-startup --trust-tools=@keen "<prompt>"`.
+  Exit code 0, so every enabled server started. Tool lines: `@keen/list_signal_types` returned
+  11 and `@keen/explain_stage` (stage 3) returned `fires.cutIn` true.
+- Answer to the T1.1 question: Kiro starts workspace MCP servers in the workspace root. The
+  relative path `packages/mcp/src/index.ts` resolved, and `node` came from `~/.local/bin` on the
+  PATH of that shell. The server itself does not depend on the working directory: it finds the
+  checkout by walking up from its own file (tested from `/tmp` in `test/process.test.ts`).

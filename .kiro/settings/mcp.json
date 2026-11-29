@@ -9,6 +9,19 @@
     "playwright": {
       "command": "npx",
       "args": ["-y", "@playwright/mcp@0.0.86", "--headless", "--isolated"]
+    },
+    "keen": {
+      "command": "node",
+      "args": ["packages/mcp/src/index.ts"],
+      "autoApprove": [
+        "analyze_transcript",
+        "redact_text",
+        "list_signal_types",
+        "explain_stage",
+        "run_corpus_eval",
+        "propose_lexicon_phrase",
+        "keen_engine_version"
+      ]
     }
   }
 }

@@ -113,8 +113,8 @@ the red-team run. Budget: about 1.5 days for one builder.
       `packages/corpus/candidates/red-team/<date>.jsonl`
     - _Requirements: 8.5, 8.6_
 
-- [ ] 5. Workspace registration
-  - [ ] 5.1 Register `keen` in `.kiro/settings/mcp.json`
+- [x] 5. Workspace registration
+  - [x] 5.1 Register `keen` in `.kiro/settings/mcp.json`
     - Add the entry from the design without touching the other servers or the owner's
       uncommitted edit (check `git diff` first and ask if the file is dirty). Make one call from a
       Kiro chat and log it
