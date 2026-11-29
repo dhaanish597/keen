@@ -186,7 +186,7 @@ closed pages.
       `scripts/test/telegram-webhook.test.mjs` (root script tests run there), `package.json`.
       Done: `--info` reads getWebhookInfo only; run once for real on 29 Nov 2026 (url set, 0 pending)
     - _Requirements: 17.1, 17.2_
-  - [ ] 8.3 Daily cleanup
+  - [x] 8.3 Daily cleanup
     - Extend ai-signal-layer's cron handler to call `deleteExpiredCodes`
     - Files: `apps/worker/src/limits/cleanup.ts`, `apps/worker/test/limits/cleanup.test.ts`
     - _Requirements: 18.4_

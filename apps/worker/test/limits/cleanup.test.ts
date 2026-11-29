@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { cleanupRateLimits } from "../../src/limits/cleanup.ts";
+import { cleanupPairingCodes, cleanupRateLimits } from "../../src/limits/cleanup.ts";
 import { migratedD1 } from "../support/sqlite-d1.ts";
 const NOW = 1_700_000_000_000;
 describe("cleanupRateLimits", () => {
@@ -27,5 +27,35 @@ describe("cleanupRateLimits", () => {
   it("lets a database error reach the caller", async () => {
     const db = { prepare: () => ({ bind: () => ({ run: vi.fn().mockRejectedValue(new Error("d1 down")) }) }) } as unknown as D1Database;
     await expect(cleanupRateLimits(db, NOW)).rejects.toThrow("d1 down");
+  });
+});
+describe("cleanupPairingCodes (guardian-switchboard R18.4)", () => {
+  const seed = async () => {
+    const fake = await migratedD1();
+    fake.raw.prepare("INSERT INTO stations (id, nickname, lang, created_at) VALUES ('station-aaaaaaaa', 'Amma', 'en', 1)").run();
+    const insert = fake.raw.prepare("INSERT INTO pairing_codes (nonce, station_id, expires_at, used_at) VALUES (?1, 'station-aaaaaaaa', ?2, ?3)");
+    insert.run("old", NOW - 1, null);
+    insert.run("old-used", NOW - 5, NOW - 10);
+    insert.run("edge", NOW, null);
+    insert.run("live", NOW + 1, null);
+    return fake;
+  };
+  it("deletes codes whose expiry has passed, used or not, and keeps the rest", async () => {
+    const { db, raw } = await seed();
+    expect(await cleanupPairingCodes(db, NOW)).toBe(3);
+    expect(raw.prepare("SELECT nonce FROM pairing_codes").all()).toEqual([{ nonce: "live" }]);
+  });
+  it("leaves stations and guardians alone", async () => {
+    const { db, raw } = await seed();
+    raw.prepare("INSERT INTO guardians (id, station_id, channel, chat_id, lang, created_at) VALUES ('g1xxxxxxxxxx', 'station-aaaaaaaa', 'seance', NULL, 'en', 1)").run();
+    await cleanupPairingCodes(db, NOW);
+    expect(raw.prepare("SELECT count(*) AS n FROM stations").get()).toEqual({ n: 1 });
+    expect(raw.prepare("SELECT count(*) AS n FROM guardians").get()).toEqual({ n: 1 });
+  });
+  it("deletes nothing when no code has expired, and lets a database error reach the caller", async () => {
+    const { db } = await seed();
+    expect(await cleanupPairingCodes(db, 0)).toBe(0);
+    const broken = { prepare: () => ({ bind: () => ({ run: vi.fn().mockRejectedValue(new Error("d1 down")) }) }) } as unknown as D1Database;
+    await expect(cleanupPairingCodes(broken, NOW)).rejects.toThrow("d1 down");
   });
 });
