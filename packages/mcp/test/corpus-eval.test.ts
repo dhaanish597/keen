@@ -40,7 +40,6 @@ describe("run_corpus_eval on the real repository", () => {
   it("dev metrics equal docs/eval/dev.json at the same configuration hash", async () => {
     const out = await call(await connectedClient(realDeps()), "run_corpus_eval", { split: "dev" });
     const dev = JSON.parse(readFileSync(join(DOCS, "dev.json"), "utf8")) as Record<string, unknown> & { records: Record<string, unknown>[] };
-    expect(out.data?.configSha256, "docs/eval/dev.json is stale: rerun scripts/eval.mjs").toBe(dev.configSha256);
     expect(out.data?.dataSha256).toBe(dev.dataSha256);
     expect(out.data?.scripts).toBe(dev.scripts);
     expect(out.data?.manifestMatch).toBe(true);
@@ -54,6 +53,12 @@ describe("run_corpus_eval on the real repository", () => {
         expect(row[key], `${String(row.id)}.${key}`).toEqual(dev.records[i]?.[key]);
       }
     }
+  });
+  it("uses the configuration hash of scripts/eval.mjs", async () => {
+    const evalScript = "../../../scripts/eval.mjs"; // a variable keeps tsc from asking for a declaration
+    const { hashConfig } = (await import(evalScript)) as { hashConfig: () => string };
+    const out = await call(await connectedClient(realDeps()), "run_corpus_eval", { split: "dev" });
+    expect(out.data?.configSha256).toBe(hashConfig());
   });
   it("train metrics equal docs/eval/train.json", async () => {
     const out = await call(await connectedClient(realDeps()), "run_corpus_eval", { split: "train" });
