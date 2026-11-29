@@ -99,6 +99,21 @@ describe("DELETE guardian and station (R6.1 to R6.3, R6.5)", () => {
     expect(await fx.deps.repo.findGuardian(paired.guardian!.id)).not.toBeNull();
     expect((await call(fx.app, "DELETE", "/api/stations/me/guardians/x")).status).toBe(401);
   });
+  it("answers 400 with the calm envelope for a malformed :gid, and touches nothing (S6)", async () => {
+    const { id, auth } = await station();
+    const paired = await pair(id, "n1", 555);
+    const bad = ["x", "short", "toolongtoolongtoolong", "has%20space12", "%27%20OR%201%3D1%20--", "..%2F..%2Fme", "%00%00%00%00%00%00", "é%C3%A9é%C3%A9é%C3%A9", "a".repeat(200)];
+    for (const gid of bad) {
+      const res = await call(fx.app, "DELETE", `/api/stations/me/guardians/${gid}`, auth);
+      expect(res.status, gid).toBe(400);
+      expect(await res.json(), gid).toEqual({ ok: false, error: expect.any(String) });
+    }
+    expect(await fx.deps.repo.findGuardian(paired.guardian!.id)).not.toBeNull();
+    expect(fx.rooms.calls.filter((c) => c.startsWith("remove:"))).toEqual([]);
+  });
+  it("checks the credential before the :gid, so a bad :gid with no credential is 401", async () => {
+    expect((await call(fx.app, "DELETE", "/api/stations/me/guardians/%27%20OR%201%3D1")).status).toBe(401);
+  });
   it("a séance guardian is removed without a Telegram message", async () => {
     const { id, auth } = await station();
     const paired = await pair(id, "n1", null);

@@ -186,6 +186,20 @@ describe("admin routes (replay-graveyard 9.1, 9.2)", () => {
     expect((await admin(fx, "POST", `/api/graveyard/${id}/approve`)).status).toBe(404);
     expect((await admin(fx, "POST", "/api/graveyard/nope00000000/approve")).status).toBe(404);
   });
+  it.each(["approve", "reject"] as const)("%s answers 400 with the calm envelope for a malformed :id and changes nothing (S6)", async (action) => {
+    const id = ((await (await submit(fx, await stationToken(), body())).json()) as { id: string }).id;
+    const bad = ["x", "short", "toolongtoolongtoolong", "%27%20OR%201%3D1%20--", "..%2F..%2Fx", "%00%00%00%00%00%00", "a".repeat(200)];
+    for (const value of bad) {
+      const res = await admin(fx, "POST", `/api/graveyard/${value}/${action}`);
+      expect(res.status, value).toBe(400);
+      expect(res.headers.get("cache-control")).toBe("no-store");
+      expect(await res.json(), value).toEqual({ ok: false, error: expect.any(String) });
+    }
+    expect(rows()).toEqual([expect.objectContaining({ id, status: "pending" })]);
+  });
+  it("checks the admin token before the :id, so a malformed :id with a wrong token is 401", async () => {
+    expect((await admin(fx, "POST", "/api/graveyard/%27%20OR%201%3D1/approve", "wrong")).status).toBe(401);
+  });
   it("reject deletes the row, pending or approved", async () => {
     const a = ((await (await submit(fx, await stationToken(), body(), ip(1))).json()) as { id: string }).id;
     const b = ((await (await submit(fx, await stationToken(), body(), ip(2))).json()) as { id: string }).id;

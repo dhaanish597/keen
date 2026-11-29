@@ -96,6 +96,14 @@ describe("token rules (R8.1, R8.3)", () => {
     expect((await connect(station, "owner")).status).toBe(401);
     expect((await connect(station, "")).status).toBe(401);
   });
+  it("answers 400 for a malformed :id after the Origin check, before any token work (S6)", async () => {
+    for (const id of ["x", "%27%20OR%201%3D1", "a".repeat(200), "sess-aaaaaaaaaaa%00"]) {
+      const res = await connect(station, "station", { url: `https://keen.example/ws/sessions/${id}?role=station` });
+      expect(res.status, id).toBe(400);
+      expect(await res.json(), id).toEqual({ ok: false, error: expect.any(String) });
+    }
+    expect((await connect(station, "station", { url: "https://keen.example/ws/sessions/x?role=station", origin: "https://evil.example" })).status).toBe(403);
+  });
   it("answers 410 when the session has ended or been replaced, after the token passes", async () => {
     await fx.rooms.init(`st:${STATION}`, { meta: { sessionId: "sess-bbbbbbbbbbb", stationId: STATION, nickname: "Amma", mode: "live", lang: "en", origin: "https://keen.example", createdAt: 0, expiresAt: fx.clock.now + 1000 }, guardians: [] });
     expect((await connect(station, "station")).status).toBe(410);

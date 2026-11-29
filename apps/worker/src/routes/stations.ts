@@ -2,6 +2,7 @@
 import { StationCreateRequestSchema } from "@keen/engine/switchboard";
 import { Hono } from "hono";
 import type { AppEnv } from "../app.ts";
+import { GuardianIdSchema, readParam } from "./params.ts";
 import { signStationCredential, verifyStationCredential } from "../signing/credentials.ts";
 import { newNonce, newStationId } from "../signing/ids.ts";
 import { PAIRING_TTL_S, issuePairingCode } from "../signing/pairing-code.ts";
@@ -56,7 +57,9 @@ const removeGuardian = (factory: Factory) => async (c: Ctx): Promise<Response> =
   const deps = factory(c.env);
   const auth = await requireStation(c, deps);
   if (!auth.ok) return auth.res;
-  const row = await deps.repo.deleteGuardian(auth.station.id, c.req.param("gid") ?? "");
+  const gid = readParam(c, "gid", GuardianIdSchema);
+  if (!gid.ok) return gid.res;
+  const row = await deps.repo.deleteGuardian(auth.station.id, gid.data);
   if (row === null) return fail(c, 404, "api.error.not_found");
   await afterUnpair(deps, auth.station, row);
   return c.json({ ok: true as const });

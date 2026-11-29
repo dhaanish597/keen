@@ -484,3 +484,9 @@ wipe-pending.test.ts > the marker and the delete both fail (privacy audit L3)
 - **Counterexample:** `[{session abcdefghijklmnop}, {verdict stage 5}, reload, reload, {session abcdefghijklmnop}]` gave stage 0, expected 5.
 - **Which was wrong:** the code. After the first reload the stage waits in `carriedStage` while the meter shows 0, but `toSnapshot` saved only the displayed 0, so the second reload lost it.
 - **Fix:** `toSnapshot` saves `max(displayedStage, carriedStage)` (`apps/web/src/station/core/station-state.ts`). Regression test `station-state.snapshot.test.ts` failed before the fix and passes after. The property was not changed.
+## 2026-11-29 ops-hardening security S6 P44 fixture used a malformed tombstone id
+- **Property:** P44 (only owner-approved tombstones are public), `apps/worker/test/graveyard/graveyard.prop.test.ts`.
+- **Seed:** 966887110, path `8:1:1`.
+- **Counterexample:** `[{"op":"reject","pick":0,"variant":"right"},{"op":"pending","variant":"right"}]`. The first op acts on the placeholder id `nothingtoact0` (13 characters) because nothing exists yet, and the test expected 404 but got 400.
+- **Requirement:** security S6, the `:id` path parameter must match a zod schema (12 URL-safe characters) and a malformed one is a 400. The invariant P44 checks (the public list equals the approved rows) was not violated.
+- **Which was wrong:** the test fixture. Its stand-in for "an id that does not exist" was one character too long, so it was no longer an unknown id but a malformed one. The property, its generators and its model are unchanged; the placeholder is now the well-formed 12-character `nothingtoact`, so the unknown-id 404 branch is still exercised. Malformed ids get their own example tests in `test/graveyard/routes.test.ts`.

@@ -9,6 +9,7 @@ import { dayWithinOne, indiaDay } from "../graveyard/day.ts";
 import type { GraveyardDeps, GraveyardDepsFactory } from "../graveyard/deps.ts";
 import { adminCheck, sessionSubject, submitChecks } from "../graveyard/limits.ts";
 import { clientKey } from "../limits/client-key.ts";
+import { TombstoneIdSchema, readParam } from "./params.ts";
 import { verifyToken } from "../signing/tokens.ts";
 import { type Ctx, bearer, fail, readBody } from "../stations/http.ts";
 import { t } from "../telegram/strings.ts";
@@ -69,9 +70,11 @@ const moderate = (factory: GraveyardDepsFactory, action: "approve" | "reject") =
   const deps = factory(c.env);
   const refused = await guardAdmin(c, deps);
   if (refused !== null) return refused;
-  const id = c.req.param("id") ?? "";
-  const done = action === "approve" ? await deps.repo.approve(id, indiaDay(deps.now())) : await deps.repo.reject(id);
   c.header("Cache-Control", NO_STORE);
+  const param = readParam(c, "id", TombstoneIdSchema);
+  if (!param.ok) return param.res;
+  const id = param.data;
+  const done = action === "approve" ? await deps.repo.approve(id, indiaDay(deps.now())) : await deps.repo.reject(id);
   return done ? c.json({ ok: true as const, id }) : fail(c, 404, "api.error.not_found");
 };
 export function graveyardRoutes(factory: GraveyardDepsFactory): Hono<AppEnv> {

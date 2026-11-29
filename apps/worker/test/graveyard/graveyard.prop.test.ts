@@ -132,7 +132,7 @@ describe("P44 · R9.1 R10.1 only owner-approved tombstones are public", () => {
           const res = await adminCall(fx, "GET", "/api/graveyard/pending", op.variant, n);
           expect(res.status).toBe(op.variant === "right" ? 200 : 401);
         } else {
-          const id = known.length === 0 ? "nothingtoact0" : (known[op.pick % known.length] as string);
+          const id = known.length === 0 ? "nothingtoact" : (known[op.pick % known.length] as string);
           const res = await adminCall(fx, "POST", `/api/graveyard/${id}/${op.op}`, op.variant, n);
           if (op.variant !== "right") expect(res.status).toBe(401);
           else if (op.op === "approve" && model.pending.has(id)) {
