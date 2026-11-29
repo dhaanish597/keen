@@ -51,7 +51,7 @@ out, ship Atkinson Next and the two Noto fallbacks only and record the cut in DE
     - Files: `apps/web/vite/pending-strip.ts`, `apps/web/vite.config.ts`,
       `scripts/check-dist-pending.mjs`, `scripts/test/check-dist-pending.test.mjs`, `package.json`, CI
     - _Requirements: 9.1, 9.2, 9.3, 9.4_
-  - [ ] 2.3 Announcer and skip link
+  - [x] 2.3 Announcer and skip link
     - Test first: property P53; one region per screen; text cleared after 1 s; skip link moves
       focus to `main`
     - Files: `apps/web/src/a11y/{announce.ts,Announcer.tsx,SkipLink.tsx}`, tests

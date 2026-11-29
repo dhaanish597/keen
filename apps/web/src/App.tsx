@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
 import { AppProviders } from "./AppProviders.tsx";
+import { AppChrome } from "./a11y/AppChrome.tsx";
 import { resolveRoute } from "./routes.ts";
 import type { SettingsStore } from "./settings/settings-store.ts";
 import { ConsentGate } from "./setup/ConsentScreen.tsx";
@@ -54,7 +55,9 @@ function Screens() {
 export function App(props: Readonly<{ store?: SettingsStore }>) {
   return (
     <AppProviders {...(props.store ? { store: props.store } : {})}>
-      <Screens />
+      <AppChrome>
+        <Screens />
+      </AppChrome>
     </AppProviders>
   );
 }

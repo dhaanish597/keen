@@ -1,0 +1,28 @@
+import type { ReactNode } from "react";
+import { resolveRoute } from "../routes.ts";
+import { useSettings } from "../settings/SettingsProvider.tsx";
+import { Announcer } from "./Announcer.tsx";
+import { ScreenTools } from "./ScreenTools.tsx";
+import { SkipLink } from "./SkipLink.tsx";
+/** The séance has its own menu with the same two switches; the consent screen has its own language choice. */
+function showTools(route: ReturnType<typeof resolveRoute>, consented: boolean): boolean {
+  if (route === "seance" || route === "spike") return false;
+  if (route === "station" || route === "setup") return consented;
+  return true;
+}
+/**
+ * What every route shares: the skip link first, the one polite live region, the screen, then
+ * language and calm mode (R1.2, R4.5, R6.1, R8.1).
+ */
+export function AppChrome({ children }: Readonly<{ children: ReactNode }>) {
+  const { settings } = useSettings();
+  const route = resolveRoute(window.location.pathname);
+  return (
+    <>
+      <SkipLink />
+      <Announcer />
+      {children}
+      {showTools(route, settings.consent !== null) ? <ScreenTools /> : null}
+    </>
+  );
+}

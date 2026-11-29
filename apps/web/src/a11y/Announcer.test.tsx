@@ -1,0 +1,51 @@
+// calm-accessibility 2.3 · R6.1 R6.2: one polite region, empty at first, cleared after 1 s.
+import { act, cleanup, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { AppProviders } from "../AppProviders.tsx";
+import { createSettingsStore } from "../settings/settings-store.ts";
+import type { AnnounceState } from "./announce.ts";
+import { Announcer, useAnnounceState } from "./Announcer.tsx";
+const base: AnnounceState = { stage: 0, cutIn: "", familyAlerted: false, familyJoined: 0, degraded: false, connection: "online", progress: null, result: null };
+function Screen(props: Readonly<{ state: AnnounceState }>) {
+  useAnnounceState(props.state);
+  return <p>screen</p>;
+}
+const ui = (state: AnnounceState) => (
+  <AppProviders store={createSettingsStore(window.localStorage)}><Announcer /><Screen state={state} /></AppProviders>
+);
+beforeEach(() => { vi.useFakeTimers(); window.localStorage.clear(); });
+afterEach(() => { cleanup(); vi.useRealTimers(); });
+const region = () => document.querySelector("[data-announcer]") as HTMLElement;
+describe("Announcer", () => {
+  it("is one polite status region, mounted at load and empty", () => {
+    render(ui(base));
+    expect(document.querySelectorAll("[data-announcer]")).toHaveLength(1);
+    expect(region().getAttribute("role")).toBe("status");
+    expect(region().getAttribute("aria-live")).toBe("polite");
+    expect(region().textContent).toBe("");
+  });
+  it("announces a change once, in the chosen language's key text, then clears after 1 s so the same text can come again", () => {
+    const view = render(ui(base));
+    view.rerender(ui({ ...base, stage: 3 }));
+    expect(region().textContent).toBe("Told to keep it secret");
+    act(() => { vi.advanceTimersByTime(999); });
+    expect(region().textContent).not.toBe("");
+    act(() => { vi.advanceTimersByTime(2); });
+    expect(region().textContent).toBe("");
+    view.rerender(ui({ ...base, stage: 3 }));
+    expect(region().textContent).toBe("");
+    view.rerender(ui({ ...base, stage: 4 }));
+    expect(region().textContent).not.toBe("");
+  });
+  it("says nothing on a re-render with the same state", () => {
+    const view = render(ui({ ...base, stage: 2 }));
+    view.rerender(ui({ ...base, stage: 2 }));
+    expect(region().textContent).toBe("");
+  });
+  it("puts two changes of one update into one write", () => {
+    const view = render(ui(base));
+    view.rerender(ui({ ...base, stage: 3, familyAlerted: true }));
+    expect(region().textContent).toBe("Told to keep it secret Your family has been alerted.");
+    expect(screen.getAllByRole("status")).toHaveLength(1);
+  });
+});

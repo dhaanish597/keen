@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
+import { useReportListening } from "../a11y/listening.ts";
 import { SetupFlow } from "../setup/SetupFlow.tsx";
 import { isSetupDone, markSetupDone } from "../setup/setup-done.ts";
 import { StationScreen } from "./ui/StationScreen.tsx";
 import { useStationRuntime, type UseStationRuntimeOptions } from "./useStationRuntime.ts";
 function StationHome({ options }: Readonly<{ options?: UseStationRuntimeOptions }>) {
   const station = useStationRuntime(options);
+  useReportListening(station.listening.phase === "listening");
   return (
     <StationScreen
       listening={station.listening}

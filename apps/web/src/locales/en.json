@@ -42,6 +42,7 @@
   "setup.language.en": "English",
   "setup.language.hi": "हिन्दी",
   "setup.language.ta": "தமிழ்",
+  "a11y.skip": "Skip to main content",
   "settings.tools.open": "Language and display",
   "settings.lang.label": "Language",
   "settings.lang.locked": "The language can't change while Keen is listening.",

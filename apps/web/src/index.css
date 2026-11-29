@@ -96,12 +96,28 @@ html {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
-.sr-only-focusable:not(:focus-visible) {
+/* The skip link is off-screen until it has focus, then sits at the top left with a 56 px target. */
+.skip-link {
   position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+  left: -9999px;
+  top: 0.5rem;
+  z-index: 100;
+  min-height: 56px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 1rem;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: underline;
+}
+.skip-link:focus {
+  left: 0.5rem;
+}
+
+/* Secondary panels hide from stage 4 (ui-design Escalation): the station keeps one screen and one action. */
+body:has(.station-frame[data-stage="4"], .station-frame[data-stage="5"]) .screen-tools {
+  display: none;
 }
 
 /* Station sizes (ui-design): body 22 px, button labels 28 px bold, targets at least 56 px.
