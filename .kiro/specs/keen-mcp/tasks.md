@@ -42,7 +42,7 @@ the red-team run. Budget: about 1.5 days for one builder.
       counts, a number split across lines caught; replace the old comment in `server.ts`
     - Files: `packages/mcp/src/server.ts`, `packages/mcp/src/tools/redact.ts`, tests
     - _Requirements: 1.1, 1.5, 3.1, 3.3_
-  - [ ] 2.2 `replayLines` and `analyze_transcript`
+  - [x] 2.2 `replayLines` and `analyze_transcript`
     - Test first: line IDs and times, window of 6, `too_long`, result fields; differential test
       against `simulateScript` on every train script (reads train through `RepoReader`)
     - Files: `packages/mcp/src/replay.ts`, `packages/mcp/src/tools/analyze.ts`,

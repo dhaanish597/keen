@@ -1,6 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { ENGINE_VERSION } from "@keen/engine";
 import { NO_CHECKOUT, type RepoReader } from "./repo-reader.ts";
+import { registerAnalyzeTool } from "./tools/analyze.ts";
 import { registerRedactTool } from "./tools/redact.ts";
 export const SERVER_NAME = "keen";
 // The only way tools reach files. With no reader the corpus tools say they need a checkout.
@@ -20,6 +21,6 @@ export function createServer(deps: ServerDeps = { repo: NO_CHECKOUT }): McpServe
     }),
   );
   registerRedactTool(server);
-  void deps;
+  registerAnalyzeTool(server, deps);
   return server;
 }
