@@ -71,7 +71,7 @@ commit. This spec comes before scam-engine, which depends on `redact`.
     - _Requirements: 1.5, 2.3, 2.4, 2.6, 3.2, 6.2_
 
 - [ ] 5. `redactWindow()`
-  - [ ] 5.1 Joined measurement and per-text splitting
+  - [x] 5.1 Joined measurement and per-text splitting
     - Test first: `packages/engine/test/redaction/window.test.ts` (a run split across two and
       three texts; output length equals input length; empty texts kept)
     - Implement: extend `packages/engine/src/redaction/redact.ts` (move splitting into
