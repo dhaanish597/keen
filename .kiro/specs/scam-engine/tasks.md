@@ -102,7 +102,7 @@ task 11.6 waits for it.
   - [x] 7.2 Property P01: risk is an integer in [0, 100]
     - `packages/engine/test/engine/p01-risk-range.test.ts`, test name `P01 · R5.4 …`
     - _Requirements: 5.4, 2.2_
-  - [ ] 7.3 Property P02: adding a scam signal never lowers risk
+  - [x] 7.3 Property P02: adding a scam signal never lowers risk
     - `packages/engine/test/engine/p02-risk-monotone.test.ts`, test name `P02 · R5.5 …`
     - _Requirements: 5.1, 5.2, 5.3, 5.5_
   - [ ] 7.4 Candidate stage and `nextStage`
