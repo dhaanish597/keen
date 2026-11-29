@@ -81,7 +81,7 @@ line then plays instead.
       the headline and speaks once, close records `closed` and keeps the stage-5 border
     - Files: `apps/web/src/station/ui/StationScreen.tsx`, `apps/web/src/keen/StationKeen.tsx`, test
     - _Requirements: 2.2, 2.5, 2.6, 3.5_
-  - [ ] 5.3 Privacy property on the orchestrator
+  - [x] 5.3 Privacy property on the orchestrator
     - Property P36 (spy part): generated setup and call histories through `useStation` with fakes
       for `fetch`, `WebSocket`, `console`, both storages; no captured value holds the word or clip
     - Files: `apps/web/src/station/station-privacy.prop.test.ts`
