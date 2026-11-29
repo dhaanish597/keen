@@ -69,7 +69,7 @@ line then plays instead.
     - _Requirements: 5.1, 5.2, 5.5, 6.1, 6.4_
 
 - [ ] 5. Station keen
-  - [ ] 5.1 Plan and trigger
+  - [x] 5.1 Plan and trigger
     - Test first: `planKeenSequence` for every combination (Sound, voice, secret word, vibration,
       operator line present or not), at most 30 s, never a line containing the word; `stationStep`
       starts it once and reopens the card silently after a reload; property P33 (station part)
