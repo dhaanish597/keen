@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "latin": [
+    { "from": "ee", "to": "i" },
+    { "collapseRepeats": true }
+  ],
+  "devanagari": [
+    { "from": "\u0901", "to": "\u0902" },
+    { "from": "\u093c", "to": "" }
+  ],
+  "tamil": []
+}

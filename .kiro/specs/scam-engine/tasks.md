@@ -28,7 +28,7 @@ task 11.6 waits for it.
       `llmMinConfidence` 0.5 each fail)
     - Implement: `packages/engine/src/config/weights-schema.ts`, `packages/engine/lexicon/weights.json`
     - _Requirements: 2.2, 2.3, 2.6_
-  - [ ] 2.2 Lexicon and variants schemas
+  - [x] 2.2 Lexicon and variants schemas
     - Test first: `packages/engine/test/engine/lexicon-schema.test.ts` (missing language list,
       extra field, empty `sources`, bad source id)
     - Implement: `packages/engine/src/config/lexicon-schema.ts`, `packages/engine/lexicon/variants.json`
