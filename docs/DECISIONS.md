@@ -562,3 +562,35 @@ message that keeps a live séance link until the token expires (P2, now stated i
 Open before the `kiroween-submission` tag: deploy and re-check the live headers (S1); a decision on a
 global daily model-call cap (S2); the WebKit CSP run (S3); the invocation-log check (P1); the remaining
 Low items are fixes for the owning lanes.
+## D84. Demo scripts are purpose-written and live in `packages/corpus/demo/`
+Replay plays four calls written for it (digital arrest en, bank KYC hi, courier/customs ta, a benign bank
+callback en). Train scripts built the lexicons and prompt examples, so replaying one would show the engine
+on text it was built from; dev was used for tuning; the held-out split is forbidden. `pnpm validate-demo`
+runs in CI: it fails on a shared id or turn text with `data/all/` (normalised, compared by hash), on any
+lexicon or prompt that cites a demo id, and on a lexicon-only replay that misses `demo.expected`. The demo
+text was adjusted until the lexicon path reached each stage, which is acceptable only because Replay
+publishes no numbers. The Hindi and Tamil drafts are `review: "pending"`. At 1x the default script runs
+about 82 s, at 2x about 48 s (`estimateRunS`).
+## D85. A tombstone holds keys and numbers, never words
+A tombstone is a family, a max stage, a stage trail, one to three explanation keys, a language, a day and a
+source. The strict schema has no free-text field, the D1 table has no text, session, station or IP column,
+and each viewer reads the keys in their own language. Rejected: a paraphrase stored as text (a free column
+could carry caller words). `guessFamily` uses `lexicon/families.json`, built from train only, with Hindi and
+Tamil marked pending. The owner approves every tombstone before `/graveyard` shows it, with a bearer token
+(`GRAVEYARD_ADMIN_TOKEN`) compared in constant time; Cloudflare Access was rejected as another account setup
+for one owner.
+## D86. The Graveyard routes join the route policy; the public list sets its own 300 s cache header
+The ops-hardening rule is that the task adding a route adds its policy row, so the five Graveyard routes
+have rows, and `graveyardPerSession` (1), `graveyardPerClientDay` (5) and `graveyardAdminPerClientHour` (60)
+are in `ALL_LIMITS` with one matrix case each. The public list row uses cache `public-60`, which only fills
+a missing header, so the handler sets `public, max-age=300` (replay-graveyard 10.1). P56 now allows that one
+header on a 200 answer. Open for ops-hardening: an error answer from a `public-60` route would also be
+marked public for 60 s, because `applyApiHeaders` ignores the status. The pending-tombstone cleanup
+(`cleanupPendingTombstones`) is written and tested but is not yet called from the cron in `src/index.ts`.
+## D87. Rehearsal ghosts come from reviewed train scripts, so only English exists today
+`scripts/build-ghosts.mjs` reads `data/train/` only and keeps scam scripts with `review: "done"`. Every
+Hindi and Tamil train script is still pending, so `ghosts.json` holds eight English ghosts. A Hindi or Tamil
+viewer gets the English ghost with a plain note, and a Hindi or Tamil ghost appears as soon as a fluent
+speaker marks a train script done and `pnpm build-ghosts` is run. `pnpm check-ghosts` runs in CI and fails
+on a stale file or an id outside train. Rehearsal opens no session, calls no model and sends no taar; its
+only request is the cached `GET /api/graveyard`.

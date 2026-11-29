@@ -249,3 +249,22 @@ fast-check printed when a mutant was run; the committed code passes every proper
   stage on a reload failed with `[[{"op":"alert","stage":3,"n":0},{"op":"reload"}]]`.
 Not run: P40 and P33 (séance part) were not mutated. P40's generator covers every stage and option, and
 P33's second property restates the rule independently of the implementation.
+## 2026-11-29 replay-graveyard T2.1, T5.2, T6.4, T10.1
+Mutation checks and one wrong test, not failures of committed code. No property, generator or requirement was
+changed to make anything pass, and no counterexample was invented. The counterexamples below are the ones
+fast-check printed when a mutant was run; the committed code passes every property.
+- T2.1 (`demo-script.test.ts`): the first hand-computed value for `estimateRunS` at 1x (16.1 s) was wrong in
+  the test. I had added each gap to the absolute `t` instead of to the previous turn's start, as requirement
+  3.1 says. The code returned 16.4 s, which is the correct value for the rule; the test's arithmetic and
+  comment were fixed. The 2x value was right.
+- P43 summary part: adding the first redacted text to the summary's explanation failed
+  "the summary holds no marker and only closed-set values" with
+  `[[{"stage":1,"signalTypes":["AUTHORITY_CLAIM"],"explanation":["explain.signal.payment_demand"]}],[]]`.
+- P43 route part: accepting a body with a free-text `family` or an extra field failed with
+  `[[{"family":"\u27e6aaaa\u27e7"},{"family":"digital_arrest","maxStage":5,"trail":[1,3,5],"explanation":["explain.signal.payment_demand"],"lang":"en","day":"2026-11-29","source":"replay","extra":"\u27e6a\u0b80 a\u27e7"}]]`.
+- P44: listing pending rows publicly failed with `[[{"op":"submit"},{"op":"approve","pick":0,"variant":"right"}]]`;
+  accepting a prefix of the admin token failed with
+  `[[{"op":"pending","variant":"prefix"},{"op":"reject","pick":0,"variant":"right"}]]`.
+- P20: leaving `hang_up` out of the denominator failed with
+  `[[{"kind":"rite","stage":1},{"kind":"hang_up","stage":1}],{"rite":1,"hang_up":1,"risky":0}]`.
+Not run: P42 (Replay timeline) is not built yet, so it has no check here.
