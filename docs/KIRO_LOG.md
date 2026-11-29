@@ -84,3 +84,15 @@ insert, and loosening the guardian cap from `< ?8` to `<= ?8`, each made P26 fai
 counterexample for the first: `[{"op":"code","nonce":2,"station":1,"ttl":28},{"op":"redeem","nonce":2,"station":1,"chat":null},{"op":"redeem","nonce":2,"station":1,"chat":1}]`,
 seed `20261131`). `repo.ts` was
 restored and is byte-identical to the committed file.
+## 2026-11-29 the-keen T3.2 and T2.1
+Mutation checks, not failures of committed code. Nothing was changed in a property or a generator
+to make it pass. No fast-check counterexample applies and no seed is recorded.
+- P34 (`hold.prop.test.ts`): changing the completion test in `holdStep` from `>= HOLD_MS` to
+  `>= HOLD_MS - 1` made "done is true exactly when some press lasted 2,000 ms or more" fail.
+- P35 (`sounds.prop.test.ts`): removing the pitch-rise rule, the onset-gap rule, the attack rule or
+  the duration rule from `checkSound` each made a generated-spec property fail. Removing the
+  phrase-count rule did not: the generator rarely produces an accepted spec with four or more
+  phrases, and the example test "rejects more phrases than the limit" is what covers that rule.
+  The first version of the P35 generator also failed these mutation checks for the onset rule
+  (onsets were too spread out), so the generator was widened before the commit: onset gaps now
+  cluster around 1/3 s, and a sanity test requires accepted and rejected specs in a sample.
