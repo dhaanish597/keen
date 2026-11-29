@@ -36,6 +36,7 @@ function Intro({ scripts, onPick }: Readonly<{ scripts: readonly DemoScript[]; o
 export default function ReplayPage({ scripts = listScripts(), options }: ReplayPageProps) {
   const { t } = useI18n();
   const [chosen, setChosen] = useState<DemoScript | null>(null);
+  const [run, setRun] = useState(0);
   useEffect(() => {
     document.title = `${t("replay.title")} · Keen`;
   }, [t]);
@@ -45,7 +46,7 @@ export default function ReplayPage({ scripts = listScripts(), options }: ReplayP
       {chosen === null ? (
         <Intro scripts={scripts} onPick={setChosen} />
       ) : (
-        <ReplayRun key={chosen.id} script={chosen} onBack={() => setChosen(null)} {...(options ? { options } : {})} />
+        <ReplayRun key={`${chosen.id}:${run}`} script={chosen} onBack={() => setChosen(null)} onRestart={() => setRun((n) => n + 1)} {...(options ? { options } : {})} />
       )}
     </div>
   );

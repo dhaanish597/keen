@@ -26,13 +26,13 @@ async function begin(h: Harness, speed: "1×" | "2×" = "2×"): Promise<void> {
 }
 
 describe("Replay controls", () => {
-  it("starts at 1x and offers 2x, each at least 56 px", async () => {
+  it("starts at 1x and offers 2x, each at least 56 px (the plate buttons are 64)", async () => {
     renderReplay(makeHarness());
     await act(async () => fireEvent.click(document.querySelector('[data-script="demo-digital_arrest-en-01"]') as Element));
     await act(async () => { await vi.advanceTimersByTimeAsync(10); });
     expect(button("1×").getAttribute("aria-pressed")).toBe("true");
     expect(button("2×").getAttribute("aria-pressed")).toBe("false");
-    for (const name of ["1×", "2×", "Play"]) expect(button(name).style.minHeight).toBe("56px");
+    for (const name of ["1×", "2×", "Play"]) expect(Number.parseInt(button(name).style.minHeight, 10)).toBeGreaterThanOrEqual(56);
   });
 
   it("keeps Play unavailable until the station socket is open, then enables it", async () => {

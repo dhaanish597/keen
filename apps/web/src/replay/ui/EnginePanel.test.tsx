@@ -67,13 +67,29 @@ describe("EnginePanel", () => {
     expect(panel().textContent).not.toContain("Line 1:");
   });
 
-  it("is closed on a phone and open on a desktop", () => {
+  it("keeps the line-by-line details closed on a phone and on a desktop: the chips carry the picture", () => {
     vi.stubGlobal("matchMedia", (query: string) => ({ matches: false, media: query }));
     show([]);
     expect(panel().open).toBe(false);
     cleanup();
     vi.stubGlobal("matchMedia", (query: string) => ({ matches: true, media: query }));
     show([]);
-    expect(panel().open).toBe(true);
+    expect(panel().open).toBe(false);
+  });
+  it("counts accepted signals per step as chips, each utterance's signal once", () => {
+    const other: Signal = { ...signal, type: "PAYMENT_DEMAND", utteranceId: "u2", evidence: "send money" };
+    show([step({ accepted: [signal] }), step({ accepted: [signal, other] })]);
+    const chip = (n: number) => screen.getByTestId("engine-chips").querySelector(`[data-chip="${n}"]`);
+    expect(chip(1)?.getAttribute("data-count")).toBe("1");
+    expect(chip(5)?.getAttribute("data-count")).toBe("1");
+    expect(chip(3)?.getAttribute("data-count")).toBe("0");
+    expect(chip(5)?.textContent).toContain("Asking for money or codes");
+  });
+  it("shows the last model call on a small plate, and word list only when degraded", () => {
+    show([analyze({ at: 1 }), analyze({ at: 2, latencyMs: 90 })]);
+    expect(screen.getByTestId("engine-last-call").textContent).toBe("Groq · 90 ms");
+    cleanup();
+    show([analyze({ result: "degraded", provider: "lexicon", model: "lexicon", latencyMs: 3, degraded: true })]);
+    expect(screen.getByTestId("engine-last-call").textContent).toBe("word list only");
   });
 });

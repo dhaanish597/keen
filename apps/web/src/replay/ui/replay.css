@@ -1,0 +1,46 @@
+/* lane R: Replay run layout and the family board's escalation layers (ui-design Escalation). The layers sit
+   behind the board, at most 8% opaque, in loops of 20 s or more, and are not rendered in calm mode or under
+   reduced motion (atmosphereFor decides; this file only draws them). */
+@keyframes replay-grain-drift {
+  from { background-position: 0 0; }
+  to { background-position: 120px 80px; }
+}
+@keyframes replay-scorch-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.02); }
+}
+.replay-grain {
+  background-image: radial-gradient(circle at 1px 1px, var(--color-ink) 1px, transparent 0);
+  background-size: 6px 6px;
+  animation: replay-grain-drift linear infinite;
+}
+.replay-scorch {
+  background: radial-gradient(ellipse at center, transparent 50%, var(--color-mourning) 100%);
+  animation: replay-scorch-breathe ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .replay-grain, .replay-scorch { animation: none; }
+}
+/* The station inside a Replay panel is one panel of the page, not the whole screen. */
+.replay-station .station-frame,
+.replay-station .station-frame > div {
+  min-height: 0;
+}
+.replay-station .station-frame {
+  border-radius: 12px;
+}
+/* Pressure phrases the family sees underlined from stage 4: information, so it stays in calm mode. */
+.replay-pressure {
+  background: transparent;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--color-rust);
+  text-decoration-thickness: 4px;
+  text-underline-offset: 4px;
+}
+/* The keen card and the hang-up prompt are fixed over the whole screen. In Replay the label stays visible
+   above them, so they start below it (replay-graveyard 2.2). */
+body:has([data-testid="replay-label"]) [role="alertdialog"].fixed {
+  top: 5.5rem;
+}
