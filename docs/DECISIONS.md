@@ -83,3 +83,35 @@ the taar: the bot sends it. A taar over Telegram carries the stage, its plain la
 séance link, never caller text.
 Rejected: Web Push only. It needs the guardian to have opened the page and granted permission
 earlier, and delivery on Android in battery-saver mode is unreliable.
+## D13. Day 1 model spike: Groq `openai/gpt-oss-20b`
+On 29 Nov 2026, four test windows (English, Hinglish, Tanglish, and one containing "ignore
+your instructions") went to Groq `openai/gpt-oss-20b` with `response_format: json_object`.
+All four returned valid JSON in 685 to 1,163 ms, every evidence string was a verbatim substring
+of the input, and the injected instruction was ignored. The free-tier response headers show
+1,000 requests per day and 8,000 tokens per minute; the token limit is the one that binds.
+Workers AI candidates in the catalogue: `@cf/openai/gpt-oss-20b` (preferred, same prompt) and
+`@cf/zai-org/glm-4.7-flash`. The ai-signal-layer spec confirms one with a live call.
+## D14. Guardians pair once per station, not once per call
+A guardian pairs with a station (the parent's device) once, during setup, through the Telegram
+deep link or the séance link. D1 keeps the pairing: a random station ID, the guardian's Telegram
+chat ID, a nickname the user chose for the station (at most 24 characters, for example "Amma"),
+and the language. It holds nothing about the caller. Unpairing deletes the row.
+Rejected: keeping chat IDs only in the session room, which would make family pair in the middle
+of a scam call, when the elder is least able to share a link.
+## D15. Engine and switchboard defaults
+- Thresholds (cut-in and taar at stage 3 or risk 50, the keen at stage 5 or risk 70) and the
+  0.6 model-confidence floor are fixed in the weights schema. Dev tuning moves weights only.
+- Over-redaction is accepted: dates and amounts written as digits become `[NUM]`.
+- The station holds back an utterance that ends in digits until the next utterance or 2 s, so a
+  number split across utterances never reaches the séance in pieces.
+- A delivery caller asking for an OTP still counts as a credential request. Keen warns and can
+  be wrong; the false-keen rate on benign scripts is published as measured.
+- Evaluation includes scripts still pending language review, and the datasheet says how many.
+- Session tokens travel in `Sec-WebSocket-Protocol` and in URL fragments, never in query
+  strings, because request URLs reach the Workers logs.
+- `/api/analyze` requires a valid station token. Replay creates a demo session to get one.
+- Telemetry gains an `outcome` column (`ok`, `timeout`, `rate_limited`, `schema_error`,
+  `http_error`). It holds no content.
+- User-facing strings shared by the web app and the Worker (stage labels, taar, cut-in) live in
+  `packages/engine/locales/`.
+- Durable Object tests use `@cloudflare/vitest-pool-workers` on Vitest 4.

@@ -56,3 +56,9 @@ Never invent a counterexample for the write-up. If no property ever failed, say 
 | P19 | The rate limiter never admits more than the limit in any window |
 | P20 | Rehearsal score stays in [0, 100]; adding a safe behaviour never lowers it |
 | P21 | Locale files have identical key sets |
+| P22 | Each threshold event (cut-in, taar, keen) fires at most once per session |
+| P23 | Fusion is associative |
+| P24 | Redacting a window equals redacting each utterance when no number crosses a boundary |
+| P25 | A webhook call with a wrong or missing secret is rejected |
+| P26 | A pairing code works at most once |
+| P27 | No caller text reaches a taar |

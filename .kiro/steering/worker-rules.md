@@ -30,8 +30,8 @@ Current bindings and settings:
   The client debounces about 1.2 s.
 - Whatever a provider returns (valid output, broken JSON, an unknown enum, a timeout), the
   response must still be schema-valid. Unknown signal types are dropped.
-- Write one telemetry row per call: ts, route, provider, model, latencyMs, ok, degraded, retry.
-  No content.
+- Write one telemetry row per call: ts, route, provider, model, latencyMs, ok, degraded, retry,
+  outcome. No content.
 
 ## Session room (Durable Object `SessionRoom`)
 - Roles: `station` and `guardian`. Tokens are HMAC-SHA256 with `LINK_HMAC_KEY` over session ID,
@@ -50,11 +50,11 @@ Current bindings and settings:
 ## Telegram (D12)
 - Bot @KeenOperatorBot. The webhook route checks `X-Telegram-Bot-Api-Secret-Token` against
   `TELEGRAM_WEBHOOK_SECRET` in constant time and parses every update with zod.
-- A guardian pairs by opening a `t.me/KeenOperatorBot?start=<code>` deep link. The code is
-  short-lived, single-use and HMAC-signed; the chat ID is kept in the session room only and is
-  deleted with it.
-- A taar over Telegram carries the stage, the plain label and the séance link. Never caller
-  text, transcript lines or redacted tokens.
+- A guardian pairs with a station once (D14) by opening a `t.me/KeenOperatorBot?start=<code>`
+  deep link. The code is short-lived, single-use and HMAC-signed. D1 keeps station ID, chat ID,
+  nickname and language until unpairing.
+- A taar over Telegram carries the station nickname, the stage, the plain label and the séance
+  link. Never caller text, transcript lines or redacted tokens.
 - Telegram calls use a 2.5 s timeout and never block the station. A failure is logged without
   content and the station never claims a guardian was alerted when the send failed.
 

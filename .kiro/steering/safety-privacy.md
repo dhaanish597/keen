@@ -19,9 +19,10 @@ private calls.
 5. Logs never contain caller text, tokens, secrets or full request bodies.
 6. Guardian links are HMAC-signed, tied to one session, and expire at session end or after 60
    minutes, whichever comes first.
-7. Telegram taar messages carry only the stage, its plain label and the séance link. No caller
-   text, transcript lines or redacted tokens go to Telegram. Guardian chat IDs live in the session
-   room only.
+7. Telegram taar messages carry only the station nickname, the stage, its plain label and the
+   séance link. No caller text, transcript lines or redacted tokens go to Telegram. D1 keeps a
+   guardian's Telegram chat ID only while that guardian is paired with a station (D14), and
+   never logs it.
 8. Graveyard tombstones are paraphrased and redacted, and stay pending until the owner approves
    them. Raw transcript lines are never published.
 
