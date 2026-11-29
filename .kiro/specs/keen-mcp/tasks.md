@@ -131,7 +131,7 @@ the red-team run. Budget: about 1.5 days for one builder.
     - _Requirements: 9.1, 9.2, 9.3, 9.4_
 
 - [ ] 7. Summon a new ghost
-  - [ ] 7.1 Hook file
+  - [x] 7.1 Hook file
     - Write `.kiro/hooks/summon-ghost.json` with the prompt from the design, after 4.2 has
       committed the 8 family descriptions
     - Files: `.kiro/hooks/summon-ghost.json`
