@@ -25,7 +25,7 @@ const row = (r: Pick<RoutePolicy, "method" | "path" | "limits"> & Partial<RouteP
   ({ auth: "none", origin: "browser", bodyLimit: 0, cache: "no-store", needs: HMAC, ...r });
 export const ROUTE_POLICY: readonly RoutePolicy[] = [
   row({ method: "GET", path: "/api/health", limits: { exempt: "the handler reads only env: no provider, D1 or room call" }, needs: [] }),
-  row({ method: "POST", path: "/api/analyze", auth: "station", bodyLimit: 16 * KB, limits: ["analyzePerSessionMinute", "analyzePerIpDay", "modelCallsPerSession"] }),
+  row({ method: "POST", path: "/api/analyze", auth: "station", bodyLimit: 16 * KB, limits: ["analyzePerSessionMinute", "analyzePerIpDay", "modelCallsPerSession", "modelCallsGlobalDay"] }),
   row({ method: "GET", path: "/api/lab", limits: ["labPerIpHour"] }),
   row({ method: "POST", path: "/api/stations", bodyLimit: 2 * KB, limits: ["stationsPerIpDay"] }),
   row({ method: "GET", path: "/api/stations/me", auth: "station_credential", limits: gate("the station credential") }),

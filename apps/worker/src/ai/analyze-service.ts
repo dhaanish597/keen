@@ -3,7 +3,7 @@
 // and latency only. Never window text, evidence, model output, addresses, tokens or keys.
 import { AnalyzeResponseSchema } from "@keen/engine";
 import type { AnalyzeRequest, AnalyzeResponse } from "@keen/engine";
-import { analyzeChecks, modelCallCheck } from "../limits/policy.ts";
+import { analyzeChecks, modelCallChecks } from "../limits/policy.ts";
 import type { CounterStore } from "../limits/counter-store.ts";
 import { toTelemetryRows, writeTelemetry } from "../telemetry/index.ts";
 import type { AppDeps } from "./app-deps.ts";
@@ -38,7 +38,7 @@ function sessionBudget(store: CounterStore, sessionId: string, now: number): Cal
   return {
     async tryConsume() {
       try {
-        return (await store.tryConsume([modelCallCheck(sessionId, now)]))[0] === true;
+        return (await store.tryConsume(modelCallChecks(sessionId, now))).every((ok) => ok);
       } catch {
         console.error("limits_unavailable", { route: "analyze", check: "model_calls" });
         return false;

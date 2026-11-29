@@ -59,6 +59,21 @@ const CASES: Record<LimitName, () => Promise<void>> = {
     expect(next.status).toBe(429);
     expect((await analyze(app, env, "Sess_fffffffffff", "203.0.113.99")).status).toBe(200); // another client key is unaffected
   },
+  async modelCallsGlobalDay() {
+    // A free-tier guard: across all sessions and clients, at most N model calls per UTC day.
+    const app = makeApp(); const env = await envFor();
+    const total = ALL_LIMITS.modelCallsGlobalDay.limit;
+    const perSession = ALL_LIMITS.modelCallsPerSession.limit;
+    for (let i = 0; i < total; i += 1) {
+      if (i % ALL_LIMITS.analyzePerSessionMinute.limit === 0) tick(60_000);
+      const sess = `Sess_${String(Math.floor(i / perSession)).padStart(11, "0")}`;
+      const s = await analyze(app, env, sess, `203.0.113.${Math.floor(i / 500) + 1}`);
+      if ((s.body as { degraded?: boolean }).degraded !== false) throw new Error(`call ${i + 1} was degraded`);
+    }
+    const after = await analyze(app, env, "Sess_fffffffffff", "198.51.100.7");
+    expect(after.status).toBe(200);
+    expect(after.body).toMatchObject({ provider: "lexicon", degraded: true });
+  },
   async modelCallsPerSession() {
     const app = makeApp(); const env = await envFor();
     const total = ALL_LIMITS.modelCallsPerSession.limit;

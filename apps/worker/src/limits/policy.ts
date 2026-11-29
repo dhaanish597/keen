@@ -6,6 +6,9 @@ export const LIMITS = {
   analyzePerIpDay: { limit: 600, windowMs: 86_400_000 },
   // The whole life of a sessionId, not a UTC day: 00:00 UTC is 05:30 IST, inside the hours people take calls.
   modelCallsPerSession: { limit: 40, windowMs: null },
+  // All sessions together, per UTC day. Groq's free tier allows 1,000 requests a day and Workers
+  // AI about 250 calls on the free neurons; past this the answer is the on-device word list.
+  modelCallsGlobalDay: { limit: 900, windowMs: 86_400_000 },
   labPerIpHour: { limit: 60, windowMs: 3_600_000 },
   seanceStatusPerIpHour: { limit: 30, windowMs: 3_600_000 },
 } as const satisfies Record<string, LimitSpec>;
@@ -28,6 +31,10 @@ export function analyzeChecks(sessionId: string, client: string, now: number): r
 }
 export function modelCallCheck(sessionId: string, now: number): LimitCheck {
   return buildCheck(`calls:${sessionId}`, LIMITS.modelCallsPerSession, now);
+}
+/** The session budget and the global daily budget, consumed together (all or none). */
+export function modelCallChecks(sessionId: string, now: number): readonly LimitCheck[] {
+  return [modelCallCheck(sessionId, now), buildCheck("calls-day:all", LIMITS.modelCallsGlobalDay, now)];
 }
 export function labCheck(client: string, now: number): LimitCheck {
   return buildCheck(`lab-hr:${client}`, LIMITS.labPerIpHour, now);
