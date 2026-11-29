@@ -46,7 +46,7 @@ thing to cut; Telegram covers closed pages. Task group 7 is optional and blocked
       property P37 (merge part) with the engine's redaction arbitraries
     - Files: `apps/web/src/seance/core/transcript.ts`, `apps/web/src/seance/core/transcript.prop.test.ts`
     - _Requirements: 5.1, 5.3_
-  - [ ] 2.3 Hang-up gate
+  - [x] 2.3 Hang-up gate
     - Test first: examples at 9,999 / 10,000 ms, closed socket, ack → seen, 10 s without ack →
       unconfirmed; property P38 with generated presses, flaps and reload points
     - Files: `apps/web/src/seance/core/hangup-gate.ts`, `apps/web/src/seance/core/hangup-gate.prop.test.ts`
