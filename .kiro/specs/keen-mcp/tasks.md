@@ -24,7 +24,7 @@ the red-team run. Budget: about 1.5 days for one builder.
     - Files: `packages/mcp/src/repo-reader.ts`, `packages/mcp/test/repo-reader.test.ts`,
       `packages/mcp/test/repo-reader.prop.test.ts`
     - _Requirements: 4.2, 4.3, 5.6_
-  - [ ] 1.3 Result helpers, refusals and the no-network check
+  - [x] 1.3 Result helpers, refusals and the no-network check
     - Test first: `ok` puts data in `structuredContent` and one text block; `refuse` uses only
       `REFUSALS`; a static test scans `packages/mcp/src` for network imports and `fetch`
     - Files: `packages/mcp/src/result.ts`, `packages/mcp/test/{result,no-network}.test.ts`
