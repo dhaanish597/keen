@@ -62,7 +62,8 @@ test.describe("demo guardian in a second tab", () => {
     const { page: guardian } = await openGuardianTab(context, await station.guardianUrl());
     await expect(guardian.getByRole("heading", { level: 1, name: "Demo's call" })).toBeVisible();
     await say(page, "My account number is 9 8 7 6 5 4 3 2 1 0 please note it.");
-    await expect(guardian.getByText(/My account number is \[NUM\]/)).toBeVisible();
-    expect(await guardian.locator("body").innerText()).not.toMatch(/\d(\D{0,2}\d){5}/);
+    await expect(guardian.getByText(/My account number is hidden/)).toBeVisible();
+    // The transcript text only: the page also shows stage numbers, a risk number and the row times.
+    expect((await guardian.locator("[data-line-text]").allInnerTexts()).join("\n")).not.toMatch(/\d(\D{0,2}\d){5}/);
   });
 });

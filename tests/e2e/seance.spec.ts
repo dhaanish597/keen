@@ -75,7 +75,7 @@ test.describe("the séance on a 360 px phone", () => {
       if (stage === 5) await guardian.waitForTimeout(500);
       expect(await axeIssues(guardian), `calm stage ${stage}`).toEqual([]);
     }
-    await expect(guardian.locator("[data-lamp]")).toHaveCount(5);
+    await expect(guardian.locator("section[aria-labelledby=seance-meter-title] [data-lamp]")).toHaveCount(5);
   });
   test("reduced motion: no grain, vignette or fog at stage 3, but the lamps stay", async ({ context, request }) => {
     const { station, guardian } = await rig(context, request, false);
@@ -83,7 +83,7 @@ test.describe("the séance on a 360 px phone", () => {
     await stationSend(station, verdict(3, 55));
     await expect(guardian.getByText("Stage 3 of 5").first()).toBeVisible();
     await expect(guardian.locator("[data-layer]")).toHaveCount(0);
-    await expect(guardian.locator("[data-lamp]")).toHaveCount(5);
+    await expect(guardian.locator("section[aria-labelledby=seance-meter-title] [data-lamp]")).toHaveCount(5);
   });
   test("night: layers sit behind the text plate at stage 3, and the page does not scroll sideways at 360 px", async ({ context, request }) => {
     const { station, guardian } = await rig(context, request, false);
@@ -111,6 +111,7 @@ test.describe("the séance on a 360 px phone", () => {
     await expect(page.getByRole("heading", { name: "Pair with a Keen station" })).toBeVisible();
     await page.goto("/seance");
     await expect(page.getByRole("heading", { level: 1, name: "Waiting for a call" })).toBeVisible();
+    await page.getByText("More", { exact: true }).click();
     await expect(page.getByText(/Telegram alone is also enough/)).toBeVisible();
     expect(await axeIssues(page), "standby").toEqual([]);
   });
