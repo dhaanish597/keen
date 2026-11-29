@@ -107,3 +107,10 @@ class Reader implements RepoReader {
 export function createRepoReader(root: string | null, fs: FsLike): RepoReader {
   return new Reader(root, fs);
 }
+// The reader used when there is no checkout (the server run elsewhere). Every answer is null.
+export const NO_CHECKOUT: RepoReader = {
+  lexiconFile: () => null,
+  lexiconFiles: () => null,
+  splitLines: () => null,
+  manifest: () => null,
+};

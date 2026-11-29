@@ -37,7 +37,7 @@ the red-team run. Budget: about 1.5 days for one builder.
     - _Requirements: 4.4_
 
 - [ ] 2. Engine tools
-  - [ ] 2.1 Server skeleton and `redact_text`
+  - [x] 2.1 Server skeleton and `redact_text`
     - Test first: tool list includes the seven names; `redact_text` text and lines forms, token
       counts, a number split across lines caught; replace the old comment in `server.ts`
     - Files: `packages/mcp/src/server.ts`, `packages/mcp/src/tools/redact.ts`, tests
