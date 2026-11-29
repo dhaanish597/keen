@@ -205,7 +205,7 @@ task 11.6 waits for it.
     - _Requirements: 8.8, 8.9_
 
 - [ ] 13. Evaluation
-  - [ ] 13.1 Simulation and metrics
+  - [x] 13.1 Simulation and metrics
     - Test first: `scripts/test/eval-metrics.test.mjs` (recall counts stage 4 at `money_turn`
       and not after; lead over warned scams only; null for 0 denominators; median of an even
       count; per-language and per-family groups)
