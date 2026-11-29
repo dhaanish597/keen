@@ -73,6 +73,16 @@ describe("shell commands", () => {
     expect(stderr).toContain("heldout");
   });
 
+  test.each([
+    `python3 - <<'EOF'\nopen('${HELD}/a.jsonl','w').write('')\nEOF`,
+    `bash <<EOF\nrm ${HELD}/a.jsonl\nEOF`,
+    `node - <<'EOF'\nrequire('fs').unlinkSync('${HELD}/a.jsonl')\nEOF`,
+    `cat > ${HELD}/a.jsonl <<'EOF'\n{}\nEOF`,
+    `cd ${HELD} && echo x > a.jsonl`,
+  ])("blocks code and redirects that reach heldout through a heredoc or cd: %#", (command) => {
+    expect(run(shell(command)).code).toBe(2);
+  });
+
   test("blocks a mutating command run from a heldout working directory", () => {
     expect(run(shell("touch a.jsonl", { cwd: `/Users/someone/BANSHEE/${HELD}` })).code).toBe(2);
   });
@@ -93,6 +103,9 @@ describe("shell commands", () => {
     `node scripts/split-corpus.mjs --dry-run`,
     `rm -rf /tmp/work && echo done`,
     `echo hello > /tmp/out.txt`,
+    `grep -n heldout docs/DECISIONS.md > /tmp/out.txt`,
+    `cat > docs/note.md <<'EOF'\nrm -rf ${HELD}/a.jsonl\nthe heldout split is read-only\necho x > ${HELD}/b\nEOF`,
+    `cat > packages/corpus/datasheet.md <<EOF\nsee ${HELD}\nEOF\nwc -l ${HELD}/job_task.jsonl`,
   ])("allows: %s", (command) => {
     expect(run(shell(command)).code).toBe(0);
   });

@@ -26,13 +26,31 @@ function stripSafeRedirects(command) {
   return command.replace(/\d?>&\d|&>\s*\/dev\/null|\d?>>?\s*\/dev\/null/g, " ");
 }
 
-function hasRedirect(command) {
-  return /(^|[\s\d;&|(])>>?\|?\s*\S/.test(stripSafeRedirects(command));
+/** Redirect targets such as `a.jsonl` in `echo x >> a.jsonl`, without /dev/null and fd copies. */
+function redirectTargets(command) {
+  const found = stripSafeRedirects(command).matchAll(/(?:^|[\s\d;&|(])>>?\|?\s*(\S+)/g);
+  return [...found].map((match) => match[1]);
 }
 
-export function looksMutating(command) {
+// A heredoc body is data, unless the command that owns it runs it as code.
+const HEREDOC = /^([^\n]*?<<-?\s*(['"]?)(\w+)\2[^\n]*)\n[\s\S]*?\n[ \t]*\3[ \t]*(?=\n|$)/gm;
+const RUNS_CODE =
+  /(?<![\w.-])(sh|bash|zsh|dash|ksh|python3?|node|deno|bun|perl|ruby|php|osascript|source|eval)(?![\w.-])/;
+const CD_INTO_HELDOUT = /(?<![\w.-])(cd|pushd)\s+\S*heldout/i;
+
+export function withoutDataHeredocs(command) {
+  return command.replace(HEREDOC, (whole, head) => (RUNS_CODE.test(head) ? whole : head));
+}
+
+function redirectHitsHeldout(command, cwdInside) {
+  const targets = redirectTargets(command);
+  if (targets.some(mentionsHeldout)) return true;
+  return targets.length > 0 && (cwdInside || CD_INTO_HELDOUT.test(command));
+}
+
+export function looksMutating(command, cwdInside = false) {
   return (
-    hasRedirect(command) ||
+    redirectHitsHeldout(command, cwdInside) ||
     VERB.test(command) ||
     IN_PLACE.test(command) ||
     FIND_WRITE.test(command) ||
@@ -81,6 +99,7 @@ export function heldoutViolation(toolInput) {
     return pathValues(toolInput).some(isHeldoutPath) ? "a write to a heldout file" : undefined;
   }
   const cwdInside = typeof toolInput.cwd === "string" && isHeldoutPath(toolInput.cwd);
-  if (!cwdInside && !mentionsHeldout(command)) return undefined;
-  return looksMutating(command) ? "a shell command that changes files under heldout" : undefined;
+  const code = withoutDataHeredocs(command);
+  if (!cwdInside && !mentionsHeldout(code)) return undefined;
+  return looksMutating(code, cwdInside) ? "a shell command that changes files under heldout" : undefined;
 }
