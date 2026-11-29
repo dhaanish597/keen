@@ -35,13 +35,13 @@ guardian-switchboard depends on tasks 4.3 and 4.4 here.
     - Files: `packages/engine/src/prompt.ts`, `packages/engine/test/prompt.test.ts`,
       `packages/engine/test/prompt.prop.test.ts`; export from `packages/engine/src/index.ts`
     - _Requirements: 2.1, 2.2, 2.3, 2.4_
-  - [ ] 2.2 Model output parser
+  - [x] 2.2 Model output parser
     - Test first: not JSON, wrong envelope, all items malformed (→ `ok: false`), unknown types
       (dropped, counted), model-written `source` overwritten; property P15
     - Files: `packages/engine/src/model-output.ts`, `packages/engine/test/model-output.test.ts`,
       `packages/engine/test/model-output.prop.test.ts`
     - _Requirements: 5.2, 5.4_
-  - [ ] 2.3 Health and lab response schemas
+  - [x] 2.3 Health and lab response schemas
     - Test first: schemas accept sample bodies and reject a body with an extra secret-like field
     - Files: `packages/engine/src/ops-api.ts`, `packages/engine/test/ops-api.test.ts`
     - _Requirements: 8.1, 9.1_
