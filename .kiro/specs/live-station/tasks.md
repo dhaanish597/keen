@@ -49,7 +49,7 @@ operator lines (4.3 falls back to `speechSynthesis`) before cutting anything els
     - _Requirements: 4.6_
 
 - [ ] 3. Pipeline and model calls
-  - [ ] 3.1 Hold-back and window
+  - [x] 3.1 Hold-back and window
     - Test first: examples (number split across two finals, timer release, digit-ending second
       final); property P32 with generated finals and ticks
     - Files: `apps/web/src/station/pipeline/{holdback,window,ends-in-digit}.ts`,
