@@ -1,11 +1,11 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { fetchHealth, type HealthState } from "./health.ts";
-import { I18nProvider } from "./i18n/I18nProvider.tsx";
+import { AppProviders } from "./AppProviders.tsx";
 import { resolveRoute } from "./routes.ts";
-import { SettingsProvider, useSettings } from "./settings/SettingsProvider.tsx";
 import type { SettingsStore } from "./settings/settings-store.ts";
 import { ConsentGate } from "./setup/ConsentScreen.tsx";
 import { SetupFlow } from "./setup/SetupFlow.tsx";
+import { setupStepFromSearch } from "./setup/steps.ts";
 
 function healthLabel(health: HealthState): string {
   switch (health.status) {
@@ -45,26 +45,27 @@ function HealthShell() {
   );
 }
 
+function SetupRoute() {
+  const initialStep = setupStepFromSearch(window.location.search);
+  return <SetupFlow {...(initialStep ? { initialStep } : {})} />;
+}
+
 function Screens() {
-  const { settings } = useSettings();
   const route = resolveRoute(window.location.pathname);
-  return (
-    <I18nProvider lang={settings.lang}>
-      {route === "spike" ? (
-        <Suspense fallback={null}>
-          <SpikePage />
-        </Suspense>
-      ) : (
-        <ConsentGate>{route === "setup" ? <SetupFlow /> : <HealthShell />}</ConsentGate>
-      )}
-    </I18nProvider>
-  );
+  if (route === "spike") {
+    return (
+      <Suspense fallback={null}>
+        <SpikePage />
+      </Suspense>
+    );
+  }
+  return <ConsentGate>{route === "setup" ? <SetupRoute /> : <HealthShell />}</ConsentGate>;
 }
 
 export function App(props: Readonly<{ store?: SettingsStore }>) {
   return (
-    <SettingsProvider {...(props.store ? { store: props.store } : {})}>
+    <AppProviders {...(props.store ? { store: props.store } : {})}>
       <Screens />
-    </SettingsProvider>
+    </AppProviders>
   );
 }

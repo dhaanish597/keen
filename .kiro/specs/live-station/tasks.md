@@ -92,7 +92,7 @@ operator lines (4.3 falls back to `speechSynthesis`) before cutting anything els
       microphone request before "I agree", asked again on a version change
     - Files: `apps/web/src/setup/ConsentScreen.tsx`, test
     - _Requirements: 1.1, 1.2, 1.3_
-  - [ ] 5.2 Setup steps
+  - [x] 5.2 Setup steps
     - Test first with a fake `fetch`: language, for-whom (calm and Sound default), nickname limit,
       `POST /api/stations` success stores `keen.station`, failure keeps answers and offers both
       actions, every step skippable and reachable from Settings

@@ -31,14 +31,19 @@ describe("App shell", () => {
   it("shows the setup screen at /setup", async () => {
     window.history.pushState({}, "", "/setup");
     render(<App store={freshStore(true)} />);
-    expect(await screen.findByRole("heading", { name: "Set up Keen" })).toBeDefined();
+    expect(await screen.findByRole("heading", { name: "Choose your language" })).toBeDefined();
+  });
+  it("opens setup at the step named in the address, for the Settings entry", async () => {
+    window.history.pushState({}, "", "/setup?step=nickname");
+    render(<App store={freshStore(true)} />);
+    expect(await screen.findByRole("heading", { name: "Name this station" })).toBeDefined();
   });
   it("shows the consent screen before anything else when consent is missing", () => {
     for (const path of ["/", "/setup"]) {
       window.history.pushState({}, "", path);
       const view = render(<App store={freshStore(false)} />);
       expect(screen.getByRole("heading", { name: "Before Keen listens" })).toBeDefined();
-      expect(screen.queryByRole("heading", { name: "Set up Keen" })).toBeNull();
+      expect(screen.queryByRole("heading", { name: "Choose your language" })).toBeNull();
       view.unmount();
     }
   });

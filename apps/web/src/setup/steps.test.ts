@@ -1,0 +1,19 @@
+import { describe, expect, it } from "vitest";
+import { ASKING_STEPS, SETUP_STEPS, nextStep, setupStepFromSearch } from "./steps.ts";
+
+describe("setup steps", () => {
+  it("run language, who it is for, nickname, then done", () => {
+    expect(SETUP_STEPS).toEqual(["language", "for_whom", "nickname", "done"]);
+    expect(ASKING_STEPS).toBe(3);
+  });
+  it("nextStep moves forward and stays on done", () => {
+    expect(nextStep("language")).toBe("for_whom");
+    expect(nextStep("nickname")).toBe("done");
+    expect(nextStep("done")).toBe("done");
+  });
+  it("reads ?step= and ignores anything else", () => {
+    expect(setupStepFromSearch("?step=nickname")).toBe("nickname");
+    expect(setupStepFromSearch("?step=nope")).toBeUndefined();
+    expect(setupStepFromSearch("")).toBeUndefined();
+  });
+});

@@ -55,7 +55,23 @@ body {
   font-size: calc(28px * var(--station-scale, 1));
   font-weight: 700;
 }
+.station-secondary {
+  min-height: 56px;
+  padding: 0.5rem 1rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-size: calc(22px * var(--station-scale, 1));
+}
+.station-input {
+  min-height: 56px;
+  padding: 0.5rem 0.75rem;
+  border: 3px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font-size: calc(22px * var(--station-scale, 1));
+}
 .station-button:focus-visible,
+.station-secondary:focus-visible,
 .station-text a:focus-visible,
 .station-text input:focus-visible,
 .station-text select:focus-visible {
