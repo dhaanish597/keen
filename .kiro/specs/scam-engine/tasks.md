@@ -42,7 +42,7 @@ task 11.6 waits for it.
     - _Requirements: 2.1, 2.4, 2.5_
 
 - [ ] 3. Normalisation
-  - [ ] 3.1 Tokenizer and token normalisation
+  - [x] 3.1 Tokenizer and token normalisation
     - Test first: `packages/engine/test/engine/normalize.test.ts` (offsets map back to the
       original; "paisaa"/"paisa", "jaldee"/"jaldi", "पाँच"/"पांच", nukta, ZWJ/ZWNJ, apostrophes,
       non-NFC input, `[NUM]` → `num`)
