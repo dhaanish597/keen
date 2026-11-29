@@ -39,7 +39,7 @@ closed pages.
     - _Requirements: 1.2, 4.1, 4.3, 6.5, 11.2, 11.3_
 
 - [ ] 2. Signing
-  - [ ] 2.1 HMAC helpers, constant-time compare and IDs
+  - [x] 2.1 HMAC helpers, constant-time compare and IDs
     - Test first: equal and unequal strings of equal and different length; IDs match `[A-Za-z0-9_-]`
     - Files: `apps/worker/src/auth/{hmac,ids}.ts`, `apps/worker/test/auth/hmac.test.ts`
     - _Requirements: 2.1, 12.1_
