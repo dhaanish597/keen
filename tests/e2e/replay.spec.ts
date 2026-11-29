@@ -3,6 +3,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { holdButton } from "./support/guardian";
+import { mockService, prepareDevice } from "./support/station";
 import { answerAnalyze, fromRandomClient, prepareReplayContext } from "./support/replay";
 import { ensureWorker, stopWorker } from "./support/worker";
 
@@ -106,5 +107,25 @@ test.describe("Replay on a 360 px phone", () => {
     await expect(page.getByTestId("meter-live")).toContainText("Step 1 of 5", { timeout: 45_000 });
     await page.getByRole("button", { name: "End" }).click();
     await expect(page.getByText("The replay has ended.")).toBeVisible();
+  });
+
+  test("a judge who lands on / reaches the replay from the consent screen", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("button", { name: "I agree" })).toBeVisible();
+    expect(await axeIssues(page), "consent with the link").toEqual([]);
+    await page.getByRole("link", { name: "See a replay" }).click();
+    await expect(page).toHaveURL(/\/replay$/);
+    await labelVisible(page);
+  });
+
+  test("the set-up station offers the same link while idle, and not during a call", async ({ page }) => {
+    await prepareDevice(page);
+    await mockService(page);
+    await page.goto("/");
+    await expect(page.getByRole("button", { name: "Start listening" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "See a replay" })).toBeVisible();
+    await page.getByRole("button", { name: "Start listening" }).click();
+    await expect(page.getByRole("button", { name: "Stop listening" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "See a replay" })).toHaveCount(0);
   });
 });

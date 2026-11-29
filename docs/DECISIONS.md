@@ -606,3 +606,28 @@ stands in for a live one by asking the Worker for `mode: "demo"` and handing the
 (a `routeWebSocket` proxy on the guardian tab) prove that "your family has been alerted" waits for `guardian_notified`.
 A full-page reload from Vite's dev server, triggered by another lane saving a file, can reset a station page mid-test; it looks like a
 station that stopped listening and shows its restored stage. Rerun when a lane is editing `apps/web/src`.
+## D89. Replay opens at 1x, lists only reviewed calls in a demo build, and needs no consent screen
+D52 settled that Replay defaults to 1x with 2x available; tasks 4.2 and requirement 3.4 still said 2x, so D52 wins and the E2E taps 2x itself.
+`/replay` sits outside the consent gate like `/graveyard`: it opens no microphone and reads no station credential. Judges land on `/`, so the
+consent screen and the idle station each carry one small secondary link, "See a replay"; the link is gone during a call. `listScripts()` hides
+`review: "pending"` calls in a production build (the Hindi and Tamil demo calls today) and shows all four in development and tests.
+## D90. Replay is the station runtime with injected parts, and a Replay final carries the wall clock
+`useStationRuntime` gained `recognizer`, `onTrace`, `beforeClear`, `limits` and `callLang`; none changes a live station. A scripted source
+stands in for the microphone and emits finals with `at = Date.now()`, not the play clock the design sketched: the hold-back timer compares
+`Raw.t` with the runtime's wall clock, so a play-clock time would hold a text for good. Replay finals skip the echo guard by passing an idle
+speech activity, since the guard exists for microphones. `privateStore: null` now means the private store is not opened at all, so Replay
+touches no secret word or family recording (requirement 4.2). The timeline blocks on the station's own state (speaking, paused, hang-up
+prompt, keen card) rather than only on the recogniser's pause, so it holds whatever speaks for the station. `callLang` is the call's language
+for the engine, analyze and the tombstone, while the station keeps speaking in the screen language.
+## D91. A tombstone is built from a call log kept in the runtime, and the offer lives 10 minutes
+The runtime keeps, per call, the verdicts that changed (stage, explanation keys, signal types) and the redacted texts it already sent to the
+room, capped at 200 and 300. On reset it hands `{ summary, token, lang }` to `beforeClear` and drops the log; the page keeps only that for 10
+minutes. The station token is kept for the same time because the route checks the token's signature and expiry (60 minutes), not room state.
+The preview and the request body come from one memoised `TombstoneSubmit`, so they cannot differ. Offered only at max stage 3 or more, after
+Stop listening or a Replay end. Not built: sending the tombstone from the séance or from a closed page.
+## D92. The Replay and Graveyard E2E run on the real local Worker and read the owner token without printing it
+`tests/e2e/support/replay.ts` fakes speech synthesis at a fixed 120 ms a word (so timing is the same on every machine), answers
+`/api/analyze` with a lexicon-only reply (no model call), and forwards `/api/sessions` and `/api/graveyard` from a random client address so
+the per-client daily limits never block a rerun. The graveyard spec approves through the real route with `GRAVEYARD_ADMIN_TOKEN`, read from
+`E2E_GRAVEYARD_ADMIN_TOKEN` or `apps/worker/.dev.vars`, used only as a bearer value and never logged; without it the spec skips with a reason.
+It rejects its own tombstone afterwards. Several agents share `test-results/`, so a run that must not be disturbed passes `--output`.

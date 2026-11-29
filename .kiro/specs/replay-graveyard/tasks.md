@@ -16,7 +16,7 @@ no demo. The Graveyard (5–7) is a Must but minimal; 5.3 (family guess) can shi
 if time runs out. Task 8 is blocked. Group 10 is optional.
 
 - [ ] 1. Foundations
-  - [ ] 1.1 Catalogue and decisions
+  - [x] 1.1 Catalogue and decisions
     - Add P42–P44 to `.kiro/steering/pbt-honesty.md` (owner approves); record the design decisions
       in docs/DECISIONS.md
     - Files: `.kiro/steering/pbt-honesty.md`, `docs/DECISIONS.md`. Commit scope `docs`
