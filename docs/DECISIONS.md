@@ -509,3 +509,56 @@ Playwright installs a fake `SpeechRecognition` and no voices before the page loa
 recogniser, echo guard, pipeline, engine and screens run, and `/api` and the room socket are
 answered by `page.route` and `page.routeWebSocket`. There is no test hook in the shipped code.
 Rejected: `window.__keenTestRecognizer`, which puts test code in the build.
+## D78. Static headers in `_headers`, API headers and the error envelope in one middleware
+The Worker does not run for static files (`run_worker_first` covers `/api/*` and `/ws/*`), so
+`apps/web/public/_headers` carries the CSP and security headers, and `pnpm check-csp` fails CI and
+`pnpm deploy` if it drifts or if an inline script has no hash. API answers pass through
+`apps/worker/src/policy/middleware.ts`: Origin rule, body limit, needed secrets, then on the way out the
+API header set, no CORS headers and the envelope. The envelope step replaces any error body that is not
+an `api.error.*` sentence (or one of the three pairing sentences), so a route that forgets is still safe.
+Rejected: `run_worker_first: true` (every asset would count against 100,000 Worker requests a day);
+`'unsafe-inline'`; trusting each route to build its own error.
+## D79. Body limits count a chunked body while it is read
+`policy/body-limit.ts` refuses a declared `Content-Length` over the route limit before any handler,
+refuses any body on a route that takes none, and wraps other bodies in a counting stream. The design
+named Hono's `bodyLimit` helper, which buffers the body first; that would break ai-signal-layer's rule
+that a bad token is refused before the body is read (its tests assert `bodyUsed` is false). Browsers send
+`Content-Length`, so the eager check covers real traffic. Property P58 therefore says: a declared
+oversize is 413 with no D1, provider or Telegram call; a chunked oversize makes the read fail, and may
+get 401 first. The 415-before-413 order of `/api/analyze` also holds for undeclared lengths.
+Rejected: buffering up to the limit (reads before auth).
+## D80. The route policy exempts seven credential-gated routes from rate limits
+Requirement 3.2 says only `GET /api/health` has no limit. Seven more routes verify an HMAC credential,
+token or secret before any counter, D1 or room call: `GET /api/stations/me`, `DELETE /api/stations/me`,
+`DELETE /api/stations/me/guardians/:gid`, `GET /api/guardian/live`, `DELETE /api/guardian/me`,
+`GET /ws/sessions/:id` and `POST /api/telegram/webhook`. A flood without a credential costs CPU only,
+and a per-address counter on them would add a D1 write to every read and could throttle Telegram's own
+servers. Each has a written reason in `policy/routes.ts`, and `test/policy/routes.test.ts` lists them, so
+a new exemption needs a deliberate edit. `cache: "public-60"` means the route sets its own public
+`Cache-Control` (the Graveyard list uses 300 s). Rejected: new limits on these routes.
+## D81. A missing Origin is a non-browser client; logs have a closed schema; boundary reads have reasons
+A mutating request with neither `Origin` nor `Sec-Fetch-Site` is judged by its token alone, because the
+monitor, the smoke script and Telegram send neither; a cross-site or foreign `Origin` is 403 before the
+body is read, and WebSocket upgrades need a matching `Origin`. `log()` accepts only the fields of
+`LogEventSchema`; its string fields are patterns that free text does not match. `check-boundaries` is a
+heuristic over `apps/*/src`: each unparsed `JSON.parse`, `.json()`, `req.header/param/query`, `getItem`
+or event `.data`, and each `console.*` in the Worker, needs a reasoned entry in
+`scripts/boundaries-allow.json` (40 today; 16 are console calls waiting for task 3.2 in files other lanes
+own). Rejected: requiring `Origin` on every POST; reviewing `console.*` by eye.
+## D82. Monitor, deploy chain and audit agent
+The monitor creates a demo session like Replay does, so it needs no stored token. It uses 1 of the
+20 daily sessions for the runner's address and 3 of the 40 model calls of that session. `pnpm deploy` is
+`predeploy`, `pnpm build`, `check-csp`, `wrangler deploy`, then the monitor; `check-dist-pending` joins
+the chain when calm-accessibility adds it. The project agent is `keen-security-reviewer` on
+`claude-opus-5.5` (D52); it is read-only except `.kiro/reports/`. Before remote migrations the owner
+records a D1 Time Travel bookmark; `wrangler d1 export` is rejected because the dump holds Telegram chat
+IDs.
+## D83. Audit outcomes of 29 Nov 2026
+`.kiro/reports/privacy-audit-2026-11-29.md` and `security-review-2026-11-29.md` list no Critical or High
+finding. Accepted as they are: station credentials and guardian keys without expiry (S4, revoked by
+deleting the row, D25); a station token that outlives its session until expiry (S5, D15); lazy body
+counting (S7); the seven rate-limit exemptions (S9); HSTS without `includeSubDomains` (S14); a Telegram
+message that keeps a live séance link until the token expires (P2, now stated in `docs/PRIVACY.md`).
+Open before the `kiroween-submission` tag: deploy and re-check the live headers (S1); a decision on a
+global daily model-call cap (S2); the WebKit CSP run (S3); the invocation-log check (P1); the remaining
+Low items are fixes for the owning lanes.

@@ -35,3 +35,10 @@ only safeguard.
   until a fluent speaker reviews them. A spelling that is not in a list is not counted.
 
 Keen stores no audio. Redaction applies to text only.
+
+## Telegram alerts
+A taar sent over Telegram carries the station's nickname, the stage, its plain label and a link to the
+séance page. It never carries caller text. The link holds a guardian token in its fragment, valid
+until the call ends or 60 minutes pass, whichever is first. Telegram keeps the message, so anyone who
+can read that chat can open the séance page until the token expires. A guardian can send `/stop` to
+the bot at any time to stop getting taar.

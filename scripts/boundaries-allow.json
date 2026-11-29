@@ -222,6 +222,24 @@
       "function": "writeTelemetry",
       "rule": "console",
       "reason": "Not yet moved to log() (ops-hardening T3.2). The line writes a fixed event name and no request content; the owning lane migrates it."
+    },
+    {
+      "file": "apps/web/src/graveyard/client.ts",
+      "function": "readJson",
+      "rule": "boundary",
+      "reason": "Returns unknown; every caller passes it to a zod safeParse (CreatedSchema, GraveyardPageSchema)."
+    },
+    {
+      "file": "apps/web/src/seance/SeanceRoute.tsx",
+      "function": "useBrowserLanguage",
+      "rule": "boundary",
+      "reason": "Only tests whether a stored setting exists (!== null); the value is never read."
+    },
+    {
+      "file": "apps/web/src/setup/setup-done.ts",
+      "function": "isSetupDone",
+      "rule": "boundary",
+      "reason": "Compared with the literal \"1\"; the stored string is never used as data."
     }
   ]
 }

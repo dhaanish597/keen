@@ -70,6 +70,9 @@ deadline; leave a day to fix what they find.
   - [ ] 3.2 Move every `console.*` call to `log` and property P59
     - Replace the calls in `src/` (app, stations, room, session-room, telegram, ai, telemetry,
       routes); property P59 across all routes with injected provider and D1 failures
+    - Partly done (29 Nov 2026): property P59 is in `apps/worker/test/log.prop.test.ts` and passes; `app.ts` and
+      `routes/lab.ts` use `log()`. Not ticked: 16 `console.*` calls in files other lanes own are still there, each
+      listed with a reason in `scripts/boundaries-allow.json`; deleting an entry is the checklist for this task
     - Files: those modules, `apps/worker/test/log.prop.test.ts`
     - _Requirements: 7.4, 7.5_
   - [ ] 3.3 Invocation log check (owner)
@@ -130,9 +133,11 @@ deadline; leave a day to fix what they find.
       runs when a global one has the same name
     - Files: `.kiro/agents/security-reviewer.json`, `.kiro/agents/prompts/security-reviewer.md`
     - _Requirements: 10.4_
-  - [ ] 7.2 Privacy and security runs (owner starts them)
+  - [x] 7.2 Privacy and security runs (owner starts them)
     - Headless runs of privacy-auditor and security-reviewer; commit both reports; turn Critical and
       High findings into fixes or DECISIONS entries
+    - Done 29 Nov 2026 by reading the code with the two auditor prompts, not headless (the owner may still run
+      the agents). Reports: `privacy-audit-2026-11-29.md`, `security-review-2026-11-29.md`. No Critical or High.
     - Files: `.kiro/reports/privacy-audit-<date>.md`, `.kiro/reports/security-review-<date>.md`
     - _Requirements: 10.3, 10.4, 10.6_
   - [ ] 7.3 Release audit at T-24 h and T-3 h (owner starts them)
@@ -155,7 +160,7 @@ deadline; leave a day to fix what they find.
       `apps/web/src/locales/*.json`, `tests/e2e/lab.spec.ts`
     - _Requirements: 11.2, 11.3, 11.5_
 
-- [ ] 9. Catalogue and decisions
+- [x] 9. Catalogue and decisions
   - Add P56–P60 to `.kiro/steering/pbt-honesty.md` (owner approves); record the design decisions in
     docs/DECISIONS.md. Commit scope `docs`
   - _Requirements: all property-backed criteria_

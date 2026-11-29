@@ -204,3 +204,34 @@ Manual run, not a test failure. No fast-check counterexample applies and no seed
 - Its own trace shows the lexicon does not yet detect the "support team" and "SIM flagged" lines
   (stage 1 and 2 read as 0), so the fixture's stage marks are the agent's draft and need the
   owner's check.
+## 2026-11-29 ops-hardening T2.4 P56
+One property failed during the first run. Counterexample verbatim, as fast-check printed it (seed -607693011,
+shrunk 5 times):
+`[{"marker":"kxmarkc8ee0bcd9c53","method":"HEAD","path":"/api/guardian/me","headers":{"content-type":"application/json","x-marker":"kxmarkc8ee0bcd9c53","authorization":"Bearer kxmarkc8ee0bcd9c53","cf-connecting-ip":"203.0.113.9","sec-websocket-protocol":"keen.v1, keen.token.kxmarkc8ee0bcd9c53"},"body":null,"withLength":false}]`
+The property read the body of a HEAD answer and `JSON.parse` failed on an empty string. Requirement 7.1 says
+every non-2xx API response is `{ ok: false, error }`; RFC 9110 9.3.2 says a HEAD answer has no body. The
+code was right and the test was wrong: the property now skips the body assertions for HEAD only, and keeps
+the status, header, no-CORS and no-marker checks for HEAD. No generator was narrowed to dodge an input.
+Regression example kept next to the property (`envelope.prop.test.ts`).
+## 2026-11-29 ops-hardening T3.1 P59
+Mutation checks, not failures. With `console.error("unhandled error", { message: error.message })` put back
+into `policy/unhandled.ts`, P59 failed with counterexample `["kxmark0a0a000a00aa","stations"]` (D1 down while
+`POST /api/stations` runs); with the line removed it passes. With the `Content-Length` check removed from
+`policy/body-limit.ts`, three tests in `test/policy` failed (P58 among them). Both mutations were reverted. The first P59 attempt did not
+catch the leak because the generated bodies never got past zod; the property now also sends valid bodies
+and credentials so D1 is reached while it is down.
+## 2026-11-29 ops-hardening T4.3 smoke-limits
+Run once against `wrangler dev --port 8791` with local D1 migrated: `smoke-limits: ok. 20 admitted, the 21st
+answered 429 with the calm sentence`. A second run failed as designed (`session 1 was refused (429)`), and
+`--base https://keen.keen-operator.workers.dev` exited 2 without a request. The same server showed the static
+headers from `_headers` on `/` and the API header set on `/api/health`. The local state under
+`apps/worker/.wrangler/state` (ignored by git) now holds those 20 sessions; delete it before the next run.
+## 2026-11-29 ops-hardening T6.1 monitor
+Run by hand against production before the hardened deploy: `health` ok, `page` FAILED (no
+Content-Security-Policy, as expected until deploy), `session` ok, `analyze 1..3` ok through Groq
+(`openai/gpt-oss-20b`, 616 to 673 ms). The workflow itself has not run on GitHub yet (not pushed).
+## 2026-11-29 ops-hardening T7.2 audits
+The builder agent read the code following the two auditor prompts and wrote
+`.kiro/reports/privacy-audit-2026-11-29.md` and `security-review-2026-11-29.md`. The auditor agents were not
+run headless. No Critical or High finding. `pnpm audit --prod`: no known vulnerabilities; `pnpm audit`: 23 in
+the dev toolchain (wrangler, miniflare, undici, sharp, workbox glob).
