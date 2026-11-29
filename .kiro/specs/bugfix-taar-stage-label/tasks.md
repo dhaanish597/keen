@@ -5,4 +5,4 @@
 - [x] 2. Fix: `AlertStageSchema` 0..5, `alertLabelKey`, locale keys (`taar.label.risk`, `seance.taar.risk`, `taar.telegram.risk`;
   hi and ta drafts pending), station sends the real stage, room drops `asStage` and `shownStage`, -1 sentinel for "no alert yet",
   séance state and banner. Update R10, R11 and seance R6.3 wording.
-- [ ] 3. Verify: typecheck and tests in all packages, check-size, check-boundaries, check-locales, check-csp, build, Playwright.
+- [x] 3. Verify: typecheck and tests in all packages, check-size, check-boundaries, check-locales, check-csp, build, Playwright.
