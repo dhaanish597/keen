@@ -8,7 +8,7 @@ export type Status = "connecting" | "open" | "reconnecting" | "closed";
 export type ClientEvent =
   | Readonly<{ type: "status"; status: Status; /** The close code, when this status follows a close. */ code?: number }>
   | Readonly<{ type: "message"; message: ServerMessage }>
-  | Readonly<{ type: "notified"; via: "telegram" | "seance"; alertId: string }>
+  | Readonly<{ type: "notified"; via: "telegram" | "seance" | "snapshot"; alertId: string | null }>
   | Readonly<{ type: "hangup_request"; id: string }>
   | Readonly<{ type: "ended"; reason: "station" | "replaced" | "expired" }>;
 export type ClientState = Readonly<{ status: Status; notified: boolean }>;
@@ -133,7 +133,10 @@ class Connection implements SwitchboardClient {
   private handle(message: ServerMessage): void {
     this.reach = nextReach(this.reach, message);
     this.emit({ type: "message", message });
-    if (message.type === "snapshot" && message.notified) this.notified = true;
+    if (message.type === "snapshot" && message.notified && !this.notified) {
+      this.notified = true; // a station that missed guardian_notified while reconnecting still learns it (L3)
+      this.emit({ type: "notified", via: "snapshot", alertId: null });
+    }
     if (message.type === "guardian_notified") {
       const first = !this.notified;
       this.notified = true;

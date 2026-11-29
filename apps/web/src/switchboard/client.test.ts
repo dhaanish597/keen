@@ -129,6 +129,25 @@ describe("messages (R9.5, R13, R14)", () => {
     last().receive({ type: "snapshot", verdict: null, notified: true, utterances: [], guardians: [] });
     expect(fresh.getState().notified).toBe(true);
   });
+  it("L3 · emits notified once for a snapshot that says notified, so a station that missed guardian_notified still learns it", () => {
+    const client = make();
+    client.connect();
+    last().open();
+    last().receive({ type: "snapshot", verdict: null, notified: true, utterances: [], guardians: [] });
+    expect(client.getState().notified).toBe(true);
+    expect(events.filter((e) => e.type === "notified")).toEqual([{ type: "notified", via: "snapshot", alertId: null }]);
+    last().receive({ type: "guardian_notified", alertId: "al2", via: "telegram", at: 9 });
+    last().receive({ type: "snapshot", verdict: null, notified: true, utterances: [], guardians: [] });
+    expect(events.filter((e) => e.type === "notified")).toHaveLength(1);
+  });
+  it("L3 · a snapshot that says not notified emits nothing", () => {
+    const client = make();
+    client.connect();
+    last().open();
+    last().receive({ type: "snapshot", verdict: null, notified: false, utterances: [], guardians: [] });
+    expect(client.getState().notified).toBe(false);
+    expect(events.filter((e) => e.type === "notified")).toEqual([]);
+  });
   it("emits hangup_request, and ack() sends an ack with that reference", () => {
     const client = make();
     client.connect();
