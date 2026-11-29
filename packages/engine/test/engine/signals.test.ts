@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SIGNAL_TYPES, SIGNAL_LIMITS, STAGE_OF, SignalSchema } from "../../src/signals.ts";
+import { SIGNAL_TYPES, SIGNAL_LIMITS, STAGE_OF, SignalSchema, parseSignals } from "../../src/signals.ts";
 
 const valid = {
   type: "ISOLATION_DEMAND",
@@ -81,5 +81,53 @@ describe("STAGE_OF", () => {
 
   it("has an entry for every type", () => {
     expect(Object.keys(STAGE_OF).sort()).toEqual([...SIGNAL_TYPES].sort());
+  });
+});
+
+describe("parseSignals", () => {
+  const good = {
+    type: "PAYMENT_DEMAND",
+    confidence: 0.9,
+    source: "llm",
+    evidence: "send the money",
+    utteranceId: "u2",
+  };
+
+  it("keeps valid signals and counts none dropped", () => {
+    expect(parseSignals([valid, good])).toEqual({ signals: [valid, good], dropped: 0 });
+  });
+
+  it("returns an empty result for an empty list", () => {
+    expect(parseSignals([])).toEqual({ signals: [], dropped: 0 });
+  });
+
+  it("drops an unknown type", () => {
+    expect(parseSignals([{ ...good, type: "HYPNOSIS" }])).toEqual({ signals: [], dropped: 1 });
+  });
+
+  it("drops a value with a missing field", () => {
+    const { evidence: _evidence, ...missing } = good;
+    expect(parseSignals([missing])).toEqual({ signals: [], dropped: 1 });
+  });
+
+  it("drops a value with an extra field", () => {
+    expect(parseSignals([{ ...good, note: "hi" }])).toEqual({ signals: [], dropped: 1 });
+  });
+
+  it("drops non-objects", () => {
+    expect(parseSignals([null, undefined, 3, "x", []])).toEqual({ signals: [], dropped: 5 });
+  });
+
+  it("keeps the valid ones in order from a mixed list and counts the dropped", () => {
+    const result = parseSignals([good, { type: "NOPE" }, valid, 7, { ...good, confidence: 2 }]);
+    expect(result.signals).toEqual([good, valid]);
+    expect(result.dropped).toBe(3);
+  });
+
+  it("does not mutate its input", () => {
+    const input = [{ ...good }];
+    const copy = JSON.parse(JSON.stringify(input)) as unknown;
+    parseSignals(input);
+    expect(input).toEqual(copy);
   });
 });

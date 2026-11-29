@@ -15,7 +15,7 @@ task 11.6 waits for it.
       empty and 201-character evidence rejected, `STAGE_OF` matches the engine-rules table)
     - Implement: `packages/engine/src/signals.ts`
     - _Requirements: 1.1, 1.2, 1.3_
-  - [ ] 1.2 `parseSignals` drops invalid values
+  - [x] 1.2 `parseSignals` drops invalid values
     - Test first: extend `signals.test.ts` (unknown type, missing field, extra field, mixed list
       keeps the valid ones and counts the dropped)
     - Implement: `packages/engine/src/signals.ts`

@@ -72,3 +72,18 @@ export const STAGE_OF: Readonly<Record<SignalType, Stage>> = {
   PAYMENT_DEMAND: 5,
   LEGIT_MARKER: 0,
 };
+
+export interface ParsedSignals {
+  readonly signals: readonly Signal[];
+  readonly dropped: number;
+}
+
+// Keeps the values that satisfy SignalSchema, in order, and counts the rest. Never throws.
+export function parseSignals(values: readonly unknown[]): ParsedSignals {
+  const signals: Signal[] = [];
+  for (const value of values) {
+    const parsed = SignalSchema.safeParse(value);
+    if (parsed.success) signals.push(parsed.data);
+  }
+  return { signals, dropped: values.length - signals.length };
+}
