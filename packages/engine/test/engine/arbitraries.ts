@@ -50,6 +50,9 @@ export const signalList: fc.Arbitrary<Signal[]> = fc.array(signal, { maxLength: 
 export const fusedSet: fc.Arbitrary<Fused> = signalList.map((signals) => fuseAll(signals));
 
 const points = fc.double({ min: 0, max: 100, noNaN: true });
+// Weights near the starting values keep sums out of the clamp, where monotonicity bugs show.
+const smallPoints = fc.double({ min: 0, max: 25, noNaN: true });
+const anyPoints = fc.oneof(points, smallPoints);
 const optionalFloor = fc.option(fc.integer({ min: 0, max: 100 }), { nil: undefined });
 
 const COMBINATION_TYPES = {
@@ -93,12 +96,12 @@ const floors = fc.record({
 export const weights: fc.Arbitrary<Weights> = fc
   .record({
     version: fc.constant(1),
-    base: fc.record(Object.fromEntries(SCAM_TYPES.map((t) => [t, points]))),
+    base: fc.record(Object.fromEntries(SCAM_TYPES.map((t) => [t, anyPoints]))),
     combinations: fc.tuple(authorityPayment, extraCombinations).map(([ap, [a, b]]) =>
       [ap, a, b].filter((c) => c !== undefined),
     ),
     floors,
-    legitDiscount: points,
+    legitDiscount: anyPoints,
     lexiconConfidence: fc.double({ min: 0.01, max: 1, noNaN: true }),
     llmMinConfidence: fc.constant(0.6),
     thresholds: fc.constant({ cutIn: { stage: 3, risk: 50 }, keen: { stage: 5, risk: 70 } }),
