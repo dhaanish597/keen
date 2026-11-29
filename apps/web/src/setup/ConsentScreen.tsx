@@ -55,6 +55,9 @@ export function ConsentScreen({ onAgree }: Readonly<{ onAgree: () => void }>) {
       <button type="button" onClick={onAgree} className="station-button" style={{ minHeight: 56 }}>
         {t("consent.agree")}
       </button>
+      <a href="/replay" className="station-secondary inline-flex items-center self-start">
+        {t("replay.link")}
+      </a>
     </StationFrame>
   );
 }

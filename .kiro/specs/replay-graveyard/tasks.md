@@ -79,19 +79,19 @@ if time runs out. Task 8 is blocked. Group 10 is optional.
     - _Requirements: 3.2, 3.5, 4.1_
 
 - [ ] 4. Replay screens and the judge path
-  - [ ] 4.1 Replay page, picker, label and family view
+  - [x] 4.1 Replay page, picker, label and family view
     - Test first with a fake `fetch`: list with default first, demo session created, family view opens
       on the tap and offers copy and QR, local-only fallback on 429, model notice, label visible at
       every stage and over the keen card; no secret word, family voice or credential read
     - Files: `apps/web/src/replay/ui/{ReplayPage,ScriptPicker,FamilyViewOffer,ReplayLabel}.tsx`,
       `apps/web/src/replay/useReplay.ts`, `apps/web/src/App.tsx`, tests
     - _Requirements: 2.1–2.5, 4.2, 4.4_
-  - [ ] 4.2 Controls and real-call pauses
+  - [x] 4.2 Controls and real-call pauses
     - Test first: Play, Pause, 1×, 2× (default), End; timeline blocked while the station speaks, the
       hang-up prompt or keen card is open; Continue or End offered after; at most 8 analyze calls
     - Files: `apps/web/src/replay/ui/ReplayControls.tsx`, `apps/web/src/replay/useReplay.ts`, tests
     - _Requirements: 3.4, 3.5, 4.3, 5.1, 5.2_
-  - [ ] 4.3 Engine panel
+  - [x] 4.3 Engine panel
     - Test first: per-turn signals, verdict and analyze rows from traces; lexicon-only shown as
       degraded; closed on phones, open on desktop; at most 60 rows
     - Files: `apps/web/src/replay/ui/EnginePanel.tsx`, test

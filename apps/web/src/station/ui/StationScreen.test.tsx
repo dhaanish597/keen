@@ -25,6 +25,20 @@ function show(props: Partial<StationScreenProps> = {}, settings: { calm?: boolea
 }
 afterEach(cleanup);
 const stage = (n: Stage) => view({ displayedStage: n });
+describe("replay link", () => {
+  it("offers a small link to /replay while the station is idle, and not during a call", () => {
+    show({ listening: { ...INITIAL_STATE, phase: "idle" } });
+    const link = screen.getByRole("link", { name: "See a replay" });
+    expect(link.getAttribute("href")).toBe("/replay");
+    cleanup();
+    show();
+    expect(screen.queryByRole("link", { name: "See a replay" })).toBeNull();
+  });
+  it("is not shown on the replay page's own station (it has its own controls)", () => {
+    show({ listening: { ...INITIAL_STATE, phase: "idle" }, controls: <p>controls</p> });
+    expect(screen.queryByRole("link", { name: "See a replay" })).toBeNull();
+  });
+});
 describe("meter (R7.1)", () => {
   it.each([[0, "Nothing worrying heard yet"], [1, "Claiming to be an official"], [2, "Making accusations"], [3, "Told to keep it secret"], [4, "Pushed to act fast"], [5, "Asking for money or codes"]] as const)(
     "stage %i shows only the plain label %s",

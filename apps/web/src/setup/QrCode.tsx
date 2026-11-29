@@ -8,14 +8,14 @@ export function qrPath(matrix: readonly (readonly boolean[])[]): string {
 }
 const QUIET = 4;
 /** A QR code that is always black on white, in night and calm modes, so any camera can read it. */
-export function QrCode({ text }: Readonly<{ text: string }>) {
+export function QrCode({ text, labelKey = "setup.pair.qr_label" }: Readonly<{ text: string; labelKey?: string }>) {
   const { t } = useI18n();
   const matrix = qrMatrix(text);
   const size = matrix.length + QUIET * 2;
   return (
     <svg
       role="img"
-      aria-label={t("setup.pair.qr_label")}
+      aria-label={t(labelKey)}
       viewBox={`0 0 ${size} ${size}`}
       shapeRendering="crispEdges"
       className="w-full max-w-72 self-center"

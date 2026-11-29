@@ -30,6 +30,15 @@ function mount(store: SettingsStore) {
     </SettingsProvider>,
   );
 }
+describe("replay link", () => {
+  it("offers a quiet link to /replay before consent, and the agree button stays the only button", () => {
+    mount(createSettingsStore(memoryStorage()));
+    const link = screen.getByRole("link", { name: "See a replay" });
+    expect(link.getAttribute("href")).toBe("/replay");
+    expect(screen.getAllByRole("button", { name: "I agree" })).toHaveLength(1);
+    cleanup();
+  });
+});
 let getUserMedia: ReturnType<typeof vi.fn>;
 beforeEach(() => {
   getUserMedia = vi.fn();

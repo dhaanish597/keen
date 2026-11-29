@@ -1,0 +1,141 @@
+import { act, cleanup, fireEvent, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { FakeWebSocket } from "../../switchboard/fake-websocket.ts";
+import { DEMO_SCRIPTS } from "../scripts.ts";
+import { DEMO_URL, SID, makeHarness, renderReplay, runFor } from "./harness.tsx";
+
+const LABEL = "Replay: real engine, recorded call";
+beforeEach(() => FakeWebSocket.reset());
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+async function pick(id: string): Promise<void> {
+  await act(async () => fireEvent.click(document.querySelector(`[data-script="${id}"]`) as Element));
+}
+
+describe("Replay page: the picker", () => {
+  it("lists the shipped calls by title, family and language with the default first, and says where the text goes", () => {
+    renderReplay(makeHarness());
+    const buttons = [...document.querySelectorAll("[data-script]")];
+    expect(buttons.map((b) => b.getAttribute("data-script"))).toEqual(DEMO_SCRIPTS.scripts.map((s) => s.id).toSorted((a) => (a === "demo-digital_arrest-en-01" ? -1 : 0)));
+    expect(buttons[0]?.textContent).toContain("Digital arrest call");
+    expect(buttons[0]?.textContent).toContain("Call in English");
+    expect(buttons[0]?.textContent).toContain("Start here");
+    expect(screen.getAllByText(/Groq or Workers AI/).length).toBeGreaterThan(0);
+    expect(screen.getByTestId("replay-label").textContent).toContain(LABEL);
+    expect(screen.getByTestId("replay-label").textContent).toContain("A written practice call, spoken by your browser.");
+  });
+
+  it("needs no login, consent, setup or microphone, and makes no request before a call is picked", () => {
+    const h = makeHarness();
+    renderReplay(h);
+    expect(h.calls).toEqual([]);
+    expect(screen.queryByRole("button", { name: "I agree" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Start listening/ })).toBeNull();
+  });
+
+  it("makes no accuracy claim", () => {
+    renderReplay(makeHarness());
+    expect(document.body.textContent).not.toMatch(/\d+\s*%|accurate|accuracy/i);
+  });
+});
+
+describe("Replay page: the session and the family view", () => {
+  it("creates a demo session without a credential, then offers the family view, copy and a QR code", async () => {
+    const h = makeHarness();
+    renderReplay(h);
+    await pick("demo-digital_arrest-en-01");
+    await vi.waitFor(() => expect(screen.getByRole("button", { name: "Open the family view" })).toBeTruthy());
+    expect(h.calls[0]).toEqual({ url: "/api/sessions", body: { mode: "demo", lang: "en" }, auth: null });
+    expect(FakeWebSocket.instances[0]?.url).toContain(`/ws/sessions/${SID}?role=station`);
+    expect(h.openWindow).not.toHaveBeenCalled();
+    expect(screen.getByRole("img", { name: "QR code for the family view" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Play without family view" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Open the family view" }));
+    expect(h.openWindow).toHaveBeenCalledExactlyOnceWith(DEMO_URL);
+    const writeText = vi.fn(async () => undefined);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Copy link" })));
+    expect(writeText).toHaveBeenCalledWith(DEMO_URL);
+    expect(screen.getByText("Link copied.")).toBeTruthy();
+    Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Copy link" })));
+    expect(screen.getByText(/could not be copied/)).toBeTruthy();
+  });
+
+  it("falls back to a local-only run on a 429, with no family view", async () => {
+    const h = makeHarness({ sessions: () => new Response(JSON.stringify({ ok: false, error: "slow" }), { status: 429 }) });
+    renderReplay(h);
+    await pick("demo-digital_arrest-en-01");
+    await vi.waitFor(() => expect(screen.getByText(/runs on this device only/)).toBeTruthy());
+    expect(screen.queryByRole("button", { name: "Open the family view" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Play" }).getAttribute("aria-disabled")).toBeNull();
+    expect(FakeWebSocket.instances).toHaveLength(0);
+  });
+
+  it("creates the session once, even when React mounts the run twice", async () => {
+    const h = makeHarness();
+    renderReplay(h);
+    await pick("demo-digital_arrest-en-01");
+    await vi.waitFor(() => expect(screen.getByRole("button", { name: "Open the family view" })).toBeTruthy());
+    expect(h.calls.filter((c) => c.url === "/api/sessions")).toHaveLength(1);
+  });
+});
+
+describe("Replay page: a run through the real station", () => {
+  beforeEach(() => vi.useFakeTimers());
+
+  async function startRun(h: ReturnType<typeof makeHarness>, id = "demo-digital_arrest-en-01") {
+    renderReplay(h);
+    await pick(id);
+    await act(async () => { await vi.advanceTimersByTimeAsync(10); });
+    await act(async () => FakeWebSocket.instances[0]?.open());
+    await act(async () => { await vi.advanceTimersByTimeAsync(10); });
+    fireEvent.click(screen.getByRole("button", { name: "2×" }));
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Play" })));
+  }
+
+  it("keeps the label visible at every stage, over the keen card, and ends at stage 5 with a trace of every step", async () => {
+    const h = makeHarness();
+    await startRun(h);
+    await runFor(h, 20_000);
+    expect(screen.getByTestId("replay-label").textContent).toContain(LABEL);
+    expect(screen.getAllByText(/Caller:/).length).toBeGreaterThan(0);
+    await runFor(h, 40_000);
+    expect(screen.getByRole("alertdialog")).toBeTruthy();
+    expect(screen.getByTestId("replay-label").textContent).toContain(LABEL);
+    const engine = screen.getByTestId("engine-panel");
+    expect(within(engine).getAllByText(/stage 5/).length).toBeGreaterThan(0);
+    expect(engine.querySelector('[data-trace="analyze"]')).not.toBeNull();
+    expect(h.analyzeCalls()).toBeGreaterThan(0);
+    expect(h.analyzeCalls()).toBeLessThanOrEqual(8);
+    expect(h.calls.filter((c) => c.url === "/api/analyze").every((c) => c.auth === "Bearer tok-demo")).toBe(true);
+  });
+
+  it("shows a lexicon-only answer as degraded, never as a model answer", async () => {
+    const h = makeHarness();
+    await startRun(h);
+    await runFor(h, 15_000);
+    const rows = [...screen.getByTestId("engine-panel").querySelectorAll('[data-trace="analyze"]')];
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) {
+      expect(row.getAttribute("data-degraded")).toBe("true");
+      expect(row.textContent).toContain("Word list only");
+      expect(row.textContent).not.toMatch(/Groq|Workers AI/);
+    }
+  });
+
+  it("sends only redacted turn text to the room and reads no credential or secret word", async () => {
+    const h = makeHarness();
+    const reads: string[] = [];
+    const get = Storage.prototype.getItem;
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(function (this: Storage, key: string) { reads.push(key); return get.call(this, key); });
+    await startRun(h);
+    await runFor(h, 15_000);
+    expect(reads).not.toContain("keen.station");
+    expect(h.calls.every((c) => c.auth === null || c.auth === "Bearer tok-demo")).toBe(true);
+    vi.restoreAllMocks();
+  });
+});
