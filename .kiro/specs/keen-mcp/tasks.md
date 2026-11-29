@@ -36,7 +36,7 @@ the red-team run. Budget: about 1.5 days for one builder.
       `packages/mcp/test/scripts-lib.test.ts`
     - _Requirements: 4.4_
 
-- [ ] 2. Engine tools
+- [x] 2. Engine tools
   - [x] 2.1 Server skeleton and `redact_text`
     - Test first: tool list includes the seven names; `redact_text` text and lines forms, token
       counts, a number split across lines caught; replace the old comment in `server.ts`
@@ -53,7 +53,7 @@ the red-team run. Budget: about 1.5 days for one builder.
       keen; thresholds equal `weights.json`; pending languages listed from `pending.json`
     - Files: `packages/mcp/src/tools/{signals,explain-stage}.ts`, tests
     - _Requirements: 3.4, 3.5, 3.6_
-  - [ ] 2.4 Resources
+  - [x] 2.4 Resources
     - Test first: list and read the three URIs; unknown type → not found; summaries match the
       bundled config counts
     - Files: `packages/mcp/src/resources/{signals,lexicon}.ts`, test
