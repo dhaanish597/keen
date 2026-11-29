@@ -13,7 +13,7 @@ client) and 7.1 (`renderTaar`). Tasks 2, 3 and 4.1 have no dependencies and can 
 line then plays instead.
 
 - [ ] 1. Catalogue and decisions
-  - [ ] 1.1 Add P33–P36 to `.kiro/steering/pbt-honesty.md` (owner approves) and record the design
+  - [x] 1.1 Add P33–P36 to `.kiro/steering/pbt-honesty.md` (owner approves) and record the design
     decisions in docs/DECISIONS.md
     - Files: `.kiro/steering/pbt-honesty.md`, `docs/DECISIONS.md`. Commit scope `docs`
     - _Requirements: 1.2, 3.1, 6.2, 8.2_

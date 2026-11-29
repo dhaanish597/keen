@@ -14,7 +14,7 @@ pipeline). Setup polish (5.2, 5.3) and the stage-4 layout (6.3) come next. If ti
 operator lines (4.3 falls back to `speechSynthesis`) before cutting anything else.
 
 - [ ] 1. Foundations
-  - [ ] 1.1 Catalogue and decisions
+  - [x] 1.1 Catalogue and decisions
     - Add P29–P32 to `.kiro/steering/pbt-honesty.md` (owner approves); record the design
       decisions in docs/DECISIONS.md
     - Files: `.kiro/steering/pbt-honesty.md`, `docs/DECISIONS.md`. Commit scope `docs`
