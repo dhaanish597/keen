@@ -108,7 +108,7 @@ if time runs out. Task 8 is blocked. Group 10 is optional.
     - _Requirements: 3.6, 6.1_
 
 - [ ] 5. Graveyard engine
-  - [ ] 5.1 Tombstone schemas
+  - [x] 5.1 Tombstone schemas
     - Test first: closed sets, distinct trail and keys, `max(trail) = maxStage`, extra fields and any
       free string rejected
     - Files: `packages/engine/src/graveyard/schema.ts`, `packages/engine/test/graveyard/schema.test.ts`
