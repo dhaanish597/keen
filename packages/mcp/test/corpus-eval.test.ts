@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
 import { sha256Hex } from "../src/config-hash.ts";
 import { realDeps } from "../src/deps.ts";
@@ -55,8 +56,8 @@ describe("run_corpus_eval on the real repository", () => {
     }
   });
   it("uses the configuration hash of scripts/eval.mjs", async () => {
-    const evalScript = "../../../scripts/eval.mjs"; // a variable keeps tsc from asking for a declaration
-    const { hashConfig } = (await import(evalScript)) as { hashConfig: () => string };
+    const evalScript = pathToFileURL(join(import.meta.dirname, "..", "..", "..", "scripts", "eval.mjs")).href;
+    const { hashConfig } = (await import(/* @vite-ignore */ evalScript)) as { hashConfig: () => string };
     const out = await call(await connectedClient(realDeps()), "run_corpus_eval", { split: "dev" });
     expect(out.data?.configSha256).toBe(hashConfig());
   });
