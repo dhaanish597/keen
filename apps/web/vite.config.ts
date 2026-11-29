@@ -4,7 +4,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
 import { pendingStrip } from "./vite/pending-strip.ts";
-import { manifestIcons, workbox } from "./vite/pwa.ts";
+import { manifest, workbox } from "./vite/pwa.ts";
 
 const WORKER_DEV_URL = "http://localhost:8787";
 
@@ -17,16 +17,7 @@ export default defineConfig({
       registerType: "autoUpdate",
       // An external /registerSW.js, never an inline script (CSP, ops-hardening 1.1).
       injectRegister: "script",
-      manifest: {
-        name: "Keen",
-        short_name: "Keen",
-        description: "An operator on the line for scam calls.",
-        theme_color: "#FFF8E7",
-        background_color: "#FFF8E7",
-        display: "standalone",
-        start_url: "/",
-        icons: [...manifestIcons],
-      },
+      manifest,
       workbox,
     }),
   ],
