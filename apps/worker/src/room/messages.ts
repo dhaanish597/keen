@@ -1,5 +1,5 @@
 // Incoming socket messages: rate limits, parsing, the role table and each message's effect.
-import { redact } from "@keen/engine";
+import { redactWindow } from "@keen/engine";
 import type { ClientMessage, ServerMessage } from "@keen/engine/switchboard";
 import { TRANSCRIPT_MAX } from "@keen/engine/switchboard";
 import { confirm, onAlertMessage } from "./alerts.ts";
@@ -26,9 +26,15 @@ import type { Handled } from "./alerts.ts";
 export function toOpenGuardians(session: Session, env: StepEnv, message: ServerMessage): Effect[] {
   return session.guardians.filter((g) => hasSocket(env.sockets, g.gid)).map((g) => ({ kind: "send", to: { gid: g.gid }, message }));
 }
+const TAIL = 5; // lines of stored transcript that a new line is redacted against, as /api/analyze does (M4)
+/** Redacts the new text together with the transcript tail, so a number split across lines is caught. */
 function onUtterance(session: Session, m: Extract<ClientMessage, { type: "utterance" }>, env: StepEnv): Handled {
-  const text = redact(m.text).slice(0, 500);
-  const transcript = [...session.transcript, { id: m.id, t: m.t, text }].slice(-TRANSCRIPT_MAX);
+  const tail = session.transcript.slice(-TAIL);
+  const redacted = redactWindow([...tail.map((u) => u.text), m.text]);
+  const text = (redacted.at(-1) ?? "").slice(0, 500);
+  const fixed = tail.map((u, i) => ({ ...u, text: redacted[i] ?? u.text })); // earlier halves of a number completed now
+  const head = session.transcript.slice(0, session.transcript.length - tail.length);
+  const transcript = [...head, ...fixed, { id: m.id, t: m.t, text }].slice(-TRANSCRIPT_MAX);
   return { session: { ...session, transcript }, effects: toOpenGuardians(session, env, { type: "utterance", id: m.id, t: m.t, text }) };
 }
 function onVerdict(session: Session, m: Extract<ClientMessage, { type: "verdict" }>, env: StepEnv): Handled {

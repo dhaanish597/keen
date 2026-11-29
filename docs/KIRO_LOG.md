@@ -311,3 +311,18 @@ AssertionError: the prompt closed after {"op":"error","code":"audio-capture"}: e
 - An earlier shrink, `[[{"op":"error","code":"audio-capture"},{"op":"hangup"},{"op":"start"}]]`, showed the old reset ran
   one microtask late and wiped a prompt that opened in between. The property now lets the controller's async work finish
   between operations, as separate browser tasks do.
+
+## 2026-11-29 bugfix-room-wipe-and-split-numbers T2.2 P24b
+- Property: P24b (room side of P24), written before the fix as the regression test for review finding M4.
+  Every séance-bound line and every stored line must be a fixed point of `redactWindow` against the
+  lines before it.
+- Result on the unfixed code: failed, as expected for a known bug. Sample: `splitWindow` from
+  `packages/engine/test/redaction/arbitraries.ts`, `fc.sample(..., { numRuns: 300, seed: 20261129 })`, window index 1.
+- Counterexample, verbatim from the failure message (no shrinking: it is a sample, not `fc.assert`):
+  `["kya kya bank money நீங்கள் bindt  wait FoUr++\t௦+—double\n)पांच","double,\t3 naan naan பணம் abhi 򚖡𞑨 karo please","񻗱󕷈󠦎󛇐򬲉󭪯 hello"]`
+  Line 1 was sent as `double,\t3 naan naan ...` but redaction against line 0 gives `[NUM] naan naan ...`.
+- Requirement violated: safety-privacy Data 1 ("redact ... again in the Worker"), worker-rules "Re-run
+  redaction on every input window".
+- Decision: the code was wrong (`apps/worker/src/room/messages.ts` redacted each text alone). Property and generator
+  unchanged. Fix: redact against the last 5 stored lines with `redactWindow` and write the redacted tail back.
+- After the fix the same 300 windows pass.

@@ -19,10 +19,10 @@ Requirements: `bugfix.md` in this folder.
   - [x] 1.3 Property P18b
     - Seeded sequences of events with failing deletes (the worker's own harness has no
       fast-check)
-- [ ] 2. M4: redact against the transcript tail
-  - [ ] 2.1 Example regression: "98765" then "43210"
-  - [ ] 2.2 Property P24b with the engine's `splitWindow` generator
-  - [ ] 2.3 Fix `onUtterance` in `apps/worker/src/room/messages.ts`
+- [x] 2. M4: redact against the transcript tail
+  - [x] 2.1 Example regression: "98765" then "43210"
+  - [x] 2.2 Property P24b with the engine's `splitWindow` generator
+  - [x] 2.3 Fix `onUtterance` in `apps/worker/src/room/messages.ts`
 - [ ] 3. Lows in room and Worker code
   - [ ] 3.1 L1: taar label matches the verdict stage (property P27b)
   - [ ] 3.2 L6: owned `console.*` calls move to `log()`; remove their allowlist entries
