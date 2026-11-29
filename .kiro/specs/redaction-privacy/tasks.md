@@ -94,7 +94,7 @@ commit. This spec comes before scam-engine, which depends on `redact`.
     - _Requirements: 8.2, 8.3_
 
 - [ ] 7. Guards and documentation
-  - [ ] 7.1 Robustness and purity
+  - [x] 7.1 Robustness and purity
     - Test first: `packages/engine/test/redaction/robustness.test.ts` (100,000-character inputs:
       digit run, `@` chain, repeated "nine "; lone surrogates; empty string) and
       `packages/engine/test/redaction/purity.test.ts` (no `Date.now`, `Math.random`, `fetch`,
