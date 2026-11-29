@@ -17,7 +17,8 @@ describe("axe on /rehearsal", () => {
     const { container } = render(<I18nProvider lang={lang} showPending><RehearsalPage fetchFn={offline} /></I18nProvider>);
     fireEvent.click(await screen.findByRole("button", { name: /.+/ }));
     expect((await axe.run(container, RULES)).violations.map((v) => v.id)).toEqual([]);
-    const group = screen.getByRole("group");
+    // The "What is this?" details is also a group; the practice choices come after it.
+    const group = screen.getAllByRole("group").at(-1) as HTMLElement;
     const buttons = within(group).getAllByRole("button");
     fireEvent.click(buttons[buttons.length - 1] as HTMLElement);
     expect((await axe.run(container, RULES)).violations.map((v) => v.id)).toEqual([]);
