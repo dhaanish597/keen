@@ -38,7 +38,7 @@ out, ship Atkinson Next and the two Noto fallbacks only and record the cut in DE
     - _Requirements: 7.1, 7.2, 7.3_
 
 - [ ] 2. Language, text and announcements
-  - [ ] 2.1 `resolveText`, `T` and `LanguageSwitch`
+  - [x] 2.1 `resolveText`, `T` and `LanguageSwitch`
     - Test first: property P51; `T` adds `lang="en"` only on fallback; options in their own
       scripts with `lang`; locked with `settings.lang.locked` while listening; `<html lang>` updates
     - Files: `apps/web/src/i18n/{resolve.ts,T.tsx,LanguageSwitch.tsx}`, tests, locale keys in all

@@ -1,4 +1,5 @@
 import type { Lang } from "@keen/engine";
+import { resolveText, type ResolvedText } from "./resolve.ts";
 
 export type LocaleMap = Readonly<Record<string, string>>;
 export type Bundle = Readonly<Record<Lang, LocaleMap>>;
@@ -33,13 +34,15 @@ export function interpolate(template: string, params: Params = {}): string {
   });
 }
 
-function pick(options: TranslateOptions, key: string): string | undefined {
+function resolveWith(options: TranslateOptions, key: string, params?: Params): ResolvedText {
   const { lang, bundle, pending, showPending } = options;
-  const hidden = lang !== "en" && !showPending && pending.has(`${lang}.${key}`);
-  const own = hidden ? undefined : bundle[lang][key];
-  return own ?? bundle.en[key];
+  const found = resolveText(bundle, pending, lang, key, showPending);
+  return { text: interpolate(found.text, params), lang: found.lang };
 }
-
 export function createT(options: TranslateOptions): TFunction {
-  return (key, params) => interpolate(pick(options, key) ?? key, params);
+  return (key, params) => resolveWith(options, key, params).text;
+}
+/** Like `t`, but also says which language the text is in (English on a fallback). */
+export function createResolver(options: TranslateOptions): (key: string, params?: Params) => ResolvedText {
+  return (key, params) => resolveWith(options, key, params);
 }
