@@ -28,7 +28,7 @@ thing to cut; Telegram covers closed pages. Task group 7 is optional and blocked
       `apps/worker/src/session-room.ts`, `apps/worker/test/room/seance-meta.test.ts`,
       `packages/engine/test/switchboard/room-messages.test.ts`
     - _Requirements: 3.1, 3.2, 6.1_
-  - [ ] 1.3 Séance locale keys
+  - [x] 1.3 Séance locale keys
     - Add the `seance.*` and `stage.<n>.folklore` keys in English; Hindi and Tamil drafts stay pending
       until the owner reviews them; P21 parity passes
     - Files: `apps/web/src/locales/{en,hi,ta,pending}.json`
