@@ -182,3 +182,25 @@ Manual check, not a test failure. No fast-check counterexample applies and no se
   install the Power in forks only).
 - Not done, owner only: the IDE keyword activation screenshot (install the Power, then talk about
   a new scam family in the IDE).
+## 2026-11-29 keen-mcp T7.2
+Manual run, not a test failure. No fast-check counterexample applies and no seed is recorded.
+- Branch `demo/summon-ghost` was created from `main` (at `8790bea`, the commit with the hook) and
+  worked in a temporary git worktree under `/tmp`, with symlinked `node_modules`. The worktree is
+  removed; the branch is not merged and not pushed. Commit on the branch: `6330f7e`
+  (`feat(corpus): T7.2 sim_upgrade family description and summon-hook drafts; demo branch, never merged`).
+- Run: `kiro-cli chat --agent-engine v3 --trust-workspace --no-interactive --require-mcp-startup --trust-tools=fs_read,fs_write,@keen "<prompt>"`.
+  The prompt asked the agent only to create `packages/corpus/families/sim_upgrade.md`. The
+  `PostFileCreate` hook fired on that file, and the agent followed the hook prompt: branch check
+  (`demo/summon-ghost`, not main, so the D7 cap did not apply), then five drafts under
+  `packages/corpus/candidates/families/sim_upgrade/`: `lexicon-stubs.json` (10 phrases, each checked
+  with `propose_lexicon_phrase`, all accepted, 0 train turns matched), `locale-keys.json` (hi and ta
+  pending), `sim_upgrade.prop.draft.ts` (two `test.todo`, no assertions), `replay-fixture.jsonl` plus
+  `replay-fixture.trace.json`, and `README.md`.
+- `node scripts/validate-candidates.mjs` in the worktree: ok. `git status` showed only the new family
+  file and the candidates folder changed.
+- The agent reported one slip: a failed `cd` made its first write land on the worktree's root
+  `README.md`; it restored it with `git checkout`. The main checkout's `README.md` is unchanged
+  (`git status` clean for it), and the committed branch diff touches only the 7 files above.
+- Its own trace shows the lexicon does not yet detect the "support team" and "SIM flagged" lines
+  (stage 1 and 2 read as 0), so the fixture's stage marks are the agent's draft and need the
+  owner's check.

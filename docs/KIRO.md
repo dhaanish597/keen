@@ -36,3 +36,16 @@ apply to trusted tools. Candidates are never part of the split; `pnpm validate-c
 checks them. The first run (29 Nov 2026) produced
 `.kiro/reports/red-team-2026-11-29.md` and `packages/corpus/candidates/red-team/20261129.jsonl`.
 
+
+### Power and hook
+`powers/keen/` (`keen-scam-engine`, author Dhaanish, repository https://github.com/dhaanish597/keen)
+packages the server and an `add-scam-family` skill. It runs the server from the checkout, so it
+suits forks; this repo already registers `keen`, so install it only in forks
+(`kiro-cli powers install ./powers/keen`).
+
+`.kiro/hooks/summon-ghost.json` fires when `packages/corpus/families/<family>.md` is created and
+drafts review-pending candidates under `packages/corpus/candidates/families/<family>/`. It cannot
+write to `data/`, the live lexicons, locales or tests. Main keeps exactly 8 families (D7), so the
+demo ninth family `sim_upgrade` lives on the branch `demo/summon-ghost`, which is never merged.
+The hook fired there in a headless CLI V3 session: commit `6330f7e` on that branch holds the
+drafts, and docs/KIRO_LOG.md (keen-mcp T7.2) holds the run notes.

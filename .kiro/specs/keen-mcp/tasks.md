@@ -130,13 +130,13 @@ the red-team run. Budget: about 1.5 days for one builder.
       `scripts/test/power.test.mjs`
     - _Requirements: 9.1, 9.2, 9.3, 9.4_
 
-- [ ] 7. Summon a new ghost
+- [x] 7. Summon a new ghost
   - [x] 7.1 Hook file
     - Write `.kiro/hooks/summon-ghost.json` with the prompt from the design, after 4.2 has
       committed the 8 family descriptions
     - Files: `.kiro/hooks/summon-ghost.json`
     - _Requirements: 10.1, 10.2, 10.3, 10.4_
-  - [ ] 7.2 Demo on `demo/summon-ghost` (owner)
+  - [x] 7.2 Demo on `demo/summon-ghost` (owner)
     - On the branch, create `packages/corpus/families/sim_upgrade.md`; confirm the hook fired in
       the IDE and in a CLI V3 session; run `pnpm validate-candidates` on the output; push the
       branch, never merge; link the commit in docs/KIRO.md on main
