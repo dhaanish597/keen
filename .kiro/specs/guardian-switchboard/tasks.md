@@ -23,7 +23,7 @@ closed pages.
     - Done: P28 was already in the catalogue (cba271d); decisions are D23 to D27 in docs/DECISIONS.md
     - Files: `.kiro/steering/pbt-honesty.md`, `docs/DECISIONS.md`. Commit scope `docs`
     - _Requirements: 6.4, 12.1, 3.4, 11.1_
-  - [ ] 1.2 Shared schemas and nickname parsing
+  - [x] 1.2 Shared schemas and nickname parsing
     - Test first: `parseNickname` accepts "Amma", "अम्मा", "அம்மா", trims and NFC-normalises,
       rejects 25 code points, URLs, `@`, a six-digit run; each message type parses;
       `RoomVerdictSchema` accepts `pick` of a real engine verdict and rejects evidence fields
