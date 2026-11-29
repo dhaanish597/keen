@@ -89,7 +89,7 @@ guardian-switchboard depends on tasks 4.3 and 4.4 here.
     - Files: `apps/worker/src/limits/{policy,client-key,counter-store,d1-counter-store,memory-counter-store}.ts`,
       `apps/worker/test/limits/*.test.ts`. Session-wide window for the model-call cap
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5_
-  - [ ] 4.5 Telemetry writer
+  - [x] 4.5 Telemetry writer
     - Test first: one row per attempt with its `outcome`, `retry` flag, lexicon row with the last
       attempt's outcome or `rate_limited`, failure logged as `telemetry_failed` without throwing
     - Files: `apps/worker/src/telemetry.ts`, `apps/worker/test/telemetry.test.ts`
