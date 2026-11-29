@@ -26,6 +26,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm test
+      - name: Coverage thresholds (engine, mcp, worker)
+        run: pnpm --filter @keen/engine --filter @keen/mcp --filter @keen/worker run test:coverage
       - run: pnpm validate-corpus
       - run: pnpm validate-demo
       - run: pnpm check-ghosts
