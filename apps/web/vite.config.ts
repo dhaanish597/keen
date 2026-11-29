@@ -38,5 +38,7 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
+    // Property tests (fast-check) run hundreds of cases; parallel package runs need headroom.
+    testTimeout: 30_000,
   },
 });
