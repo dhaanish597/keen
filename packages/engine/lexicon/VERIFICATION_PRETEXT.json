@@ -1,24 +1,92 @@
 {
   "type": "VERIFICATION_PRETEXT",
-  "version": 1,
+  "version": 2,
   "sources": [
+    "bank_kyc-en-03",
+    "bank_kyc-hi-02",
+    "bank_kyc-ta-03",
+    "benign-delivery-en-03",
+    "courier_customs-hi-01",
+    "digital_arrest-en-01",
+    "digital_arrest-en-03",
+    "digital_arrest-hi-02",
+    "digital_arrest-ta-03",
+    "investment_group-en-04",
+    "investment_group-hi-01",
+    "job_task-hi-01",
+    "job_task-ta-03",
     "hand"
   ],
+  "review": {
+    "hi": "pending",
+    "ta": "pending",
+    "hinglish": "pending",
+    "tanglish": "pending"
+  },
   "phrases": {
     "en": [
       "for verification",
       "to verify your identity",
-      "we need to verify your account"
+      "we need to verify your account",
+      "your kyc has expired",
+      "kyc has expired",
+      "kyc update",
+      "mismatch",
+      "there is a mismatch in your records",
+      "mismatch in your records",
+      "complete the verification",
+      "verification step",
+      "verification is pending",
+      "your profile is not verified",
+      "to confirm your identity",
+      "confirm your identity",
+      "verify your identity",
+      "we need to fix it",
+      "need to fix your record",
+      "clear your record",
+      "clear your name",
+      "only need to clear your record",
+      "update the record",
+      "to update the record",
+      "update your record",
+      "for checking",
+      "and then return it after checking",
+      "verification amount"
     ],
-    "hi": [],
-    "ta": [],
+    "hi": [
+      "आपकी पहचान कन्फ़र्म करनी होगी",
+      "पहचान कन्फ़र्म",
+      "आपका रिकॉर्ड",
+      "रिकॉर्ड अपडेट",
+      "जांच के लिए",
+      "वेरिफ़िकेशन",
+      "केवाईसी अपडेट",
+      "केवाईसी एक्सपायर"
+    ],
+    "ta": [
+      "வெரிஃபிகேஷன்ல ஒரு மிஸ்மாட்ச் இருக்கு",
+      "மிஸ்மாட்ச் இருக்கு",
+      "வெரிஃபிகேஷன் கொஞ்சம் பெண்டிங் இருக்கு",
+      "உங்க ரெக்கார்டை மட்டும் சரி பண்ணலாம்",
+      "ரெக்கார்டு அப்டேட் பண்ணணும்",
+      "வெரிஃபிகேஷன் பெண்டிங்"
+    ],
     "hinglish": [
       "verification ke liye",
-      "aapki jaanch ke liye"
+      "aapki jaanch ke liye",
+      "aapki profile verify nahi hui hai",
+      "profile verify nahi hui",
+      "ek step baaki hai",
+      "form bharna zaroori hai",
+      "verification pending hai"
     ],
     "tanglish": [
       "verification ku",
-      "check panna"
+      "check panna",
+      "verification pending irukku",
+      "record update pannanum",
+      "oru mismatch irukku",
+      "unga side la verification"
     ]
   }
 }

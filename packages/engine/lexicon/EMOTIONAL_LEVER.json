@@ -1,25 +1,98 @@
 {
   "type": "EMOTIONAL_LEVER",
-  "version": 1,
+  "version": 2,
   "sources": [
+    "relative_emergency-en-01",
+    "relative_emergency-en-04",
+    "relative_emergency-hi-01",
+    "relative_emergency-ta-02",
     "hand"
   ],
+  "review": {
+    "hi": "pending",
+    "ta": "pending",
+    "hinglish": "pending",
+    "tanglish": "pending"
+  },
   "phrases": {
     "en": [
       "your son is in trouble",
       "your son has been arrested",
-      "he has had an accident"
+      "he has had an accident",
+      "your son is in custody",
+      "your nephew's accident",
+      "about your nephew's accident",
+      "calling about your nephew",
+      "he was in a car accident",
+      "in a car accident",
+      "in the lock-up",
+      "he's in the lock-up",
+      "he is being held",
+      "he is in custody",
+      "is in custody",
+      "he will be remanded",
+      "he's crying",
+      "he is crying",
+      "he is scared",
+      "he's scared",
+      "he will be released",
+      "then he will be released",
+      "so he can be released",
+      "he hit a pedestrian",
+      "family is demanding compensation",
+      "the other party is claiming",
+      "he asked me not to call the family",
+      "your daughter is in trouble",
+      "your husband is in trouble",
+      "he is in the hospital and needs money",
+      "your relative is in custody",
+      "he's in custody",
+      "is being held at the station",
+      "your son was in an accident",
+      "your son is in custody after an accident",
+      "he is in lockup",
+      "your brother is in custody"
     ],
-    "hi": [],
-    "ta": [],
+    "hi": [
+      "आपके बेटे का एक्सीडेंट",
+      "आपके बेटे का एक्सीडेंट हुआ है",
+      "हिरासत में",
+      "वो हिरासत में है",
+      "उसकी गलती है",
+      "आपका बेटा मुसीबत में है",
+      "आपका बेटा हिरासत में है",
+      "आपके बेटे को गिरफ़्तार"
+    ],
+    "ta": [
+      "உங்க பையன் கஸ்டடியில்",
+      "உங்க பையனுக்கு ஆக்சிடென்ட்",
+      "உங்க மகன் கைது",
+      "போலீஸ் ஸ்டேஷன்ல இருக்கான்",
+      "உங்க பையன் ஆக்சிடென்ட்"
+    ],
     "hinglish": [
       "aapka beta musibat mein hai",
       "accident ho gaya hai",
-      "beta jail mein hai"
+      "beta jail mein hai",
+      "aapke bete ka accident hua hai",
+      "bete ka accident",
+      "wo hirasat mein hai",
+      "hirasat mein",
+      "usne gaadi se ek aadmi ko takkar mari",
+      "aapka beta hirasat mein hai",
+      "aapke bete ko pakad liya",
+      "wo ro raha hai"
     ],
     "tanglish": [
       "unga paiyan problem la irukkaan",
-      "accident aagiduchu"
+      "accident aagiduchu",
+      "unga paiyan oru accident la maatikittaan",
+      "oru accident la maatikittaan",
+      "paiyan accident",
+      "avanai release pannuvaanga",
+      "unga paiyan custody la irukkaan",
+      "avan custody la irukkaan",
+      "avan azhuthukittu irukkaan"
     ]
   }
 }

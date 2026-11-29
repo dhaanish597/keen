@@ -41,6 +41,18 @@ describe("LexiconFileSchema", () => {
     expect(LexiconFileSchema.safeParse(edit((d) => ((d["phrases"] as Json)["fr"] = []))).success).toBe(false);
   });
 
+  it("accepts an optional per-list review mark", () => {
+    const marked = edit((d) => (d["review"] = { hinglish: "pending", hi: "done" }));
+    expect(LexiconFileSchema.safeParse(marked).success).toBe(true);
+    expect(LexiconFileSchema.safeParse(edit((d) => (d["review"] = {}))).success).toBe(true);
+  });
+  it.each([
+    ["an unknown list", { fr: "pending" }],
+    ["an unknown status", { hi: "maybe" }],
+    ["a non-object", "pending"],
+  ])("rejects a review mark with %s", (_name, review) => {
+    expect(LexiconFileSchema.safeParse(edit((d) => (d["review"] = review))).success).toBe(false);
+  });
   it("rejects empty sources", () => {
     expect(LexiconFileSchema.safeParse(edit((d) => (d["sources"] = []))).success).toBe(false);
   });

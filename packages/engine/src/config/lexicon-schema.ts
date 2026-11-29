@@ -14,11 +14,16 @@ const phrase = z.string().min(1).max(PHRASE_LIMITS.maxChars);
 const SOURCE_ID = /^[a-z_]+-[a-z_-]*[0-9]{2}$/;
 const sourceId = z.union([z.literal("hand"), z.string().regex(SOURCE_ID)]);
 
+// Phrases drafted by a model (Hindi, Tamil, romanised) stay "pending" until a fluent speaker
+// reviews them. Optional and per list, so English lists carry no mark.
+const REVIEW_STATES = ["pending", "done"] as const;
+const reviewMarks = z.partialRecord(z.enum(LANGUAGE_LISTS), z.enum(REVIEW_STATES)).optional();
 export const LexiconFileSchema = z
   .object({
     type: z.enum(SIGNAL_TYPES),
     version: z.int().min(1),
     sources: z.array(sourceId).min(1),
+    review: reviewMarks,
     phrases: z
       .object({
         en: z.array(phrase),

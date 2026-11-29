@@ -1,26 +1,78 @@
 {
   "type": "REMOTE_ACCESS",
-  "version": 1,
+  "version": 2,
   "sources": [
+    "bank_kyc-en-04",
+    "bank_kyc-hi-02",
+    "tech_support-en-01",
+    "tech_support-en-03",
+    "tech_support-hi-02",
+    "tech_support-ta-01",
     "hand"
   ],
+  "review": {
+    "hi": "pending",
+    "ta": "pending",
+    "hinglish": "pending",
+    "tanglish": "pending"
+  },
   "phrases": {
     "en": [
       "install anydesk",
       "install teamviewer",
       "share your screen",
-      "download this app"
+      "download the remote app",
+      "download the remote access app",
+      "install the remote access app",
+      "install the screen sharing app",
+      "install a screen sharing app",
+      "any screen sharing app",
+      "screen sharing app",
+      "screen share app",
+      "download a screen sharing app",
+      "remote access app",
+      "remote app",
+      "screen sharing",
+      "download the remote",
+      "remote access",
+      "install the app i'm sending",
+      "install the app i am sending",
+      "access your phone",
+      "control your phone",
+      "share the screen"
     ],
-    "hi": [],
-    "ta": [],
+    "hi": [
+      "रिमोट एक्सेस ऐप डाउनलोड कीजिए",
+      "एक रिमोट एक्सेस ऐप डाउनलोड कीजिए",
+      "स्क्रीन शेयर ऐप इंस्टॉल",
+      "स्क्रीन शेयर ऐप",
+      "रिमोट एक्सेस ऐप",
+      "रिमोट ऐप",
+      "स्क्रीन शेयर कीजिए",
+      "रिमोट एक्सेस"
+    ],
+    "ta": [
+      "ஸ்கிரீன் ஷேரிங் ஆப்",
+      "ரிமோட் ஆப்",
+      "ரிமோட் ஆக்சஸ் ஆப்",
+      "ஸ்கிரீன் ஷேர் பண்ணுங்க",
+      "ஸ்கிரீன் ஷேரிங் ஆப் இன்ஸ்டால் பண்ணுங்க"
+    ],
     "hinglish": [
       "screen share karo",
       "anydesk download karo",
-      "app install karo"
+      "screen share app install karo",
+      "remote access app download karo",
+      "remote app download kijiye",
+      "screen share kijiye"
     ],
     "tanglish": [
       "screen share pannunga",
-      "anydesk download pannunga"
+      "anydesk download pannunga",
+      "screen sharing app install pannunga",
+      "oru screen sharing app install pannunga",
+      "remote access app install pannunga",
+      "remote app install pannunga"
     ]
   }
 }

@@ -195,7 +195,7 @@ task 11.6 waits for it.
     - _Requirements: 10.3, 10.5_
 
 - [ ] 12. Lexicons from train
-  - [ ] 12.1 Author the phrase lists
+  - [x] 12.1 Author the phrase lists
     - Draft phrases for all 11 types and 5 language lists from `data/train/` only, citing the
       script ids in `sources`; Hindi and Tamil lists stay with the owner for review
     - Files: `packages/engine/lexicon/<SIGNAL_TYPE>.json`
