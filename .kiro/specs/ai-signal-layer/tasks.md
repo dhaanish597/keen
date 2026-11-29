@@ -77,7 +77,7 @@ guardian-switchboard depends on tasks 4.3 and 4.4 here.
       and `degraded` matches; also P10 at the router boundary (captured messages)
     - Files: `apps/worker/test/ai/router.prop.test.ts`
     - _Requirements: 3.2, 4.1, 4.7, 5.1_
-  - [ ] 4.3 D1 migrations and a `node:sqlite` test adapter
+  - [x] 4.3 D1 migrations and a `node:sqlite` test adapter
     - Test first: migrations apply in order; `telemetry` has exactly the listed columns including
       `outcome`, and its CHECK rejects an unknown outcome
     - Files: `apps/worker/migrations/0001_telemetry.sql`, `0002_rate_limits.sql`,
