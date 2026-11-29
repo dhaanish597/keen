@@ -63,7 +63,7 @@ out, ship Atkinson Next and the two Noto fallbacks only and record the cut in DE
     - _Requirements: 4.2, 4.3, 4.4, 6.5_
 
 - [ ] 3. Fonts
-  - [ ] 3.1 Sources and licences (owner)
+  - [x] 3.1 Sources and licences (owner)
     - Download the seven families from their official repositories; record URL, version and
       SHA-256 in `SOURCES.md`; commit each `OFL.txt`. Sources stay out of git
     - Files: `apps/web/public/fonts/SOURCES.md`, `apps/web/public/fonts/<family>/OFL.txt`
