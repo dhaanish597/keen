@@ -463,3 +463,16 @@ the script it was stored in) kept passing, which is why it never saw the bug.
 - Fix: three spellings in one record (`private/store.ts`), `phonetic.ts` (consonant-skeleton key for Latin, Devanagari and Tamil), `mask-match.ts`
   (folding, one edit from 5 letters, phrases, prefix test), `maskWindow`, a `Guard` in `pipeline/holdback.ts`, four secret states in the runtime
   (loading, none, ready, unreadable) with a bounded withheld list, `secret-loader.ts` (retry once, then every 15 s), and a calm "could not be loaded" line.
+## 2026-11-29 ops-hardening privacy audit L3 a double wipe failure left no alarm
+Tests first, run on the unfixed reducer (example tests, no property failed; the real failures were these two assertions):
+```
+wipe-pending.test.ts > the marker and the delete both fail (privacy audit L3)
+  × the retry alarm revives the room, and it still sets the alarm that will wipe it at expiry
+  × any alarm that leaves a live session asks for the next alarm
+```
+- Cause: an `alarm` event on a live session called `windowEnd`, and `alarmEffect` emitted `set_alarm` only when `nextAlarmAt` changed. After a
+  failed marker write plus a failed `deleteAll()`, the 60 s retry alarm found the old session (no marker), revived it, changed nothing and set no alarm,
+  so the expiry wipe never ran.
+- Requirement: safety-privacy data rule 3 (the session room deletes its storage at session end and on the 60-minute alarm); ops-hardening R15.1.
+- Decision: the code was wrong. `alarmEffect` now always sets the next alarm for an `alarm` event that leaves a live session. The test Harness gained
+  a `markFails` switch that keeps the old session in storage the way the class does; no existing assertion changed.

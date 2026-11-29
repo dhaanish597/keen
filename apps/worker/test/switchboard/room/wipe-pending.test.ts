@@ -70,6 +70,51 @@ describe("a failed wipe (M3 · R15.1, R15.2)", () => {
     expect(h.state?.meta.sessionId).toBe("sess-bbbbbbbbbbbb");
   });
 });
+describe("the marker and the delete both fail (privacy audit L3)", () => {
+  const doubleFailure = (): Harness => ended(true);
+  function ended(failMarker: boolean): Harness {
+    const h = new Harness();
+    h.init([se(1)]);
+    h.connect(sock("st1", "station"));
+    h.send("st1", { type: "utterance", id: "u1", t: 1, text: "hello there" });
+    h.at(10 * MIN);
+    h.deleteFails = 1;
+    h.markFails = failMarker;
+    h.send("st1", { type: "end_session", id: "e1" });
+    return h;
+  }
+  it("leaves the old session in storage with a retry alarm 60 s later", () => {
+    const h = doubleFailure();
+    expect(h.wipePending).toBe(false);
+    expect(h.state).not.toBeNull();
+    expect(h.alarmAt).toBe(T0 + 11 * MIN);
+  });
+  it("the retry alarm revives the room, and it still sets the alarm that will wipe it at expiry", () => {
+    const h = doubleFailure();
+    h.at(11 * MIN);
+    const effects = h.alarm();
+    expect(h.state).not.toBeNull();
+    expect(effects).toContainEqual({ kind: "set_alarm", at: h.meta.expiresAt });
+    expect(h.alarmAt).toBe(h.meta.expiresAt);
+  });
+  it("then the expiry alarm deletes everything", () => {
+    const h = doubleFailure();
+    h.at(11 * MIN);
+    h.alarm();
+    h.at(60 * MIN);
+    const effects = h.alarm();
+    expect(effects).toContainEqual({ kind: "delete_all" });
+    expect(h.state).toBeNull();
+  });
+  it("any alarm that leaves a live session asks for the next alarm", () => {
+    for (const minute of [1, 5, 30, 59]) {
+      const h = new Harness();
+      h.init([se(1)]);
+      h.at(minute * MIN);
+      expect(h.alarm()).toContainEqual({ kind: "set_alarm", at: h.meta.expiresAt });
+    }
+  });
+});
 function ports(log: string[], over: Partial<EffectPorts> = {}): EffectPorts {
   return {
     send: () => undefined, close: () => undefined, stats: () => undefined,

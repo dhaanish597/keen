@@ -53,18 +53,20 @@ function resultOf(s: Session, event: Extract<RoomEvent, { kind: "telegram_result
   return out(r.session, r.effects);
 }
 // Socket effects go before Telegram requests (R10.6); the alarm follows the next due time.
-function finish(prev: RoomState, next: StepOut): StepOut {
+function finish(prev: RoomState, next: StepOut, event: RoomEvent): StepOut {
   const telegram = next.effects.filter((e) => e.kind === "telegram_taar");
   const rest = next.effects.filter((e) => e.kind !== "telegram_taar");
-  const alarm = alarmEffect(prev, next.state);
+  const alarm = alarmEffect(prev, next.state, event);
   return { ...next, effects: [...rest, ...(alarm ? [alarm] : []), ...telegram] };
 }
-function alarmEffect(prev: RoomState, next: RoomState): Effect | null {
+function alarmEffect(prev: RoomState, next: RoomState, event: RoomEvent): Effect | null {
   if (next === null) return null;
   const fresh = prev === null || prev.meta.sessionId !== next.meta.sessionId;
   const at = nextAlarmAt(next);
-  return fresh || nextAlarmAt(prev as Session) !== at ? { kind: "set_alarm", at } : null;
+  // The alarm that just fired is spent. A session that is still live needs the next one, or the expiry wipe never runs (L3).
+  const spent = event.kind === "alarm";
+  return fresh || spent || nextAlarmAt(prev as Session) !== at ? { kind: "set_alarm", at } : null;
 }
 export function roomStep(state: RoomState, event: RoomEvent, env: StepEnv): StepOut {
-  return finish(state, step(state, event, env));
+  return finish(state, step(state, event, env), event);
 }

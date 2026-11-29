@@ -29,6 +29,8 @@ export class Harness {
   /** The `wipe_pending` marker the class keeps in storage. `deleteFails` makes that many `delete_all` effects fail. */
   wipePending = false;
   deleteFails = 0;
+  /** When set, a failed delete also failed to write the marker: the old session stays in storage, live to the next alarm. */
+  markFails = false;
   alertLog: { gid: string; alertId: string; stage: number; at: number }[] = [];
   private n = 0;
   readonly meta: RoomMeta;
@@ -41,9 +43,10 @@ export class Harness {
     const out = roomStep(prev, event, {
       now: this.now, newId: () => `id${String(this.n++).padStart(8, "0")}`, sockets: this.sockets, wipePending: this.wipePending,
     });
-    this.applyWipe(out);
+    const before = this.state;
+    const retained = this.applyWipe(out);
     // The class persists JSON, so every step goes through a serialisation round trip.
-    this.state = out.state === null ? null : (JSON.parse(JSON.stringify(out.state)) as RoomState);
+    this.state = retained ? before : out.state === null ? null : (JSON.parse(JSON.stringify(out.state)) as RoomState);
     this.last = out.effects;
     this.reply = out.reply;
     this.effects.push(...out.effects);
@@ -59,16 +62,17 @@ export class Harness {
     return out.effects;
   }
   /** What the class does with `delete_all`: a failed delete keeps the marker and re-arms 60 s later. */
-  private applyWipe(out: { state: RoomState; effects: readonly Effect[] }): void {
-    if (!out.effects.some((e) => e.kind === "delete_all")) return;
+  private applyWipe(out: { state: RoomState; effects: readonly Effect[] }): boolean {
+    if (!out.effects.some((e) => e.kind === "delete_all")) return false;
     if (this.deleteFails > 0) {
       this.deleteFails -= 1;
-      this.wipePending = out.state === null; // a new session's save overwrites the data and clears the marker
+      this.wipePending = out.state === null && !this.markFails; // a new session's save overwrites the data and clears the marker
       this.alarmAt = this.now + 60_000;
-    } else {
-      this.wipePending = false;
-      this.alarmAt = null;
+      return out.state === null && this.markFails; // no marker and no delete: the old session is still in storage
     }
+    this.wipePending = false;
+    this.alarmAt = null;
+    return false;
   }
   init(guardians: readonly GuardianSeed[], meta: Partial<RoomMeta> = {}): readonly Effect[] {
     return this.step({ kind: "init", meta: { ...this.meta, ...meta }, guardians });
