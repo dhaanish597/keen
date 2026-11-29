@@ -52,6 +52,14 @@ describe("renderDatasheet", () => {
     expect(text).toContain(buildManifest(rows, result).splits.heldout.sha256);
   });
 
+  test("reports the actual shares after rounding, computed from the split", () => {
+    const rows = scripts();
+    const result = splitScripts(rows, SEED);
+    const share = (name) => Math.round((100 * result[name].length) / rows.length);
+    const expected = `actual shares of ${share("train")}% train, ${share("dev")}% dev, ${share("heldout")}% heldout`;
+    expect(render(rows)).toContain(expected);
+  });
+
   test("names the license, provenance, intended use, misuse risks and review status", () => {
     const text = render();
     for (const needle of ["CC BY 4.0", "synthetic", "Intended use", "Misuse risks", "Review status"]) {
