@@ -9,7 +9,7 @@ Depends on redaction-privacy tasks 1 to 5 (`redact`, `redactWindow`, `EngineConf
 Corpus content (the scripts in `packages/corpus/data/all/`) is drafted outside this spec;
 task 11.6 waits for it.
 
-- [ ] 1. Signal schema
+- [x] 1. Signal schema
   - [x] 1.1 Signal types, schema and stage map
     - Test first: `packages/engine/test/engine/signals.test.ts` (11 types, confidence bounds,
       empty and 201-character evidence rejected, `STAGE_OF` matches the engine-rules table)
@@ -22,7 +22,7 @@ task 11.6 waits for it.
     - _Requirements: 1.4_
 
 - [ ] 2. Configuration data and loader
-  - [ ] 2.1 Weights schema and starting weights
+  - [x] 2.1 Weights schema and starting weights
     - Test first: `packages/engine/test/engine/weights.test.ts` (bundled file parses; credential
       floor 69, isolation floor 49, authority_payment floor 84 or missing, threshold 3→4,
       `llmMinConfidence` 0.5 each fail)

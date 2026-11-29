@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "base": {
+    "AUTHORITY_CLAIM": 15,
+    "ACCUSATION": 15,
+    "ISOLATION_DEMAND": 20,
+    "URGENCY_THREAT": 15,
+    "VERIFICATION_PRETEXT": 15,
+    "CREDENTIAL_REQUEST": 30,
+    "REMOTE_ACCESS": 30,
+    "PAYMENT_DEMAND": 30,
+    "PROMISE_OF_GAIN": 15,
+    "EMOTIONAL_LEVER": 15
+  },
+  "combinations": [
+    {
+      "id": "authority_payment",
+      "types": ["AUTHORITY_CLAIM", "PAYMENT_DEMAND"],
+      "bonus": 20,
+      "floor": 85
+    }
+  ],
+  "floors": {
+    "CREDENTIAL_REQUEST": 70,
+    "REMOTE_ACCESS": 70,
+    "ISOLATION_DEMAND": 50
+  },
+  "legitDiscount": 20,
+  "lexiconConfidence": 0.8,
+  "llmMinConfidence": 0.6,
+  "thresholds": {
+    "cutIn": { "stage": 3, "risk": 50 },
+    "keen": { "stage": 5, "risk": 70 }
+  },
+  "explanationMaxItems": 3
+}
