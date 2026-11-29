@@ -1,0 +1,76 @@
+import type { EngineEvent, Stage, Verdict } from "@keen/engine";
+import { NO_KEEN, type KeenFlags } from "../../keen/keen-flags.ts";
+import type { CutInLine } from "../../switchboard/cut-in-line.ts";
+import type { PersistSnapshot } from "./persist.ts";
+/** One thing the station says or plays. The line behind `key` is chosen when it starts. */
+export type SpeechJob = Readonly<{ kind: "cut_in" | "hangup" | "keen" | "tone"; key: string }>;
+export type CutInStatus = "idle" | "waiting" | "spoken" | "shown";
+export type StationState = Readonly<{
+  sessionId: string | null;
+  displayedStage: Stage;
+  risk: number;
+  cutIn: Readonly<{ status: CutInStatus; waitUntil: number | null; line: CutInLine | null }>;
+  /** A guardian was really notified (switchboard `guardian_notified`). */
+  notified: boolean;
+  reachable: number;
+  joined: boolean;
+  degraded: boolean;
+  speaking: SpeechJob | null;
+  queue: readonly SpeechJob[];
+  /** Recognition is paused for speech and not yet resumed. */
+  paused: boolean;
+  hangupPrompt: boolean;
+  /** A hang-up request arrived while the keen card was open: the card's headline changes. */
+  keenHangup: boolean;
+  keen: KeenFlags;
+  offlineSpeech: boolean;
+}>;
+export type StationEvent =
+  | Readonly<{ kind: "session"; sessionId: string; guardians: number }>
+  | Readonly<{ kind: "restore"; snapshot: PersistSnapshot }>
+  | Readonly<{ kind: "verdict"; verdict: Verdict; events: readonly EngineEvent[] }>
+  | Readonly<{ kind: "notified" }>
+  | Readonly<{ kind: "presence"; reachable: number; joined: boolean }>
+  | Readonly<{ kind: "hangup_request"; id: string }>
+  | Readonly<{ kind: "hangup_dismissed" }>
+  | Readonly<{ kind: "keen_closed" }>
+  | Readonly<{ kind: "speech_done" }>
+  | Readonly<{ kind: "tick" }>
+  | Readonly<{ kind: "analyze"; degraded: boolean }>
+  | Readonly<{ kind: "speech_network"; down: boolean }>
+  | Readonly<{ kind: "end" }>;
+export type StationEffect =
+  | Readonly<{ kind: "speak"; job: SpeechJob }>
+  | Readonly<{ kind: "pause_recognition" }>
+  | Readonly<{ kind: "resume_recognition" }>
+  | Readonly<{ kind: "send_ack"; ref: string }>
+  | Readonly<{ kind: "persist"; snapshot: PersistSnapshot }>
+  | Readonly<{ kind: "clear_persist" }>
+  | Readonly<{ kind: "announce"; key: string }>;
+export type StationOut = Readonly<{ state: StationState; effects: readonly StationEffect[] }>;
+export const INITIAL_STATION: StationState = {
+  sessionId: null,
+  displayedStage: 0,
+  risk: 0,
+  cutIn: { status: "idle", waitUntil: null, line: null },
+  notified: false,
+  reachable: 0,
+  joined: false,
+  degraded: false,
+  speaking: null,
+  queue: [],
+  paused: false,
+  hangupPrompt: false,
+  keenHangup: false,
+  keen: NO_KEEN,
+  offlineSpeech: false,
+};
+export const toSnapshot = (s: StationState): PersistSnapshot => ({
+  sessionId: s.sessionId,
+  displayedStage: s.displayedStage,
+  cutIn: s.cutIn.status,
+  keen: s.keen,
+});
+export const sameSnapshot = (a: PersistSnapshot, b: PersistSnapshot): boolean =>
+  a.sessionId === b.sessionId && a.displayedStage === b.displayedStage && a.cutIn === b.cutIn &&
+  a.keen.fired === b.keen.fired && a.keen.closed === b.keen.closed;

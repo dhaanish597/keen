@@ -67,7 +67,7 @@ operator lines (4.3 falls back to `speechSynthesis`) before cutting anything els
     - _Requirements: 5.1, 5.5_
 
 - [ ] 4. Station core and speech output
-  - [ ] 4.1 `stationStep` and persistence
+  - [x] 4.1 `stationStep` and persistence
     - Test first: examples for each rule in the design; properties P29, P30 and P31 with generated
       histories, ticks and reload points
     - Files: `apps/web/src/station/core/{station-state,station-step,persist}.ts`,
