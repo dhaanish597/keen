@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { fetchHealth, type HealthState } from "./health.ts";
 
 function healthLabel(health: HealthState): string {
@@ -12,8 +12,10 @@ function healthLabel(health: HealthState): string {
   }
 }
 
+const SpikePage = lazy(() => import("./spike/SpikePage.tsx"));
+
 // Placeholder shell for the base build. Real screens come from the specs.
-export function App() {
+function HealthShell() {
   const [health, setHealth] = useState<HealthState>({ status: "checking" });
 
   useEffect(() => {
@@ -35,4 +37,16 @@ export function App() {
       </p>
     </main>
   );
+}
+
+// Minimal path switch until a router exists. /spike is hidden and not linked anywhere.
+export function App() {
+  if (window.location.pathname === "/spike") {
+    return (
+      <Suspense fallback={null}>
+        <SpikePage />
+      </Suspense>
+    );
+  }
+  return <HealthShell />;
 }

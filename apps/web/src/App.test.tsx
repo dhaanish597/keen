@@ -5,6 +5,7 @@ import { App } from "./App.tsx";
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  window.history.pushState({}, "", "/");
 });
 
 describe("App shell", () => {
@@ -16,5 +17,11 @@ describe("App shell", () => {
     render(<App />);
     expect(screen.getByRole("heading", { name: "Keen" })).toBeDefined();
     expect(await screen.findByText("Exchange online (v0.0.0)")).toBeDefined();
+  });
+
+  it("shows the hidden spike page only at /spike", async () => {
+    window.history.pushState({}, "", "/spike");
+    render(<App />);
+    expect(await screen.findByRole("heading", { name: "Keen listening spike" })).toBeDefined();
   });
 });
