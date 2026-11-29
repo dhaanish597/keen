@@ -659,3 +659,10 @@ Rejected: rewriting other lanes' announcements while they edit those files.
 ## D101. English shown on a Hindi or Tamil screen is marked `lang="en"` by a net, not only by `T`
 Screens draw 223 strings with a plain `t()` and one with `<T>`, so `T` alone cannot meet R8.3 (WCAG 3.1.2) once the demo build hides the unreviewed Hindi and Tamil. The provider records each string that fell back to English, and `useFallbackLangMarks` (a `MutationObserver` in `AppChrome`) sets `lang="en"` on an element made only of such strings, and removes the mark when its text changes. It never overrides a `lang` already set and skips mixed content. The sweep fails on any visible text with two Latin words that has no English `lang` on a hi or ta screen.
 Rejected: changing every `t(` call in other lanes' files.
+## D102. Eight project agents, updating D10
+D10 listed six agents. Two more were added: `keen-security-reviewer` on `claude-opus-5.5` (D52, D82),
+read-only except `.kiro/reports/`, and `red-team-scammer` on `claude-haiku-5.5` (keen-mcp), which writes
+only its report and candidate scripts. The full set: keen-architect (opus-5.5), keen-builder
+(sonnet-5.5), keen-scribe (haiku-5.5), privacy-auditor (opus-5.5), keen-security-reviewer (opus-5.5),
+a11y-auditor (sonnet-5.5), release-auditor (haiku-5.5) and red-team-scammer (haiku-5.5).
+Rejected: running security review and red-teaming on the builder agent, which would mark its own work.
