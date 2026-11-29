@@ -40,5 +40,13 @@ export default defineConfig({
     environment: "jsdom",
     // Property tests (fast-check) run hundreds of cases; parallel package runs need headroom.
     testTimeout: 30_000,
+    // `pnpm --filter @keen/web run test:coverage` (V8, writes to coverage/). Measured only; no
+    // threshold is enforced for the web app yet.
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: ["src/**/*.test.{ts,tsx}"],
+      reporter: ["text-summary", "json-summary"],
+    },
   },
 });

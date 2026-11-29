@@ -21,5 +21,14 @@ export default defineConfig({
       },
     }),
   ],
-  test: { include: [worker("./**/*.test.ts")] },
+  test: {
+    include: [worker("./**/*.test.ts")],
+    coverage: {
+      provider: "istanbul",
+      reportsDirectory: worker("../../../coverage/do"),
+      // Only the files Node cannot load; everything else is measured by apps/worker/vitest.config.ts.
+      include: ["src/index.ts", "src/session-room.ts", "src/room/socket-registry.ts"],
+      reporter: ["text-summary", "text", "json-summary"],
+    },
+  },
 });
