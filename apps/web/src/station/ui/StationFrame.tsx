@@ -29,7 +29,7 @@ export function StationFrame({ children, footer = true, stage = 0 }: StationFram
     >
       <div className="mx-auto flex min-h-dvh max-w-xl flex-col justify-between gap-6 p-5">
         <main className="flex flex-col gap-5">{children}</main>
-        {footer ? <HelpFooter compact={stage >= 4} /> : null}
+        {footer ? <HelpFooter /> : null}
       </div>
     </div>
   );

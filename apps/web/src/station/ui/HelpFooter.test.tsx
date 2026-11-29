@@ -30,11 +30,22 @@ describe("HelpFooter (safety-privacy: point to official help)", () => {
   });
   it("gives each of the three help items a pictogram plate", () => {
     const { container } = render(<HelpFooter />);
-    const plates = container.querySelectorAll("footer > .plate");
+    const plates = container.querySelectorAll("footer .plate");
     expect(plates).toHaveLength(3);
     for (const plate of plates) {
       expect(plate.querySelector("svg[aria-hidden='true']")).not.toBeNull();
-      expect(parseInt((plate as HTMLElement).style.minHeight, 10)).toBeGreaterThanOrEqual(64);
+      expect(parseInt((plate as HTMLElement).style.minHeight, 10)).toBeGreaterThanOrEqual(56);
     }
+  });
+  it("is compact: 1930 on its own row, the portal and the bank advice side by side", () => {
+    const { container } = render(<HelpFooter />);
+    expect(container.querySelectorAll("footer > .plate")).toHaveLength(1);
+    expect(container.querySelectorAll("footer > div.grid-cols-2 > .plate")).toHaveLength(2);
+    expect(screen.getByText("Call 1930")).toBeDefined();
+  });
+  it("lets the portal address wrap at the dot, never inside a word", () => {
+    const { container } = render(<HelpFooter />);
+    expect(container.querySelector("wbr")).not.toBeNull();
+    expect(container.textContent).toContain("cybercrime.gov.in");
   });
 });
