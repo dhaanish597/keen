@@ -115,7 +115,7 @@ deadline; leave a day to fix what they find.
       `curl -sI https://keen.keen-operator.workers.dev/` shows the headers; log all of it
     - _Requirements: 8.1, 8.4_
 
-- [ ] 6. Scheduled checks
+- [x] 6. Scheduled checks
   - [x] 6.1 Monitor script and workflow
     - Test first against a fake server: each step's pass and fail, `::add-mask::` before any use of
       the token, nothing secret in the summary, degraded reported but passing. Write the synthetic
@@ -123,7 +123,7 @@ deadline; leave a day to fix what they find.
     - Files: `scripts/monitor.mjs`, `scripts/monitor/window.en.json`, `scripts/test/monitor.test.mjs`,
       `.github/workflows/monitor.yml`
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5_
-  - [ ] 6.2 Fresh clone
+  - [x] 6.2 Fresh clone
     - Test first: the script stops on the first failing step and writes the report. Add the weekly
       workflow; run both once and commit the local report
     - Files: `scripts/fresh-clone.mjs`, `scripts/test/fresh-clone.test.mjs`,
