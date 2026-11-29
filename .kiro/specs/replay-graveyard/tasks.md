@@ -164,7 +164,7 @@ if time runs out. Task 8 is blocked. Group 10 is optional.
       sent, pending and failed states; the request body equals the previewed tombstone
     - Files: `apps/web/src/graveyard/{client,useBury}.ts`, `apps/web/src/graveyard/ui/BuryOffer.tsx`, tests
     - _Requirements: 7.1–7.4_
-  - [ ] 7.2 Tombstone card and `/graveyard`
+  - [x] 7.2 Tombstone card and `/graveyard`
     - Test first: card renders keys in the viewer's language, five lamps with trail order as text,
       "From a Replay" label, day in mono; paging, empty state, retry; axe clean at 360 px
     - Files: `apps/web/src/graveyard/ui/{Tombstone,GraveyardPage}.tsx`, `apps/web/src/index.css`, tests

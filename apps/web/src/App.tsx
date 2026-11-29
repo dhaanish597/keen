@@ -10,6 +10,7 @@ import { setupStepFromSearch } from "./setup/steps.ts";
 
 const SpikePage = lazy(() => import("./spike/SpikePage.tsx"));
 const SeanceRoute = lazy(() => import("./seance/SeanceRoute.tsx"));
+const GraveyardPage = lazy(() => import("./graveyard/ui/GraveyardPage.tsx"));
 const PairPage = lazy(() => import("./switchboard/pair/PairPage.tsx").then((m) => ({ default: m.PairPage })));
 function finishSetup(): void {
   markSetupDone(window.localStorage);
@@ -28,6 +29,10 @@ function Screens() {
         <SpikePage />
       </Suspense>
     );
+  }
+  if (route === "graveyard") {
+    // Public page: no microphone and nothing is listened to, so it sits outside the consent gate.
+    return <Suspense fallback={null}><GraveyardPage /></Suspense>;
   }
   if (route === "seance" || route === "pair") {
     // Family pages: nothing is listened to here, so they sit outside the consent gate.
