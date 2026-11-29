@@ -83,3 +83,6 @@ export type {
 
 // Redaction (redaction-privacy spec).
 export { redact, redactWindow, escapeTranscript } from "./redaction/index.ts";
+// Step reducer (scam-engine T10).
+export { initialState, step } from "./step.ts";
+export type { StepResult } from "./step.ts";

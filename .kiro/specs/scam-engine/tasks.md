@@ -127,7 +127,7 @@ task 11.6 waits for it.
     - _Requirements: 11.1, 11.2, 11.3, 11.4_
 
 - [ ] 10. The step reducer
-  - [ ] 10.1 `initialState` and `step`
+  - [x] 10.1 `initialState` and `step`
     - Test first: `packages/engine/test/engine/step.test.ts` (window re-redacted before matching;
       authority and payment three windows apart give `cut_in`, `taar`, `keen` in order; a
       restored state does not re-fire; inputs are not mutated; event ids are `<sessionId>-<type>`)

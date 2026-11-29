@@ -2,15 +2,20 @@
 // generated on purpose: ids, evidence and confidences come from small pools as well as
 // from the full range.
 import fc from "fast-check";
+import { ANALYZE_LIMITS, LangSchema, type StepInput } from "../../src/api.ts";
 import { WeightsSchema, type Weights } from "../../src/config/weights-schema.ts";
 import { fuseAll, type Fused } from "../../src/fusion.ts";
+import { redactWindow } from "../../src/redaction/index.ts";
 import {
   SCAM_TYPES,
   SIGNAL_LIMITS,
   SIGNAL_SOURCES,
   SIGNAL_TYPES,
+  SignalSchema,
   type Signal,
 } from "../../src/signals.ts";
+import { email, longRun, noiseWord, shortRun, upi } from "../redaction/arbitraries.ts";
+import { FIXTURE_PHRASES } from "./fixtures/lexicon.ts";
 
 const ID_POOL = ["u1", "u2", "u3", "a", "b", "\u{1F600}", "\uFF5E", "Z", "z"] as const;
 const EVIDENCE_POOL = ["otp", "safe account", "do not tell anyone", "a", "b", "\u0915\u094D\u0937", "Z", "z"] as const;
@@ -108,3 +113,114 @@ export const weights: fc.Arbitrary<Weights> = fc
     explanationMaxItems: fc.integer({ min: 1, max: 3 }),
   })
   .map((raw) => WeightsSchema.parse(raw));
+
+// ---- Windows, candidates and sessions (T10.1) ----
+
+const CODE_MIXED_WORDS = [
+  "hello", "sir", "aap", "kya", "paisa", "ghar", "abhi", "enna", "sollunga", "naan", "bank", "ok",
+  "आप", "कृपया", "पैसा", "फोन", "நீங்கள்", "பணம்", "வங்கி", "the", "your", "account", "now", "please",
+] as const;
+
+export function phrasesOf(lists: Readonly<Record<string, readonly string[] | undefined>>): readonly string[] {
+  return Object.values(lists).flatMap((list) => list ?? []);
+}
+
+export const FIXTURE_PHRASE_POOL: readonly string[] = Object.values(FIXTURE_PHRASES).flatMap((lists) => phrasesOf(lists));
+
+// Utterance text that mixes neutral words, lexicon phrases and PII.
+export function utteranceTextOf(phrasePool: readonly string[]): fc.Arbitrary<string> {
+  const piece = fc.oneof(
+    { weight: 4, arbitrary: fc.constantFrom(...CODE_MIXED_WORDS) },
+    { weight: 2, arbitrary: noiseWord },
+    { weight: 3, arbitrary: fc.constantFrom(...phrasePool) },
+    { weight: 1, arbitrary: fc.oneof(shortRun, longRun, email, upi) },
+  );
+  return fc.array(piece, { minLength: 1, maxLength: 8 }).map((parts) => parts.join(" "));
+}
+
+export const utteranceText: fc.Arbitrary<string> = utteranceTextOf(FIXTURE_PHRASE_POOL);
+
+// 1 to 6 utterances with unique ids u1..un (R11.2).
+export function windowOf(text: fc.Arbitrary<string>): fc.Arbitrary<StepInput["window"]> {
+  return fc
+    .array(text, { minLength: 1, maxLength: ANALYZE_LIMITS.maxWindow })
+    .map((texts) =>
+      texts.map((t, i) => ({ id: `u${i + 1}`, t: i, text: t.slice(0, ANALYZE_LIMITS.maxText) || "x" })),
+    );
+}
+export const window: fc.Arbitrary<StepInput["window"]> = windowOf(utteranceText);
+
+// Candidates built against a window: grounded slices of its redacted text, mutated evidence,
+// unknown ids, source "lexicon", and confidence around the 0.6 bar.
+export function candidatesFor(win: StepInput["window"]): fc.Arbitrary<Signal[]> {
+  const redacted = redactWindow(win.map((u) => u.text));
+  const slice = fc
+    .tuple(fc.nat(win.length - 1), fc.nat(), fc.nat(), signalTypeArb)
+    .map(([index, a, b, type]) => {
+      const text = redacted[index] ?? "";
+      const start = a % Math.max(1, text.length);
+      const end = Math.min(text.length, start + 1 + (b % 24));
+      return { type, evidence: text.slice(start, end), utteranceId: win[index]?.id ?? "u1" };
+    });
+  const one = fc
+    .tuple(
+      slice,
+      fc.oneof(fc.double({ min: 0.55, max: 0.65, noNaN: true }), confidence),
+      fc.constantFrom("llm", "llm", "llm", "lexicon"),
+      fc.constantFrom("keep", "keep", "mutate", "unknown-id", "empty"),
+    )
+    .map(([s, conf, source, mode]): unknown => ({
+      type: s.type,
+      confidence: conf,
+      source,
+      evidence: mode === "mutate" ? `${s.evidence}~` : mode === "empty" ? "" : s.evidence,
+      utteranceId: mode === "unknown-id" ? "zz-unknown" : s.utteranceId,
+    }));
+  return fc
+    .array(one, { maxLength: 8 })
+    .map((values) => values.flatMap((v) => (SignalSchema.safeParse(v).success ? [SignalSchema.parse(v)] : [])));
+}
+const signalTypeArb = fc.constantFrom(...SIGNAL_TYPES);
+
+export const stepInputOf = (text: fc.Arbitrary<string>): fc.Arbitrary<Omit<StepInput, "now">> =>
+  windowOf(text).chain((win) =>
+    fc.record({ lang: fc.constantFrom(...LangSchema.options), window: fc.constant(win), candidates: candidatesFor(win) }),
+  );
+
+// A session: 1 to `maxSteps` inputs with strictly increasing `now`.
+export function sessionOf(text: fc.Arbitrary<string>, maxSteps = 30): fc.Arbitrary<StepInput[]> {
+  return fc
+    .array(stepInputOf(text), { minLength: 1, maxLength: maxSteps })
+    .map((inputs) => inputs.map((input, i) => ({ ...input, now: (i + 1) * 1000 })));
+}
+export const session: fc.Arbitrary<StepInput[]> = sessionOf(utteranceText);
+
+// Windows that the Matcher reads as neutral or LEGIT_MARKER only (R8.8's domain).
+export function legitTextOf(legitPhrases: readonly string[]): fc.Arbitrary<string> {
+  return fc
+    .array(
+      fc.oneof(
+        { weight: 3, arbitrary: fc.constantFrom(...legitPhrases) },
+        { weight: 4, arbitrary: fc.constantFrom(...CODE_MIXED_WORDS) },
+      ),
+      { minLength: 1, maxLength: 6 },
+    )
+    .map((parts) => parts.join(" "));
+}
+
+export const LEGIT_FIXTURE_PHRASES: readonly string[] = phrasesOf(FIXTURE_PHRASES.LEGIT_MARKER);
+
+export const legitCandidates = (win: StepInput["window"]): fc.Arbitrary<Signal[]> =>
+  fc.array(
+    fc.tuple(fc.nat(win.length - 1), confidence, fc.constantFrom("llm", "lexicon")).map(
+      ([index, conf, source]): Signal => ({
+        type: "LEGIT_MARKER",
+        confidence: conf,
+        source: source as "llm" | "lexicon",
+        evidence: (win[index]?.text ?? "x").slice(0, 10) || "x",
+        utteranceId: win[index]?.id ?? "u1",
+      }),
+    ),
+    { maxLength: 4 },
+  );
+
