@@ -3,11 +3,13 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
+import { pendingStrip } from "./vite/pending-strip.ts";
 
 const WORKER_DEV_URL = "http://localhost:8787";
 
 export default defineConfig({
   plugins: [
+    pendingStrip(),
     react(),
     tailwindcss(),
     VitePWA({

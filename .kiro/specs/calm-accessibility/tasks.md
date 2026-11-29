@@ -44,7 +44,7 @@ out, ship Atkinson Next and the two Noto fallbacks only and record the cut in DE
     - Files: `apps/web/src/i18n/{resolve.ts,T.tsx,LanguageSwitch.tsx}`, tests, locale keys in all
       three files (hi and ta pending)
     - _Requirements: 8.1, 8.2, 8.3, 8.4_
-  - [ ] 2.2 Pending strip and the dist check
+  - [x] 2.2 Pending strip and the dist check
     - Test first: property P52 on `stripPending`; the plugin runs only in build; `check-dist-pending`
       fails on a fixture dist holding a pending value and prints the key only. Add it after
       `pnpm build` in CI and in `pnpm deploy`; `i18n.pending_note` in Settings
