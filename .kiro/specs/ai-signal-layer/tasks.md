@@ -66,7 +66,7 @@ guardian-switchboard depends on tasks 4.3 and 4.4 here.
     - _Requirements: 4.2, 4.5_
 
 - [ ] 4. Router, limits, telemetry and the analyze route
-  - [ ] 4.1 Router
+  - [x] 4.1 Router
     - Test first with scripted fake providers and a fake budget: order, shared 2.5 s budget,
       one repair, 429 cooldown, missing key, budget spent, grounding applied, no confidence filter
     - Files: `apps/worker/src/ai/router.ts`, `apps/worker/test/ai/router.test.ts`
