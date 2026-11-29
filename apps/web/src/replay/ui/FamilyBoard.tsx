@@ -61,7 +61,7 @@ export function FamilyBoard({ stage, notified, joined }: FamilyBoardProps) {
       <h2 id="replay-family-board" className="relative z-10 text-3xl font-bold">{t("replay.view.family")}</h2>
       <div className="relative z-10 flex flex-col gap-4">
         <StageBanner stage={stage} />
-        <Board lamps={lampsForStage(stage, ringing)} cords={joined && stage > 0 ? [stage] : []} className="w-full" />
+        <Board lamps={lampsForStage(stage, ringing)} cords={joined && stage > 0 ? [stage] : []} className={`w-full overflow-visible ${joined && stage > 0 ? "mb-3" : "-mb-5"}`} />
         <Presence notified={notified} joined={joined} />
       </div>
     </section>

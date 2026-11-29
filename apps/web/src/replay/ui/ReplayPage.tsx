@@ -19,7 +19,7 @@ function Intro({ scripts, onPick }: Readonly<{ scripts: readonly DemoScript[]; o
     <main className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col gap-6 p-4 pb-10">
       <header className="flex flex-col gap-3">
         <Plate className="flex flex-col items-center gap-4 !px-6 py-5">
-          <Board lamps={lampsForStage(3, true)} cords={[3]} className="w-full max-w-md" />
+          <Board lamps={lampsForStage(3, true)} cords={[3]} className="mb-3 w-full max-w-md overflow-visible" />
           <h1 className="text-center font-heading text-[40px] font-bold leading-tight">{t("replay.title")}</h1>
         </Plate>
         <p className="text-xl">{t("replay.hero.line1")}</p>
