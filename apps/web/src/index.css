@@ -101,3 +101,8 @@ body {
     animation: none;
   }
 }
+
+/* The secret word is typed and shown as dots, so a glance at the screen does not read it. */
+.station-secret-input {
+  -webkit-text-security: disc;
+}

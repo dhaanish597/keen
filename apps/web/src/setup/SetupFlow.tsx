@@ -1,10 +1,15 @@
 import { useState } from "react";
 import { useSettings } from "../settings/SettingsProvider.tsx";
 import { applyForWhom } from "../settings/settings-store.ts";
+import { browserRecorderDeps, persistStorage, playBlob, type BrowserRecorderDeps } from "../private/browser.ts";
+import type { OpenedStore } from "../private/store.ts";
+import { usePrivateStore } from "../private/usePrivateStore.ts";
 import { DoneStep } from "./DoneStep.tsx";
 import { ForWhomStep } from "./ForWhomStep.tsx";
 import { LanguageStep } from "./LanguageStep.tsx";
 import { NicknameStep } from "./NicknameStep.tsx";
+import { RecordStep } from "./RecordStep.tsx";
+import { SecretWordStep } from "./SecretWordStep.tsx";
 import { nextStep, type SetupStep } from "./steps.ts";
 import { saveStation } from "./stations-client.ts";
 
@@ -14,10 +19,32 @@ export type SetupFlowProps = Readonly<{
   fetchFn?: typeof fetch;
   storage?: Storage;
   onFinish?: () => void;
+  /** Test seams: the private store and the recorder environment. */
+  privateStore?: OpenedStore;
+  recorderDeps?: BrowserRecorderDeps | null;
 }>;
 
 const browserFetch: typeof fetch = (...args) => fetch(...args);
 const goHome = (): void => window.location.assign("/");
+
+/** The steps that keep something private on this device (the family voice line, the secret word). */
+function PrivateStep(props: Readonly<{ step: "record" | "secret"; flow: SetupFlowProps; advance: () => void }>) {
+  const { step, flow, advance } = props;
+  const store = usePrivateStore(flow.privateStore);
+  const recorderDeps = flow.recorderDeps === undefined ? browserRecorderDeps() : flow.recorderDeps;
+  if (store === null) return null;
+  if (step === "secret") return <SecretWordStep store={store} onNext={advance} onSkip={advance} />;
+  return (
+    <RecordStep
+      store={store}
+      recorderDeps={recorderDeps}
+      play={playBlob}
+      persist={persistStorage}
+      onNext={advance}
+      onSkip={advance}
+    />
+  );
+}
 
 /** Setup, one step per screen. Every step can be skipped. */
 export function SetupFlow(props: SetupFlowProps) {
@@ -31,10 +58,7 @@ export function SetupFlow(props: SetupFlowProps) {
       return <LanguageStep onSkip={advance} onChoose={(lang) => (update({ lang }), advance())} />;
     case "for_whom":
       return (
-        <ForWhomStep
-          onSkip={advance}
-          onChoose={(forParent) => (update(applyForWhom(settings, forParent)), advance())}
-        />
+        <ForWhomStep onSkip={advance} onChoose={(forParent) => (update(applyForWhom(settings, forParent)), advance())} />
       );
     case "nickname":
       return (
@@ -45,6 +69,9 @@ export function SetupFlow(props: SetupFlowProps) {
           onRegistered={(station) => (saveStation(storage, station), advance())}
         />
       );
+    case "record":
+    case "secret":
+      return <PrivateStep step={step} flow={props} advance={advance} />;
     case "done":
       return <DoneStep onFinish={onFinish} />;
   }

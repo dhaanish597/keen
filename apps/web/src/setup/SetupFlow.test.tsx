@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { AppProviders } from "../AppProviders.tsx";
 import { createSettingsStore, type SettingsStore } from "../settings/settings-store.ts";
+import { createMemoryPrivateStore } from "../private/store.ts";
 import { SetupFlow, type SetupFlowProps } from "./SetupFlow.tsx";
 import { STATION_KEY } from "./stations-client.ts";
 
@@ -28,7 +29,14 @@ function setup(props: Partial<SetupFlowProps> & { fetchFn?: Fetch } = {}) {
   const fetchFn: Fetch = props.fetchFn ?? vi.fn<typeof fetch>(async () => new Response(JSON.stringify(GOOD)));
   render(
     <AppProviders store={store}>
-      <SetupFlow {...props} fetchFn={fetchFn} storage={storage} onFinish={onFinish} />
+      <SetupFlow
+        privateStore={{ store: createMemoryPrivateStore(), available: true }}
+        recorderDeps={null}
+        {...props}
+        fetchFn={fetchFn}
+        storage={storage}
+        onFinish={onFinish}
+      />
     </AppProviders>,
   );
   return { store, storage, onFinish, fetchFn };
@@ -170,6 +178,26 @@ describe("every step can be skipped and reached again", () => {
   it("can start at any step, for the Settings entry", () => {
     setup({ initialStep: "for_whom" });
     expect(heading()).toBe("Who is this station for?");
+  });
+});
+
+describe("the-keen's optional steps", () => {
+  it("offers the family voice line, then the secret word, each skippable, then finishes", () => {
+    setup({ initialStep: "nickname" });
+    skip();
+    expect(heading()).toBe("Record a message from your family");
+    skip();
+    expect(heading()).toBe("A secret word");
+    skip();
+    expect(heading()).toBe("Keen is ready");
+  });
+  it("can open the record or secret step directly, for Settings", () => {
+    setup({ initialStep: "secret" });
+    expect(heading()).toBe("A secret word");
+  });
+  it("counts every asking step", () => {
+    setup({ initialStep: "secret" });
+    expect(screen.getByText("Step 5 of 5")).toBeDefined();
   });
 });
 

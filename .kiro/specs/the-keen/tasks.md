@@ -61,7 +61,7 @@ line then plays instead.
       the tracks; quota and denial errors surface as calm states
     - Files: `apps/web/src/private/{store,recorder}.ts`, tests next to them
     - _Requirements: 5.1, 5.3, 5.4, 6.2_
-  - [ ] 4.3 Record and secret-word setup steps
+  - [x] 4.3 Record and secret-word setup steps
     - Test first: suggested script text, play, re-record, delete, skip; `persist()` result shown;
       secret word 1–32 characters, "we have one but won't type it" stores `has: true` only;
       Settings reveals the word only during a 2 s hold and can delete it
