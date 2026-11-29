@@ -12,6 +12,8 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: "autoUpdate",
+      // An external /registerSW.js, never an inline script (CSP, ops-hardening 1.1).
+      injectRegister: "script",
       manifest: {
         name: "Keen",
         short_name: "Keen",

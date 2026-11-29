@@ -15,7 +15,7 @@ come first. 2 and 4 are the bulk. The audits (7) must run by 4 Dec 03:30 IST, 24
 deadline; leave a day to fix what they find.
 
 - [ ] 1. Static headers and CSP
-  - [ ] 1.1 `_headers` and `check-csp`
+  - [x] 1.1 `_headers` and `check-csp`
     - Test first on fixture dists: missing `_headers`, an inline script without a hash, a stale
       hash, `'unsafe-inline'`, a wildcard → fail; the real build passes. Set
       `injectRegister: "script"` in the PWA config; add `pnpm check-csp` after `pnpm build` in CI

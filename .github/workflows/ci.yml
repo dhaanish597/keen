@@ -32,6 +32,7 @@ jobs:
       - run: pnpm secret-scan
       - name: Build web app and bundle Worker
         run: pnpm build
+      - run: pnpm check-csp
       - name: .kiro must not be ignored
         run: |
           if git check-ignore -q .kiro/hooks/secret-guard.json; then
