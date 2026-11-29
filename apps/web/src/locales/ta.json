@@ -352,5 +352,14 @@
   "seance.transcript.hidden": "மறைக்கப்பட்டது",
   "station.cutin.spoke": "Keen அழைப்பில் பேசியது",
   "seance.taar.header": "தந்தி · நிலை {stage}",
-  "seance.taar.header_risk": "தந்தி"
+  "seance.taar.header_risk": "தந்தி",
+  "lab.tile.degraded": "குறைந்த உதவி",
+  "lab.bar.share": "அழைப்புகளின் பங்கு",
+  "lab.bar.p50": "வழக்கமான வேகம் (p50)",
+  "lab.bar.p95": "மெதுவான முனை (p95)",
+  "lab.value.calls": "அழைப்புகள்: {count}",
+  "lab.value.ms": "{value} ms",
+  "lab.ladder.label": "Keen உதவியாளர்களிடம் கேட்கும் வரிசை",
+  "lab.table.open": "அட்டவணையைப் பாருங்கள்",
+  "lab.more": "மேலும்"
 }

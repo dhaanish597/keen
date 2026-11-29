@@ -1,15 +1,15 @@
 import { useI18n } from "../i18n/I18nProvider.tsx";
 import { DASH, type LabRow } from "./lab-view.ts";
-const HEAD = "border-b-2 border-brass px-3 py-2 text-left font-bold [[data-calm=true]_&]:border-ink";
-const CELL = "border-b border-cabinet px-3 py-2 align-top [[data-calm=true]_&]:border-graphite";
+const HEAD = "border-b-[3px] border-ink px-3 py-2 text-left font-bold";
+const CELL = "border-b-2 border-line px-3 py-2 align-top";
 const COLUMNS = ["lab.col.calls", "lab.col.ok", "lab.col.retries", "lab.col.outcomes", "lab.col.p50", "lab.col.p95"] as const;
 /** One row per provider. The wrapper scrolls on a 360 px phone, so the page itself never does. */
 export function LabTable({ rows }: Readonly<{ rows: readonly LabRow[] }>) {
   const { t } = useI18n();
   return (
     <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t("lab.caption")}>
-      <table className="w-full border-collapse text-base">
-        <caption className="pb-2 text-left text-lg font-bold">{t("lab.caption")}</caption>
+      <table className="w-full border-collapse text-[0.9em]">
+        <caption className="pb-2 text-left font-bold">{t("lab.caption")}</caption>
         <thead>
           <tr>
             <th scope="col" className={HEAD}>{t("lab.col.provider")}</th>

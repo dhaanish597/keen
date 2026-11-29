@@ -352,5 +352,14 @@
   "seance.transcript.hidden": "छिपा हुआ",
   "station.cutin.spoke": "Keen ने कॉल पर बात की",
   "seance.taar.header": "तार · चरण {stage}",
-  "seance.taar.header_risk": "तार"
+  "seance.taar.header_risk": "तार",
+  "lab.tile.degraded": "कम मदद",
+  "lab.bar.share": "कॉल का हिस्सा",
+  "lab.bar.p50": "आम रफ़्तार (p50)",
+  "lab.bar.p95": "धीमा सिरा (p95)",
+  "lab.value.calls": "कॉल: {count}",
+  "lab.value.ms": "{value} ms",
+  "lab.ladder.label": "Keen सहायकों से इस क्रम में पूछता है",
+  "lab.table.open": "तालिका देखिए",
+  "lab.more": "और"
 }

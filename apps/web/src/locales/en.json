@@ -352,5 +352,14 @@
   "seance.transcript.hidden": "hidden",
   "station.cutin.spoke": "Keen spoke on the call",
   "seance.taar.header": "Taar · Stage {stage}",
-  "seance.taar.header_risk": "Taar"
+  "seance.taar.header_risk": "Taar",
+  "lab.tile.degraded": "Less help",
+  "lab.bar.share": "Share of calls",
+  "lab.bar.p50": "Usual speed (p50)",
+  "lab.bar.p95": "Slow end (p95)",
+  "lab.value.calls": "Calls: {count}",
+  "lab.value.ms": "{value} ms",
+  "lab.ladder.label": "The order Keen asks the helpers",
+  "lab.table.open": "See the table",
+  "lab.more": "More"
 }

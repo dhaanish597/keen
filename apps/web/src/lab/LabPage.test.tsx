@@ -140,3 +140,60 @@ describe("/lab (ops-hardening 11.2, 11.3, 11.5)", () => {
     expect(document.body.textContent).not.toMatch(/\blab\.[a-z_.]+\b|NaN|undefined|null|Infinity/);
   });
 });
+
+describe("/lab as visuals (Enamel Exchange)", () => {
+  it("shows the two numbers as big tiles with a short label, and no duplicate of them as text", async () => {
+    view(fetchOf(() => reply(body())).fetchFn);
+    const tiles = await screen.findByTestId("lab-tiles");
+    expect(within(tiles).getByText("Answers given")).toBeDefined();
+    expect(within(tiles).getByText("Less help")).toBeDefined();
+    expect(within(tiles).getByText("40")).toBeDefined();
+    expect(within(tiles).getByText("25%")).toBeDefined();
+    expect(tiles.querySelectorAll("svg").length).toBeGreaterThanOrEqual(2);
+  });
+  it("draws the fallback order as three numbered plates, Groq then Workers AI then the word list", async () => {
+    view(fetchOf(() => reply(body())).fetchFn);
+    await screen.findByTestId("lab-tiles");
+    const ladder = screen.getByRole("list", { name: "The order Keen asks the helpers" });
+    const plates = within(ladder).getAllByRole("listitem");
+    expect(plates.map((p) => p.getAttribute("data-provider") ?? p.querySelector("[data-provider]")?.getAttribute("data-provider"))).toEqual(["groq", "workers_ai", "lexicon"]);
+    expect(plates.map((p) => within(p).getByRole("heading", { level: 2 }).textContent)).toEqual(["Groq", "Workers AI", "Word list, no model"]);
+  });
+  it("prints the figure beside every bar, so a bar never stands alone", async () => {
+    view(fetchOf(() => reply(body())).fetchFn);
+    await screen.findByTestId("lab-tiles");
+    const groq = document.querySelector('[data-provider="groq"]') as HTMLElement;
+    expect(within(groq).getByText("Calls: 40")).toBeDefined();
+    expect(within(groq).getByText("80%")).toBeDefined();
+    expect(within(groq).getByText("320 ms")).toBeDefined();
+    expect(within(groq).getByText("1,900 ms")).toBeDefined();
+    const words = document.querySelector('[data-provider="lexicon"]') as HTMLElement;
+    expect(within(words).getByText("20%")).toBeDefined();
+    const ai = document.querySelector('[data-provider="workers_ai"]') as HTMLElement;
+    expect(within(ai).getAllByText("–")).toHaveLength(2);
+    for (const svg of groq.querySelectorAll("svg")) expect(svg.getAttribute("aria-hidden")).toBe("true");
+  });
+  it("keeps the table inside a See the table disclosure and the long explanation inside More", async () => {
+    view(fetchOf(() => reply(body())).fetchFn);
+    const table = await screen.findByRole("table");
+    const details = table.closest("details") as HTMLDetailsElement;
+    expect(details.querySelector("summary")?.textContent).toBe("See the table");
+    expect(details.open).toBe(false);
+    const more = screen.getByText(/Groq first/).closest("details") as HTMLDetailsElement;
+    expect(more.querySelector("summary")?.textContent).toBe("More");
+  });
+  it("makes Refresh a plate button of at least 64 px", async () => {
+    view(fetchOf(() => reply(body())).fetchFn);
+    await screen.findByRole("table");
+    const refresh = screen.getByRole("button", { name: "Refresh" });
+    expect(refresh.className).toContain("btn-plate");
+    expect(Number.parseInt(refresh.style.minHeight, 10)).toBeGreaterThanOrEqual(64);
+  });
+  it("still shows the order of the helpers when nothing has been asked", async () => {
+    const empty = body({ providers: { groq: idle, workers_ai: idle, lexicon: idle }, degradedResponses: 0, totalResponses: 0 });
+    view(fetchOf(() => reply(empty)).fetchFn);
+    await screen.findByText("Nothing has been asked of the helpers in the last 24 hours.", { selector: "p" });
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Groq", "Workers AI", "Word list, no model"]);
+    expect(screen.queryByTestId("lab-tiles")).toBeNull();
+  });
+});
