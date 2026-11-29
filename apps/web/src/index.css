@@ -1,30 +1,51 @@
 @import "tailwindcss";
-
-/* Night Exchange (dark) and Day Exchange (calm mode, light). Contrast is checked in
-   theme/pairs.prop.test.ts (P50), which also reads the hex values below. */
+@import "./theme/enamel.css";
+/* Enamel Exchange (ui-design.md, D104): bright enamel plates on cream with ink rims. Both data-mode
+   values are bright; calm mode ([data-mode="day"]) differs only in scale (+25%), motion and the
+   wordmark face. Contrast is checked in theme/pairs.prop.test.ts (P50), which reads the raw hex
+   values below. Signal yellow is a fill only, always with an ink rim, never text. */
 @custom-variant day (&:where([data-mode="day"], [data-mode="day"] *));
 @theme static {
-  --color-bakelite: #0e0c0a;
-  --color-walnut: #1c1612;
-  --color-cabinet: #2a211b;
-  --color-bone: #efe6d2;
-  --color-cloak: #a9b0ab;
-  --color-lamp: #f2a93b;
-  --color-lamp-off: #4a3a22;
-  --color-brass: #c9a15a;
-  --color-dress: #7bd88f;
-  --color-keen: #ff7a6b;
-  --color-keen-fill: #b3261e;
-  --color-focus-night: #9cc7d9;
-
+  --color-cream: #fff8e7;
+  --color-plate: #ffffff;
+  --color-ink: #14213d;
+  --color-muted: #3d3d3d;
+  --color-exchange: #0b3d91;
+  --color-signal: #ffc72c;
+  --color-teal: #00627a;
+  --color-amber: #8a5a00;
+  --color-rust: #a8321a;
+  --color-danger: #b3141e;
+  --color-safe: #0a6b4a;
+  --color-line: #c9b98f;
+  /* The keen card keeps its own paper and the 16 px black mourning border (7:1). */
   --color-paper: #faf6ee;
-  --color-ink: #1a1714;
-  --color-graphite: #4a4540;
   --color-mourning: #000000;
-  --color-keen-deep: #9e1b14;
-  --color-dress-deep: #1e6b3a;
-  --color-amber-deep: #8a5300;
-  --color-focus-day: #0b57d0;
+  /* One colour per stage: number, pictogram, lamp position and colour, never colour alone. */
+  --color-stage-1: var(--color-exchange);
+  --color-stage-2: var(--color-teal);
+  --color-stage-3: var(--color-amber);
+  --color-stage-4: var(--color-rust);
+  --color-stage-5: var(--color-danger);
+  /* Night Exchange names, remapped so every screen that still says bg-bakelite or text-bone turns
+     bright without being rewritten. The table is LEGACY_ALIAS in theme/pairs.ts (a test keeps them
+     equal). Text uses of lamp are not safe (signal is a fill): use exchange or amber instead. */
+  --color-bakelite: var(--color-cream);
+  --color-walnut: var(--color-plate);
+  --color-cabinet: var(--color-line);
+  --color-bone: var(--color-ink);
+  --color-cloak: var(--color-muted);
+  --color-lamp: var(--color-signal);
+  --color-lamp-off: var(--color-line);
+  --color-brass: var(--color-ink);
+  --color-dress: var(--color-safe);
+  --color-keen: var(--color-danger);
+  --color-keen-fill: var(--color-danger);
+  --color-focus-night: var(--color-exchange);
+  --color-graphite: var(--color-muted);
+  --color-dress-deep: var(--color-safe);
+  --color-amber-deep: var(--color-amber);
+  --color-focus-day: var(--color-exchange);
   /* Self-hosted OFL fonts (public/fonts, the @font-face rules below). unicode-range sends each script
      to its own font, so a Latin-only page downloads no Devanagari or Tamil file. */
   --font-body: "Atkinson Hyperlegible Next", "Noto Sans Devanagari", "Noto Sans Tamil", system-ui, sans-serif;
@@ -32,58 +53,18 @@
   --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
   --font-fell: "IM Fell English SC", Georgia, serif;
 }
-
-/* Semantic tokens: what a component means, not which colour it is. Night is the default; the boot
-   script (index.html) sets data-mode on <html> before first paint. */
+/* Plain variables for index.css and enamel.css. The focus ring is exchange blue with a signal halo. */
 :root {
-  color-scheme: dark;
-  --surface: var(--color-bakelite);
-  --raised: var(--color-cabinet);
-  --text: var(--color-bone);
-  --muted: var(--color-cloak);
-  --accent: var(--color-lamp);
-  --danger: var(--color-keen);
-  --safe: var(--color-dress);
-  --focus: var(--color-focus-night);
-  --lamp-line: var(--color-brass);
+  color-scheme: light;
+  --surface: var(--color-cream);
+  --text: var(--color-ink);
+  --focus: var(--color-exchange);
+  --halo: var(--color-signal);
 }
-@theme inline {
-  --color-surface: var(--surface);
-  --color-raised: var(--raised);
-  --color-text: var(--text);
-  --color-muted: var(--muted);
-  --color-accent: var(--accent);
-  --color-danger: var(--danger);
-  --color-safe: var(--safe);
-  --color-focus: var(--focus);
-  --color-lamp-line: var(--lamp-line);
-}
-/* Day Exchange. The night colour names are remapped to their day pairs, so every screen that uses
-   bg-bakelite, text-bone, text-cloak, text-lamp and so on turns into paper and ink without its own
-   calm branch. The keen card uses paper, ink, graphite, keen-deep and mourning, which stay fixed. */
+/* Calm mode: the same bright palette. Only the scale and the motion differ (enamel.css). */
 [data-mode="day"] {
   color-scheme: light;
-  --color-bakelite: var(--color-paper);
-  --color-walnut: var(--color-paper);
-  --color-cabinet: var(--color-paper);
-  --color-bone: var(--color-ink);
-  --color-cloak: var(--color-graphite);
-  --color-lamp: var(--color-amber-deep);
-  --color-brass: var(--color-graphite);
-  --color-dress: var(--color-dress-deep);
-  --color-keen: var(--color-keen-deep);
-  --color-focus-night: var(--color-focus-day);
-  --surface: var(--color-paper);
-  --raised: var(--color-paper);
-  --text: var(--color-ink);
-  --muted: var(--color-graphite);
-  --accent: var(--color-amber-deep);
-  --danger: var(--color-keen-deep);
-  --safe: var(--color-dress-deep);
-  --focus: var(--color-focus-day);
-  --lamp-line: var(--color-graphite);
 }
-
 /* Fonts (calm-accessibility 3): same-origin WOFF2, font-display swap, one unicode-range per script.
    scripts/check-fonts.mjs compares every rule with scripts/lib/fonts.mjs. */
 @font-face {
@@ -151,6 +132,48 @@
   font-family: var(--font-heading);
 }
 
+
+@layer base {
+  /* Global type (ui-design Visual rules 2): body 20 px, titles 40 and 28 px, 1.5 line height and 1.7 for
+     Devanagari and Tamil. Calm mode adds 25% to the body size. Utilities still override these. */
+  body {
+    font-size: 20px;
+    line-height: 1.5;
+  }
+  :lang(hi) body,
+  :lang(ta) body {
+    line-height: 1.7;
+  }
+  [data-mode="day"] body {
+    font-size: 25px;
+  }
+  h1 {
+    font-family: var(--font-heading);
+    font-size: 40px;
+    line-height: 1.2;
+    font-weight: 700;
+  }
+  h2 {
+    font-family: var(--font-heading);
+    font-size: 28px;
+    line-height: 1.3;
+    font-weight: 700;
+  }
+  h3 {
+    font-family: var(--font-heading);
+    font-size: 24px;
+    line-height: 1.3;
+    font-weight: 700;
+  }
+  :lang(hi) :is(h1, h2, h3),
+  :lang(ta) :is(h1, h2, h3) {
+    line-height: 1.7;
+    font-weight: 400;
+  }
+  button {
+    min-height: 56px;
+  }
+}
 body {
   background-color: var(--surface);
   color: var(--text);
@@ -163,10 +186,12 @@ html {
   scroll-padding-bottom: var(--footer-clearance, 0px);
   scroll-padding-top: var(--header-clearance, 0px);
 }
-/* One focus ring everywhere: 3 px, 3:1 against the surface (R4.1). */
+/* One focus ring everywhere: a 3 px exchange-blue outline with a 2 px signal halo outside it (the halo is
+   a box-shadow, painted under the outline). Plates keep their ink shadow through --plate-shadow. */
 :focus-visible {
   outline: 3px solid var(--focus);
-  outline-offset: 2px;
+  outline-offset: 0;
+  box-shadow: 0 0 0 5px var(--halo), var(--plate-shadow, 0 0 #0000);
 }
 /* The skip link is off-screen until it has focus, then sits at the top left with a 56 px target. */
 .skip-link {
@@ -263,7 +288,7 @@ body:has(.station-frame[data-stage="4"], .station-frame[data-stage="5"]) .screen
   -webkit-text-security: disc;
 }
 
-/* The station's risk border is the one thing that animates, and only in night mode. */
+/* The station's risk border is the one thing that animates, and not in calm mode. */
 .station-frame[data-motion="border"] {
   transition: border-width 300ms ease-out;
 }

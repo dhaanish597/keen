@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 import * as fc from "fast-check";
 import { describe, expect, test } from "vitest";
 import { contrastRatio } from "./contrast.ts";
-import { PAIR_MIN, TOKEN_HEX, TOKEN_PAIRS, type TokenName } from "./pairs.ts";
+import { LEGACY_ALIAS, PAIR_MIN, TOKEN_HEX, TOKEN_PAIRS, type TokenName } from "./pairs.ts";
 const CSS = readFileSync(resolve(import.meta.dirname, "../index.css"), "utf8");
 describe("P50 · R3.1 R3.2 R3.3 every pair in TOKEN_PAIRS reaches its minimum", () => {
   test("for any pair drawn from the table", () => {
@@ -27,10 +27,42 @@ describe("P50 · R3.1 R3.2 R3.3 every pair in TOKEN_PAIRS reaches its minimum", 
     expect(keen.length).toBeGreaterThan(0);
     for (const pair of keen) expect(contrastRatio(TOKEN_HEX[pair.fg], TOKEN_HEX[pair.bg])).toBeGreaterThanOrEqual(7);
   });
-  test("the unlit lamp fill is not a pair: its outline token is, at 3:1 (design, analysis note 1)", () => {
-    expect(contrastRatio(TOKEN_HEX["lamp-off"], TOKEN_HEX.bakelite)).toBeLessThan(3);
-    expect(contrastRatio(TOKEN_HEX.brass, TOKEN_HEX.bakelite)).toBeGreaterThanOrEqual(3);
-    expect(contrastRatio(TOKEN_HEX.graphite, TOKEN_HEX.paper)).toBeGreaterThanOrEqual(3);
+  test("the unlit lamp fill is not a pair: its dashed ink rim is, at 3:1 (ui-design, Escalation stage 0)", () => {
+    expect(contrastRatio(TOKEN_HEX.line, TOKEN_HEX.cream)).toBeLessThan(3);
+    expect(contrastRatio(TOKEN_HEX.ink, TOKEN_HEX.cream)).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(TOKEN_HEX.ink, TOKEN_HEX.line)).toBeGreaterThanOrEqual(3);
+  });
+  test("signal yellow is a fill only: ink on it passes, it never passes as text on cream", () => {
+    expect(contrastRatio(TOKEN_HEX.ink, TOKEN_HEX.signal)).toBeGreaterThanOrEqual(PAIR_MIN.text);
+    expect(contrastRatio(TOKEN_HEX.signal, TOKEN_HEX.cream)).toBeLessThan(PAIR_MIN["large-text"]);
+    expect(TOKEN_PAIRS.some((p) => p.fg === "signal" && p.bg === "cream")).toBe(false);
+  });
+  test("the page and the plate are the surfaces: every ink in use reaches 4.5:1 on both", () => {
+    for (const fg of ["ink", "muted", "exchange", "teal", "amber", "rust", "danger", "safe"] as const) {
+      for (const bg of ["cream", "plate"] as const) {
+        expect(contrastRatio(TOKEN_HEX[fg], TOKEN_HEX[bg]), `${fg} on ${bg}`).toBeGreaterThanOrEqual(PAIR_MIN.text);
+      }
+    }
+  });
+});
+describe("legacy token names are remapped to bright tokens (F1)", () => {
+  test.each(Object.entries(LEGACY_ALIAS))("--color-%s resolves to --color-%s in index.css", (legacy, target) => {
+    const match = new RegExp(`--color-${legacy}:\\s*var\\(--color-${target}\\)\\s*;`).exec(CSS);
+    expect(match, `--color-${legacy}: var(--color-${target})`).not.toBeNull();
+  });
+  test("every legacy name that was used as text reaches 4.5:1 on cream and on a plate", () => {
+    for (const name of ["bone", "cloak", "brass", "dress", "keen", "graphite", "amber-deep", "dress-deep"] as const) {
+      const hex = TOKEN_HEX[LEGACY_ALIAS[name]];
+      for (const bg of ["cream", "plate"] as const) {
+        expect(contrastRatio(hex, TOKEN_HEX[bg]), `${name} on ${bg}`).toBeGreaterThanOrEqual(PAIR_MIN.text);
+      }
+    }
+  });
+  test("the stage colours are semantic aliases of the five stage tokens", () => {
+    const stages = ["exchange", "teal", "amber", "rust", "danger"];
+    stages.forEach((token, i) => {
+      expect(new RegExp(`--color-stage-${i + 1}:\\s*var\\(--color-${token}\\)\\s*;`).test(CSS), `stage-${i + 1}`).toBe(true);
+    });
   });
 });
 describe("TOKEN_HEX matches index.css", () => {

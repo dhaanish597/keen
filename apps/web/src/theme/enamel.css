@@ -1,0 +1,134 @@
+/* Enamel Exchange components (ui-design.md): plates, buttons, stamp, ticket, telegram, and the motion of
+   the art kit in src/art. Colours come from the tokens in index.css; there is no hex here (check-tokens).
+   They sit in the components layer, so a Tailwind utility on the element still wins. */
+@layer components {
+  /* An enamel plate: white, a 3 px ink rim and an ink edge underneath, like the thickness of the enamel. */
+  .plate {
+    --plate-shadow: 0 4px 0 var(--color-ink);
+    background: var(--color-plate);
+    color: var(--color-ink);
+    border: 3px solid var(--color-ink);
+    border-radius: 12px;
+    box-shadow: var(--plate-shadow);
+    padding: 1rem 1.25rem;
+  }
+  .plate-exchange, .plate-teal, .plate-amber, .plate-rust, .plate-danger, .plate-safe {
+    color: var(--color-plate);
+  }
+  .plate-exchange { background: var(--color-exchange); }
+  .plate-teal { background: var(--color-teal); }
+  .plate-amber { background: var(--color-amber); }
+  .plate-rust { background: var(--color-rust); }
+  .plate-danger { background: var(--color-danger); }
+  .plate-safe { background: var(--color-safe); }
+  .plate-signal { background: var(--color-signal); color: var(--color-ink); }
+  /* The primary action: a flat plate at least 64 px tall with 24 to 28 px bold lettering. */
+  .btn-plate {
+    --plate-shadow: 0 4px 0 var(--color-ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-height: 64px;
+    padding: 0.75rem 1.5rem;
+    background: var(--color-exchange);
+    color: var(--color-plate);
+    border: 3px solid var(--color-ink);
+    border-radius: 12px;
+    box-shadow: var(--plate-shadow);
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 200ms ease-out, box-shadow 200ms ease-out;
+  }
+  :lang(ta) .btn-plate {
+    font-size: 24px;
+  }
+  .btn-plate:active {
+    --plate-shadow: 0 1px 0 var(--color-ink);
+    transform: translateY(3px);
+  }
+  .btn-plate[aria-disabled="true"], .btn-plate:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  /* A rubber stamp: a double ring, turned a little. The words come from i18n at the call site. */
+  .stamp {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    color: var(--color-danger);
+    border: 4px double currentColor;
+    border-radius: 8px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transform: rotate(-6deg);
+  }
+  /* An Edmondson card ticket: a colour band on the left (--ticket-tone), punch holes at the sides. */
+  .ticket {
+    position: relative;
+    background: var(--color-plate);
+    color: var(--color-ink);
+    border: 3px solid var(--color-ink);
+    border-left: 18px solid var(--ticket-tone, var(--color-exchange));
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+  }
+  .ticket::before, .ticket::after {
+    content: "";
+    position: absolute;
+    right: -12px;
+    width: 18px;
+    height: 18px;
+    background: var(--color-cream);
+    border: 3px solid var(--color-ink);
+    border-radius: 50%;
+  }
+  .ticket::before { top: 12px; }
+  .ticket::after { bottom: 12px; }
+  /* An Indian telegram form: printed paper, mono capitals, ruled lines, a perforated top and bottom. */
+  .telegram {
+    background-color: var(--color-paper);
+    background-image: repeating-linear-gradient(to bottom, transparent 0 31px, var(--color-line) 31px 32px);
+    color: var(--color-ink);
+    border: 3px solid var(--color-ink);
+    border-top-style: dashed;
+    border-bottom-style: dashed;
+    padding: 0.5rem 1rem;
+    font-family: var(--font-mono);
+    font-size: 18px;
+    line-height: 32px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+}
+/* Art kit motion (src/art). A ringing lamp breathes at 0.5 Hz; a cord plug settles in 400 ms. Both stop
+   under prefers-reduced-motion and in calm mode (ui-design Motion). */
+@keyframes jack-breathe {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 0.9; }
+}
+.jack-glow {
+  opacity: 0;
+}
+.jack-ringing .jack-glow {
+  animation: jack-breathe 2s ease-in-out infinite;
+}
+.cord-plug {
+  transition: transform 400ms cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+[data-seated="false"] .cord-plug {
+  transform: translateY(-16px);
+}
+[data-seated="true"] .cord-plug {
+  transform: translateY(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .jack-ringing .jack-glow { animation: none; opacity: 0.6; }
+  .cord-plug { transition: none; }
+  .btn-plate { transition: none; }
+}
+[data-mode="day"] .jack-ringing .jack-glow { animation: none; opacity: 0.6; }
+[data-mode="day"] .cord-plug { transition: none; }
