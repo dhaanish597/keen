@@ -1,5 +1,6 @@
 // The one place routes combine D1 and rooms (design): pair, unpair, and the live room name.
 import type { Lang } from "@keen/engine";
+import { log } from "../log.ts";
 import { newGuardianId } from "../signing/ids.ts";
 import { t } from "../telegram/strings.ts";
 import type { Deps } from "./deps.ts";
@@ -28,7 +29,7 @@ async function tell(run: () => Promise<unknown>, what: string): Promise<void> {
   try {
     await run();
   } catch {
-    console.error("room call failed", { what });
+    log({ event: "room_call_failed", kind: what });
   }
 }
 /** After the D1 row is gone: drop the guardian from a live room and tell a Telegram chat (R6.3, R6.5). */

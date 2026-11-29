@@ -170,24 +170,6 @@
       "reason": "Not yet moved to log() (ops-hardening T3.2). The line writes a fixed event name and no request content; the owning lane migrates it."
     },
     {
-      "file": "apps/worker/src/room/socket-registry.ts",
-      "function": "close",
-      "rule": "console",
-      "reason": "Not yet moved to log() (ops-hardening T3.2). The line writes a fixed event name and no request content; the owning lane migrates it."
-    },
-    {
-      "file": "apps/worker/src/room/socket-registry.ts",
-      "function": "trySend",
-      "rule": "console",
-      "reason": "Not yet moved to log() (ops-hardening T3.2). The line writes a fixed event name and no request content; the owning lane migrates it."
-    },
-    {
-      "file": "apps/worker/src/room/storage.ts",
-      "function": "loadState",
-      "rule": "console",
-      "reason": "Not yet moved to log() (ops-hardening T3.2). The line writes a fixed event name and no request content; the owning lane migrates it."
-    },
-    {
       "file": "apps/worker/src/routes/sessions.ts",
       "function": "guardiansOf",
       "rule": "console",
@@ -196,24 +178,6 @@
     {
       "file": "apps/worker/src/routes/telegram.ts",
       "function": "onStop",
-      "rule": "console",
-      "reason": "Not yet moved to log() (ops-hardening T3.2). The line writes a fixed event name and no request content; the owning lane migrates it."
-    },
-    {
-      "file": "apps/worker/src/session-room.ts",
-      "function": "log",
-      "rule": "console",
-      "reason": "Not yet moved to log() (ops-hardening T3.2). The line writes a fixed event name and no request content; the owning lane migrates it."
-    },
-    {
-      "file": "apps/worker/src/session-room.ts",
-      "function": "webSocketError",
-      "rule": "console",
-      "reason": "Not yet moved to log() (ops-hardening T3.2). The line writes a fixed event name and no request content; the owning lane migrates it."
-    },
-    {
-      "file": "apps/worker/src/stations/service.ts",
-      "function": "tell",
       "rule": "console",
       "reason": "Not yet moved to log() (ops-hardening T3.2). The line writes a fixed event name and no request content; the owning lane migrates it."
     },

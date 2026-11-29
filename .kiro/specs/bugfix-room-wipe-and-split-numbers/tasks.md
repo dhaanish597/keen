@@ -25,7 +25,7 @@ Requirements: `bugfix.md` in this folder.
   - [x] 2.3 Fix `onUtterance` in `apps/worker/src/room/messages.ts`
 - [ ] 3. Lows in room and Worker code
   - [x] 3.1 L1: taar label matches the verdict stage (property P27b)
-  - [ ] 3.2 L6: owned `console.*` calls move to `log()`; remove their allowlist entries
+  - [x] 3.2 L6: owned `console.*` calls move to `log()`; remove their allowlist entries
   - [ ] 3.3 L3, L4: `notified` from a snapshot; delete the unused cut-in helpers
     (`apps/web/src/switchboard/**`)
 - [ ] 4. Related work from the same round (own specs, listed here so the round is traceable)

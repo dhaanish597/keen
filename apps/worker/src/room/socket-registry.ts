@@ -3,6 +3,7 @@
 // which only happens after a quiet spell.
 import type { ServerMessage } from "@keen/engine/switchboard";
 import { ServerMessageSchema } from "@keen/engine/switchboard";
+import { log } from "../log.ts";
 import { EMPTY_STATS, type CloseTarget, type Role, type SendTarget, type SocketRef, type SocketStats } from "./state.ts";
 export type Attachment = Readonly<{ id: string; role: Role; gid: string | null; sessionId: string }>;
 export class SocketRegistry {
@@ -42,7 +43,7 @@ export class SocketRegistry {
     try {
       ws.send(text);
     } catch {
-      console.warn("room socket send failed"); // the socket is closing; its close event follows
+      log({ event: "socket_failed", kind: "send" }); // the socket is closing; its close event follows
     }
   }
   close(to: CloseTarget, code: number): void {
@@ -51,7 +52,7 @@ export class SocketRegistry {
       try {
         ws.close(code);
       } catch {
-        console.warn("room socket close failed");
+        log({ event: "socket_failed", kind: "close" });
       }
     }
   }
