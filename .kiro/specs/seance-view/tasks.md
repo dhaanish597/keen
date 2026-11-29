@@ -51,7 +51,7 @@ thing to cut; Telegram covers closed pages. Task group 7 is optional and blocked
       unconfirmed; property P38 with generated presses, flaps and reload points
     - Files: `apps/web/src/seance/core/hangup-gate.ts`, `apps/web/src/seance/core/hangup-gate.prop.test.ts`
     - _Requirements: 7.2, 7.3, 7.4_
-  - [ ] 2.4 `seanceStep` and persistence
+  - [x] 2.4 `seanceStep` and persistence
     - Test first: snapshot merge, ack only after `banner_rendered` and once per alert, keen effect on
       stage 5, 4003 → unpaired, status check once per outage, ended states clear lines and token and
       ignore later events; properties P39 and P37 (reducer part, with storage spies)
