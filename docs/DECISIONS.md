@@ -388,3 +388,37 @@ Rejected: a corpus schema inside `@keen/engine`, which mixes tooling into the pu
   new split version.
 - Fonts: up to 400 KB total after subsetting. The security reviewer is the project agent
   `keen-security-reviewer` on Opus. `/lab` is linked from the README, not part of the judge path.
+
+## D53. A status route tells the séance why a socket failed
+A browser sees a failed WebSocket upgrade only as close 1006, the same for a network drop and a
+401. `GET /api/seance/status` (guardian token as a Bearer header, 30 per client key per hour)
+answers `live`, `ended` or 401, so the ended and expired screens are real. Rejected: guessing from
+the close code. The room gains a read-only `isLive(sessionId)` that never wakes an alarm.
+
+## D54. Transcript lines are "Heard on the call", not attributed
+One microphone hears the caller and the user, so a speaker label would be false. The séance heads
+its lines `seance.transcript.heard` and never says who spoke. Rejected: caller and user labels.
+
+## D55. The stage-4 underline is a display-only lexicon pass
+The relay drops evidence (D26), so the séance runs the engine's own `matchUtterance` over the
+redacted lines it holds and underlines `URGENCY_THREAT` phrases. The result never reaches
+`seanceStep`, the stage or the risk. Rejected: sending evidence over the relay. The underline also
+uses a non-colour style, so state is never colour alone.
+
+## D56. One hang-up gate for both buttons, persisted per tab
+The main button and the keen card's button dispatch the same `hangup_pressed` event into one gate
+(10 s between sends). `lastSentAt` is part of the stored numbers, so a reload keeps the gate. The
+room's per-guardian 10 s limit stays as the server-side backstop. Rejected: two gates, which allow
+two sends in 10 s.
+
+## D57. Live séance tokens live in `sessionStorage`, demo tokens in memory
+The `#t=` fragment is stripped with `history.replaceState` on load, because an address bar shows
+it in screenshots and history. A live token is kept in `sessionStorage` until it expires or the
+call ends, so a reload keeps the page. A demo token is held in memory only. Rejected:
+`localStorage`, which outlives the tab, and leaving the fragment in place.
+
+## D58. No ambient drone on the séance
+ui-design lists a drone for the haunted views. A drone before stage 5 adds noise with no job, and
+the séance plays no sound except the guardian keen (requirement 8.4). Rejected: a quiet drone from
+stage 3. Séance copy and shared strings live in `packages/engine/locales` (the set shared with the
+Worker), so the séance lane adds keys without editing the station's locale files.

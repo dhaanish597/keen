@@ -14,7 +14,7 @@ atmosphere (2.5, 4.5) comes next. Standby and "pair this browser" (2.7, 4.6 menu
 thing to cut; Telegram covers closed pages. Task group 7 is optional and blocked (see 7.0).
 
 - [ ] 1. Foundations
-  - [ ] 1.1 Catalogue and decisions
+  - [x] 1.1 Catalogue and decisions
     - Add P37–P40 to `.kiro/steering/pbt-honesty.md` (owner approves; P41 only with group 7);
       record the design decisions in docs/DECISIONS.md
     - Files: `.kiro/steering/pbt-honesty.md`, `docs/DECISIONS.md`. Commit scope `docs`
