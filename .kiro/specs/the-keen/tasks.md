@@ -38,7 +38,7 @@ line then plays instead.
       handler and shared by station and séance
     - Files: `apps/web/src/audio/{envelope,context}.ts`, `apps/web/src/audio/envelope.test.ts`
     - _Requirements: 8.1, 8.3_
-  - [ ] 3.2 Keen, cue and intrusion specs
+  - [x] 3.2 Keen, cue and intrusion specs
     - Test first: property P35 for every setting and for generated specs; Calm is one phrase and
       −6 dB on cues; Off has no phrases
     - Files: `apps/web/src/audio/sounds.ts`, `apps/web/src/audio/sounds.prop.test.ts`
