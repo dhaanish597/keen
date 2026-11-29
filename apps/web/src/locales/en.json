@@ -287,7 +287,7 @@
   "replay.engine.degraded": "Word list only. The model did not answer, so no model signals are shown.",
   "replay.engine.no_voice": "There is no voice for this language on this device, so the call is shown as text.",
   "graveyard.bury.title": "Bury this script",
-  "graveyard.bury.offer": "This call followed a known scam script. You can add the script to the Graveyard, without any of the words from the call.",
+  "graveyard.bury.offer": "This call seemed to follow a known scam script. You can add the script to the Graveyard, without any of the words from the call.",
   "graveyard.bury.family_label": "Which kind of script was it?",
   "graveyard.bury.preview": "This is the card that would be shown:",
   "graveyard.bury.only_this": "Only this card is sent. No words from the call.",

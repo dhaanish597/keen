@@ -2,6 +2,7 @@
 // reached stage 3, never during the call, and never for a calmer call.
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { Announcer } from "../a11y/Announcer.tsx";
 import { AppProviders } from "../AppProviders.tsx";
 import { createSettingsStore } from "../settings/settings-store.ts";
 import { StationRoute } from "./StationRoute.tsx";
@@ -19,6 +20,7 @@ function mount() {
   const fetchFn = vi.fn(async () => new Response(JSON.stringify({ ok: true, id: "AbCdEfGhIjKl", status: "pending" }), { status: 201 }));
   render(
     <AppProviders store={settings}>
+      <Announcer />
       <StationRoute
         storage={storage}
         options={{
@@ -43,12 +45,16 @@ describe("StationRoute: bury this script", () => {
     expect(screen.queryByTestId("bury-offer")).toBeNull();
     await click("Stop listening");
     expect(screen.getByRole("heading", { name: "Bury this script" })).toBeTruthy();
+    // The engine may have misjudged a call: the offer says "seemed to follow", never that it did (L2).
+    expect(screen.getByText(/^This call seemed to follow a known scam script\./)).toBeTruthy();
     await click("Send");
     const [, init] = fetchFn.mock.calls.at(-1) as unknown as [string, RequestInit];
     expect(init.method).toBe("POST");
     expect(Object.keys(JSON.parse(init.body as string)).toSorted()).toEqual(["day", "explanation", "family", "lang", "maxStage", "source", "trail"]);
     expect(JSON.parse(init.body as string).source).toBe("live");
-    expect(screen.getByText("Sent for review.")).toBeTruthy();
+    expect(screen.getByText("Sent for review.", { ignore: "[data-announcer]" })).toBeTruthy();
+    expect(document.querySelector("[data-announcer]")?.textContent).toBe("Sent for review.");
+    expect(document.querySelectorAll('[role="status"], [aria-live="polite"]')).toHaveLength(1);
   });
 
   it("offers nothing for a call that stayed below stage 3", async () => {
