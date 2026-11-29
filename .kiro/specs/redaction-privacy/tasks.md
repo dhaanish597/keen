@@ -83,13 +83,13 @@ commit. This spec comes before scam-engine, which depends on `redact`.
       `packages/engine/test/redaction/p24-window-consistency.test.ts`, test name `P24 · R7.4 …`
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5_
 
-- [ ] 6. `escapeTranscript()`
+- [x] 6. `escapeTranscript()`
   - [x] 6.1 Escaper
     - Test first: `packages/engine/test/redaction/escape.test.ts` (`</transcript>`,
       `</TRANSCRIPT >`, `&lt;/transcript&gt;`, text without `& < >` unchanged)
     - Implement: `packages/engine/src/redaction/escape.ts`; export from `src/index.ts`
     - _Requirements: 8.1, 8.2, 8.4_
-  - [ ] 6.2 Property P16: escaped text contains no `<` or `>` and round-trips
+  - [x] 6.2 Property P16: escaped text contains no `<` or `>` and round-trips
     - `packages/engine/test/redaction/p16-escape.test.ts`, test name `P16 · R8.3 …`
     - _Requirements: 8.2, 8.3_
 
