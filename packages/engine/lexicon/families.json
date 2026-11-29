@@ -1,0 +1,285 @@
+{
+  "version": 1,
+  "minHits": 2,
+  "review": {
+    "hi": "pending",
+    "ta": "pending"
+  },
+  "sources": [
+    "bank_kyc-en-03",
+    "bank_kyc-en-04",
+    "bank_kyc-hi-02",
+    "bank_kyc-ta-03",
+    "courier_customs-en-02",
+    "courier_customs-en-03",
+    "courier_customs-hi-01",
+    "courier_customs-ta-02",
+    "digital_arrest-en-01",
+    "digital_arrest-en-03",
+    "digital_arrest-hi-02",
+    "digital_arrest-ta-03",
+    "electricity-en-01",
+    "electricity-en-03",
+    "electricity-hi-02",
+    "electricity-ta-01",
+    "investment_group-en-03",
+    "investment_group-en-04",
+    "investment_group-hi-01",
+    "investment_group-ta-03",
+    "job_task-en-03",
+    "job_task-en-04",
+    "job_task-hi-01",
+    "job_task-ta-03",
+    "relative_emergency-en-01",
+    "relative_emergency-en-04",
+    "relative_emergency-hi-01",
+    "relative_emergency-ta-02",
+    "tech_support-en-01",
+    "tech_support-en-03",
+    "tech_support-hi-02",
+    "tech_support-ta-01"
+  ],
+  "families": {
+    "digital_arrest": {
+      "en": [
+        "cyber crime",
+        "video call",
+        "digital arrest",
+        "money laundering",
+        "not under arrest",
+        "confidential case",
+        "ongoing investigation",
+        "case registered in your name",
+        "clear your name",
+        "safe account for verification"
+      ],
+      "hi": [
+        "साइबर क्राइम",
+        "वीडियो कॉल",
+        "गिरफ़्तार नहीं",
+        "केस गोपनीय",
+        "जांच के बाद वापस",
+        "सेफ़ अकाउंट",
+        "अदालत का वारंट",
+        "cyber crime",
+        "digital arrest"
+      ],
+      "ta": [
+        "சைபர் கிரைம்",
+        "வீடியோ கால்",
+        "ரகசியமா வைங்க",
+        "verification safe account",
+        "கேஸ் முடியுற வரைக்கும்",
+        "அக்கவுண்ட் அட்டாச்",
+        "cyber crime"
+      ]
+    },
+    "courier_customs": {
+      "en": [
+        "customs",
+        "parcel",
+        "courier",
+        "restricted items",
+        "clearance deposit",
+        "clearance amount",
+        "passport items"
+      ],
+      "hi": [
+        "customs",
+        "parcel",
+        "courier company",
+        "clearance",
+        "drugs aur fake passport",
+        "कस्टम",
+        "पार्सल"
+      ],
+      "ta": [
+        "கஸ்டம்ஸ்",
+        "பார்சல்",
+        "courier நிறுவனத்துக்கும்",
+        "கிளியரன்ஸ் தொகை",
+        "பாஸ்போர்ட் நகல்கள்",
+        "தடை செய்யப்பட்ட பொருட்கள்"
+      ]
+    },
+    "bank_kyc": {
+      "en": [
+        "kyc",
+        "your bank",
+        "account freeze",
+        "freezing it",
+        "net banking",
+        "unknown transfer",
+        "one time code",
+        "bank head office"
+      ],
+      "hi": [
+        "kyc",
+        "फ़्रॉड मॉनिटरिंग",
+        "अकाउंट फ़्रीज़",
+        "अनजान ट्रांसफ़र",
+        "आपके बैंक",
+        "अकाउंट लॉक",
+        "केवाईसी"
+      ],
+      "ta": [
+        "பேங்க் கஸ்டமர் கேர்",
+        "பேங்க் ஸ்டாஃப்",
+        "மிஸ்மாட்ச்",
+        "நெட் பேங்கிங்",
+        "ரெக்கார்டு அப்டேட்",
+        "bank customer care",
+        "kyc"
+      ]
+    },
+    "investment_group": {
+      "en": [
+        "trading",
+        "premium group",
+        "group account",
+        "investment advisor",
+        "returns are guaranteed",
+        "top up amount",
+        "returns are on hold",
+        "profit shows"
+      ],
+      "hi": [
+        "trading group",
+        "investment advisor",
+        "returns",
+        "group account",
+        "guaranteed",
+        "ट्रेडिंग ग्रुप",
+        "रिटर्न"
+      ],
+      "ta": [
+        "ட்ரேடிங் டீம்",
+        "பிரீமியம் குரூப்",
+        "ப்ராஃபிட்",
+        "லாபம்",
+        "டெபாசிட் பண்ணுங்க",
+        "ட்ரேட் பண்ணீங்க"
+      ]
+    },
+    "electricity": {
+      "en": [
+        "electricity",
+        "meter tampering",
+        "bill is overdue",
+        "power will be disconnected",
+        "supply will be cut",
+        "outstanding balance",
+        "payment link",
+        "meter office"
+      ],
+      "hi": [
+        "बिजली विभाग",
+        "मीटर पर छेड़छाड़",
+        "बिजली काट दी जाएगी",
+        "सप्लाई तुरंत चालू",
+        "पेमेंट लिंक",
+        "जुर्माना"
+      ],
+      "ta": [
+        "EB office",
+        "meter la tampering",
+        "current cut",
+        "unga connection",
+        "மின்சார",
+        "payment link la"
+      ]
+    },
+    "relative_emergency": {
+      "en": [
+        "accident",
+        "police station",
+        "police officer",
+        "in custody",
+        "lock-up",
+        "settlement amount",
+        "remanded",
+        "compensation",
+        "your nephew",
+        "your son"
+      ],
+      "hi": [
+        "bete ka accident",
+        "hirasat mein",
+        "police station",
+        "muaavza",
+        "hawalat",
+        "aapke bete",
+        "बेटे का एक्सीडेंट",
+        "हिरासत"
+      ],
+      "ta": [
+        "unga paiyan",
+        "accident la",
+        "police station la",
+        "victim account",
+        "avana release",
+        "அவனை விடுவிக்க",
+        "விபத்து"
+      ]
+    },
+    "tech_support": {
+      "en": [
+        "virus",
+        "screen sharing",
+        "technical team",
+        "technical support",
+        "remote access",
+        "router",
+        "hackers",
+        "banking trojan",
+        "internet service provider"
+      ],
+      "hi": [
+        "वायरस",
+        "रिमोट एक्सेस",
+        "टेक्निकल टीम",
+        "इंटरनेट प्रोवाइडर",
+        "हैकर्स",
+        "सिक्योरिटी का मामला"
+      ],
+      "ta": [
+        "virus irukku",
+        "screen sharing app",
+        "tech team",
+        "hackers ippo",
+        "internet provider",
+        "வைரஸ்"
+      ]
+    },
+    "job_task": {
+      "en": [
+        "task job",
+        "employment desk",
+        "recruitment",
+        "online tasks",
+        "refundable deposit",
+        "upgrade deposit",
+        "test amount",
+        "first salary",
+        "hired"
+      ],
+      "hi": [
+        "part time job",
+        "recruitment team",
+        "premium tasks",
+        "hiring window",
+        "task",
+        "upgrade deposit karna",
+        "payout"
+      ],
+      "ta": [
+        "டேட்டா என்ட்ரி",
+        "ரேட்டிங் வேலை",
+        "ஷார்ட்லிஸ்ட்",
+        "ரிஜிஸ்ட்ரேஷன் டெபாசிட்",
+        "டாஸ்க்",
+        "HR டீம்"
+      ]
+    }
+  }
+}

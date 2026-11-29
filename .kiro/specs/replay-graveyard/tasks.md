@@ -118,7 +118,7 @@ if time runs out. Task 8 is blocked. Group 10 is optional.
       (summary part) with marker strings in Latin, Devanagari and Tamil
     - Files: `packages/engine/src/graveyard/summary.ts`, `packages/engine/test/graveyard/summary.prop.test.ts`
     - _Requirements: 7.1, 7.2_
-  - [ ] 5.3 Family lexicon and `guessFamily` (engine lane; train only)
+  - [x] 5.3 Family lexicon and `guessFamily` (engine lane; train only)
     - Test first: one example per family per language from train, tie → `unknown`, below `minHits`
       → `unknown`; the corpus validator checks `families.json` sources are train ids
     - Files: `packages/engine/lexicon/families.json`, `packages/engine/src/graveyard/family-guess.ts`,
