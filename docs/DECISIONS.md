@@ -666,3 +666,10 @@ only its report and candidate scripts. The full set: keen-architect (opus-5.5), 
 (sonnet-5.5), keen-scribe (haiku-5.5), privacy-auditor (opus-5.5), keen-security-reviewer (opus-5.5),
 a11y-auditor (sonnet-5.5), release-auditor (haiku-5.5) and red-team-scammer (haiku-5.5).
 Rejected: running security review and red-teaming on the builder agent, which would mark its own work.
+## D103. A failed room wipe leaves a marker, the room redacts against its own tail, and Settings holds every delete control
+Review findings M3 and M4 and the PRIVACY.md gaps, all in one round (spec `bugfix-room-wipe-and-split-numbers`).
+- **Wipe marker.** Before `deleteAll()` the room writes `wipe_pending`. While it exists the room is an ended room: connects, messages and RPC answer as an empty room does, and the alarm wipes whatever the clock says, retrying every 60 s. A new `init` wipes first; if that wipe fails too, the new session's save overwrites both keys and clears the marker, so an old retry cannot wipe a live call. The marker is the reducer's input through `StepEnv.wipePending`, so the reducer stays pure.
+- **Room redaction.** Each utterance is redacted with `redactWindow` against the last 5 stored lines, and the redacted tail is written back. A séance already watching has the first half (at most 5 digits); the room cannot recall it, and PRIVACY.md says so.
+- **Taar label.** A Telegram taar names the verdict's stage while it is 1 or 2. The séance alert keeps stages 3 to 5 until `station/room-sync.ts` stops clamping and `seance-state.ts` widens `Taar.stage`.
+- **Settings at `/settings`.** It sits outside the consent gate, because deleting things must always be reachable and nothing listens there. "Remove this station" asks the service first and clears the device only on 200 or 401 (a credential works only while its row exists, so 401 means already gone); it needs a 2 s hold. The séance side has "Unpair this browser" on the waiting screen and in the Menu.
+Rejected: clearing the device first (a failed request would leave a station row nobody can reach); auto-redirecting after removal (the confirmation would be lost to a screen reader).
