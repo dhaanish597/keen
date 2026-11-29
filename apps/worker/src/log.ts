@@ -6,10 +6,12 @@ export const LOG_EVENTS = [
   "unhandled", "limits_unavailable", "telemetry_failed", "room_state_invalid", "env_missing",
   "analyze_attempt", "analyze_misconfigured", "response_invalid", "lab_unavailable", "room_call_failed",
   "socket_failed", "guardian_lookup_failed", "telegram_failed", "message_dropped", "log_rejected",
+  "room_delete_failed", "room_mark_failed",
 ] as const;
 const ERROR_EVENTS: ReadonlySet<string> = new Set([
   "unhandled", "limits_unavailable", "telemetry_failed", "room_state_invalid", "env_missing",
   "analyze_misconfigured", "response_invalid", "lab_unavailable", "room_call_failed", "guardian_lookup_failed", "log_rejected",
+  "room_delete_failed", "room_mark_failed",
 ]);
 export const LogEventSchema = z.object({
   event: z.enum(LOG_EVENTS),

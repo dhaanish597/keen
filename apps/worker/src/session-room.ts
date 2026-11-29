@@ -4,7 +4,8 @@ import { runEffects, type EffectPorts } from "./room/effects.ts";
 import { roomStep } from "./room/core.ts";
 import { SocketRegistry } from "./room/socket-registry.ts";
 import type { GuardianSeed, RoomEvent, RoomMeta, RoomState, SocketRef, StepOut } from "./room/state.ts";
-import { loadState, saveState } from "./room/storage.ts";
+import { isWipePending, loadState, markWipePending, saveState } from "./room/storage.ts";
+import { log } from "./log.ts";
 import { createTelegramClient } from "./telegram/client.ts";
 import { sendTaar } from "./telegram/send-taar.ts";
 export type InitInput = Readonly<{ meta: RoomMeta; guardians: readonly GuardianSeed[] }>;
@@ -46,7 +47,7 @@ export class SessionRoom extends DurableObject<Env> {
     const role = request.headers.get("x-keen-role");
     const sessionId = request.headers.get("x-keen-session");
     const gid = request.headers.get("x-keen-gid");
-    const state = await loadState(this.ctx.storage);
+    const state = (await isWipePending(this.ctx.storage)) ? null : await loadState(this.ctx.storage);
     if (state === null || state.meta.sessionId !== sessionId) return new Response(null, { status: 410 });
     if ((role !== "station" && role !== "guardian") || (role === "guardian" && gid === null)) return new Response(null, { status: 401 });
     const pair = new WebSocketPair();
@@ -73,7 +74,7 @@ export class SessionRoom extends DurableObject<Env> {
     }
   }
   override async webSocketError(ws: WebSocket): Promise<void> {
-    console.warn("room socket error"); // no payload: it could hold caller text
+    log({ event: "socket_failed" }); // no payload: it could hold caller text
     await this.leave(ws);
   }
   override async alarm(): Promise<void> {
@@ -87,8 +88,10 @@ export class SessionRoom extends DurableObject<Env> {
   }
   /** load, step, then perform the effects; Telegram outcomes re-enter as their own steps. */
   private async run(event: RoomEvent, closing?: WebSocket): Promise<StepOut> {
-    const prev = await loadState(this.ctx.storage);
-    const out = roomStep(prev, event, { now: Date.now(), newId: () => randomId(12), sockets: this.sockets.refs(closing) });
+    // A pending wipe means the room is ended: the reducer sees no session (M3).
+    const wipePending = await isWipePending(this.ctx.storage);
+    const prev = wipePending ? null : await loadState(this.ctx.storage);
+    const out = roomStep(prev, event, { now: Date.now(), newId: () => randomId(12), sockets: this.sockets.refs(closing), wipePending });
     const outcomes = await runEffects(out.effects, this.portsFor(prev, out.state));
     for (const o of outcomes) await this.run({ kind: "telegram_result", ...o });
     return out;
@@ -100,13 +103,14 @@ export class SessionRoom extends DurableObject<Env> {
       send: (to, message) => this.sockets.send(to, message),
       close: (to, code) => this.sockets.close(to, code),
       stats: (id, stats) => this.sockets.setStats(id, stats),
+      markWipe: () => markWipePending(storage),
       deleteAlarm: () => storage.deleteAlarm(),
       setAlarm: (at) => storage.setAlarm(at),
       deleteAll: () => storage.deleteAll(),
-      save: () => saveState(storage, prev, next),
+      save: (force) => saveState(storage, prev, next, force),
       telegram: async (job) => meta !== null && (await sendTaar(createTelegramClient({ token: this.env.TELEGRAM_BOT_TOKEN }), this.env.LINK_HMAC_KEY, meta, job)),
       now: () => Date.now(),
-      log: (message) => console.error(message),
+      log: (event) => log({ event }),
     };
   }
 }

@@ -3,19 +3,21 @@
 // then the alarm, then Telegram requests in parallel. Telegram outcomes are returned, so the caller
 // can feed them back to the reducer as `telegram_result` events.
 import type { ServerMessage } from "@keen/engine/switchboard";
+import type { LogEvent } from "../log.ts";
 import type { CloseTarget, Effect, SendTarget, SocketStats } from "./state.ts";
 export type TaarEffect = Extract<Effect, { kind: "telegram_taar" }>;
 export type EffectPorts = Readonly<{
   send: (to: SendTarget, message: ServerMessage) => void;
   close: (to: CloseTarget, code: number) => void;
   stats: (socketId: string, stats: SocketStats) => void;
+  markWipe: () => Promise<void>;
   deleteAlarm: () => Promise<void>;
   setAlarm: (at: number) => Promise<void>;
   deleteAll: () => Promise<void>;
-  save: () => Promise<void>;
+  save: (force: boolean) => Promise<void>;
   telegram: (effect: TaarEffect) => Promise<boolean>;
   now: () => number;
-  log: (message: string, fields?: Record<string, unknown>) => void;
+  log: (event: LogEvent["event"]) => void;
 }>;
 export type TelegramOutcome = Readonly<{ gid: string; alertId: string; ok: boolean }>;
 const RETRY_DELETE_MS = 60_000;
@@ -26,13 +28,21 @@ function runSockets(effects: readonly Effect[], ports: EffectPorts): void {
     else if (e.kind === "socket_stats") ports.stats(e.socket, e.stats);
   }
 }
-async function wipe(ports: EffectPorts): Promise<void> {
+/** Marker first, so a failed delete cannot bring the ended session back (M3). Returns true when the delete failed. */
+async function wipe(ports: EffectPorts): Promise<boolean> {
+  try {
+    await ports.markWipe();
+  } catch {
+    ports.log("room_mark_failed"); // the delete below is still tried
+  }
   await ports.deleteAlarm();
   try {
     await ports.deleteAll();
+    return false;
   } catch {
     ports.log("room_delete_failed");
     await ports.setAlarm(ports.now() + RETRY_DELETE_MS);
+    return true;
   }
 }
 async function sendTaars(effects: readonly Effect[], ports: EffectPorts): Promise<TelegramOutcome[]> {
@@ -44,8 +54,8 @@ async function sendTaars(effects: readonly Effect[], ports: EffectPorts): Promis
 }
 export async function runEffects(effects: readonly Effect[], ports: EffectPorts): Promise<TelegramOutcome[]> {
   runSockets(effects, ports);
-  if (effects.some((e) => e.kind === "delete_all")) await wipe(ports);
-  await ports.save();
+  const failed = effects.some((e) => e.kind === "delete_all") && (await wipe(ports));
+  await ports.save(failed);
   const alarm = effects.filter((e) => e.kind === "set_alarm").at(-1);
   if (alarm?.kind === "set_alarm") await (alarm.at === null ? ports.deleteAlarm() : ports.setAlarm(alarm.at));
   return sendTaars(effects, ports);

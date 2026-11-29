@@ -26,6 +26,9 @@ export class Harness {
   last: readonly Effect[] = [];
   reply: Reply | undefined;
   alarmAt: number | null = null;
+  /** The `wipe_pending` marker the class keeps in storage. `deleteFails` makes that many `delete_all` effects fail. */
+  wipePending = false;
+  deleteFails = 0;
   alertLog: { gid: string; alertId: string; stage: number; at: number }[] = [];
   private n = 0;
   readonly meta: RoomMeta;
@@ -33,7 +36,12 @@ export class Harness {
     this.meta = meta;
   }
   step(event: RoomEvent): readonly Effect[] {
-    const out = roomStep(this.state, event, { now: this.now, newId: () => `id${String(this.n++).padStart(8, "0")}`, sockets: this.sockets });
+    // The class hands the reducer no session while the marker exists (it is an ended room).
+    const prev = this.wipePending ? null : this.state;
+    const out = roomStep(prev, event, {
+      now: this.now, newId: () => `id${String(this.n++).padStart(8, "0")}`, sockets: this.sockets, wipePending: this.wipePending,
+    });
+    this.applyWipe(out);
     // The class persists JSON, so every step goes through a serialisation round trip.
     this.state = out.state === null ? null : (JSON.parse(JSON.stringify(out.state)) as RoomState);
     this.last = out.effects;
@@ -41,7 +49,6 @@ export class Harness {
     this.effects.push(...out.effects);
     for (const e of out.effects) {
       if (e.kind === "set_alarm") this.alarmAt = e.at;
-      if (e.kind === "delete_all") this.alarmAt = null;
       // One alert is one alertId, however many channels carry it.
       const entry = e.kind === "telegram_taar" ? { gid: e.gid, alertId: e.alertId, stage: e.stage }
         : e.kind === "send" && e.message.type === "alert" && typeof e.to === "object" && "gid" in e.to
@@ -50,6 +57,18 @@ export class Harness {
     }
     for (const e of out.effects) if (e.kind === "socket_stats") this.sockets = this.sockets.map((s) => (s.id === e.socket ? { ...s, stats: e.stats } : s));
     return out.effects;
+  }
+  /** What the class does with `delete_all`: a failed delete keeps the marker and re-arms 60 s later. */
+  private applyWipe(out: { state: RoomState; effects: readonly Effect[] }): void {
+    if (!out.effects.some((e) => e.kind === "delete_all")) return;
+    if (this.deleteFails > 0) {
+      this.deleteFails -= 1;
+      this.wipePending = out.state === null; // a new session's save overwrites the data and clears the marker
+      this.alarmAt = this.now + 60_000;
+    } else {
+      this.wipePending = false;
+      this.alarmAt = null;
+    }
   }
   init(guardians: readonly GuardianSeed[], meta: Partial<RoomMeta> = {}): readonly Effect[] {
     return this.step({ kind: "init", meta: { ...this.meta, ...meta }, guardians });

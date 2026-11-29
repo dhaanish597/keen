@@ -19,7 +19,7 @@ function rejectSocket(socket: SocketRef): StepOut {
 function step(state: RoomState, event: RoomEvent, env: StepEnv): StepOut {
   switch (event.kind) {
     case "init":
-      return out(newSession(event.meta, event.guardians), state === null ? [] : endEffects("replaced"));
+      return out(newSession(event.meta, event.guardians), state === null && env.wipePending !== true ? [] : endEffects("replaced"));
     case "add_guardian":
       return withSession(state, (s) => { const r = addGuardian(s, event.guardian, env); return out(r.session, r.effects); });
     case "remove_guardian":
@@ -40,6 +40,7 @@ function step(state: RoomState, event: RoomEvent, env: StepEnv): StepOut {
     case "is_live":
       return { state, effects: [], reply: state === null ? { kind: "is_live", value: false } : isLive(state, event.sessionId, env) };
     case "alarm":
+      if (env.wipePending === true) return { state: null, effects: [{ kind: "delete_all" }] };
       return withSession(state, (s) => (env.now >= s.meta.expiresAt ? { state: null, effects: endEffects("expired") }
         : (({ session, effects }) => out(session, effects))(windowEnd(s, env))));
     default:

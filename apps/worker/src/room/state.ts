@@ -50,7 +50,8 @@ export type Reply =
   | Readonly<{ kind: "hangup"; result: "sent" | "offline" | "expired" | "ignored" }>
   | Readonly<{ kind: "live_for"; value: Readonly<{ sessionId: string; expiresAt: number }> | null }>
   | Readonly<{ kind: "is_live"; value: boolean }>;
-export type StepEnv = Readonly<{ now: number; newId: () => string; sockets: readonly SocketRef[] }>;
+/** `wipePending`: a delete failed and the old session must go before anything else (M3). */
+export type StepEnv = Readonly<{ now: number; newId: () => string; sockets: readonly SocketRef[]; wipePending?: boolean }>;
 export type StepOut = Readonly<{ state: RoomState; effects: readonly Effect[]; reply?: Reply }>;
 export type { ClientMessage };
 export const CLOSE = { normal: 1000, policy: 1008, replaced: 4001, unpaired: 4003, ended: 4010 } as const;

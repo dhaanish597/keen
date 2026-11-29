@@ -8,6 +8,7 @@ function ports(log: string[], over: Partial<EffectPorts> = {}): EffectPorts {
     send: (to, m) => { log.push(`send:${JSON.stringify(to)}:${m.type}`); },
     close: (to, code) => { log.push(`close:${JSON.stringify(to)}:${code}`); },
     stats: (id) => { log.push(`stats:${id}`); },
+    markWipe: async () => { log.push("markWipe"); },
     deleteAlarm: async () => { log.push("deleteAlarm"); },
     setAlarm: async (at) => { log.push(`setAlarm:${at}`); },
     deleteAll: async () => { log.push("deleteAll"); },
@@ -33,7 +34,7 @@ describe("runEffects (R10.6, R15.1)", () => {
       { kind: "send", to: "all", message: { type: "session_ended", reason: "replaced" } },
       { kind: "close", to: "all", code: 1000 }, { kind: "delete_all" }, { kind: "set_alarm", at: 77 },
     ], ports(log));
-    expect(log).toEqual(['send:"all":session_ended', 'close:"all":1000', "deleteAlarm", "deleteAll", "save", "setAlarm:77"]);
+    expect(log).toEqual(['send:"all":session_ended', 'close:"all":1000', "markWipe", "deleteAlarm", "deleteAll", "save", "setAlarm:77"]);
   });
   it("re-arms the alarm 60 s later and logs when deleteAll throws", async () => {
     const log: string[] = [];
@@ -56,6 +57,7 @@ class MemoryKv implements KeyValue {
   puts: string[] = [];
   async get<T>(key: string): Promise<T | undefined> { return this.data.get(key) as T | undefined; }
   async put(key: string, value: unknown): Promise<void> { this.puts.push(key); this.data.set(key, structuredClone(value)); }
+  async delete(key: string): Promise<unknown> { return this.data.delete(key); }
 }
 describe("room storage", () => {
   it("round-trips a session through the room and transcript keys", async () => {
