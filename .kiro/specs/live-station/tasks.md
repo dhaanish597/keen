@@ -80,7 +80,7 @@ operator lines (4.3 falls back to `speechSynthesis`) before cutting anything els
       (shared `apps/web/src/audio/`, which also creates the context only from a user gesture)
     - Files: `apps/web/src/station/audio/intrusion-tone.ts`, test next to it
     - _Requirements: 3.1, 8.4_
-  - [ ] 4.3 Lines: operator, speech synthesis or text
+  - [x] 4.3 Lines: operator, speech synthesis or text
     - Test first: `resolveLine` order, manifest parse, `playLine` resolves once on end, error and
       the 20 s fallback, recognition paused before and resumed after
     - Files: `apps/web/src/station/lines.ts`, `apps/web/public/voice/manifest.json`, test

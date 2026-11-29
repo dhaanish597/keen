@@ -35,3 +35,6 @@ export const LIVE_SPEECH_LANGS: Readonly<Record<Lang, string | null>> = {
 
 /** What the station listens in when the UI language has no verified recognition language. */
 export const FALLBACK_SPEECH_LANG = "en-IN";
+
+/** Language tags for speaking a line out loud. Speaking Tamil needs no device-verified recognition. */
+export const SPEECH_OUT_LANGS: Readonly<Record<Lang, string>> = { en: "en-IN", hi: "hi-IN", ta: "ta-IN" };
