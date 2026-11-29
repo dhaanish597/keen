@@ -35,7 +35,7 @@ thing to cut; Telegram covers closed pages. Task group 7 is optional and blocked
     - _Requirements: 4.1, 10.1_
 
 - [ ] 2. Pure cores
-  - [ ] 2.1 Route and token store
+  - [x] 2.1 Route and token store
     - Test first: `/seance/<sid>#t=…`, `/seance`, bad ids and fragments → `invalid`; fragment stripped;
       live token in `sessionStorage` until `exp`, demo token never in any storage; no token in
       `localStorage`
