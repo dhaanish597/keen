@@ -35,7 +35,7 @@ if time runs out. Task 8 is blocked. Group 10 is optional.
     - _Requirements: 4.1, 4.3, 6.2, 7.1_
 
 - [ ] 2. Demo scripts
-  - [ ] 2.1 `DemoScriptSchema` and `estimateRunS`
+  - [x] 2.1 `DemoScriptSchema` and `estimateRunS`
     - Test first: valid and invalid lines; id pattern; `estimateRunS` on a hand-computed script at
       1× and 2×
     - Files: `packages/engine/src/demo/demo-script.ts`, `packages/engine/test/demo/demo-script.test.ts`

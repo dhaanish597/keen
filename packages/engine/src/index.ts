@@ -89,3 +89,5 @@ export type { StepResult } from "./step.ts";
 
 // AI signal layer (ai-signal-layer spec).
 export * from "./ai/index.ts";
+// Replay and Graveyard (replay-graveyard spec).
+export * from "./graveyard/index.ts";
