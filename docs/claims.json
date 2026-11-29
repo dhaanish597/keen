@@ -1,0 +1,48 @@
+{
+  "claims": [
+    {
+      "id": "corpus.total",
+      "value": 120,
+      "display": "120",
+      "n": 120,
+      "source": {
+        "file": "packages/corpus/data/split-manifest.json",
+        "field": "source.count"
+      },
+      "generated": true
+    },
+    {
+      "id": "corpus.train",
+      "value": 58,
+      "display": "58",
+      "n": 58,
+      "source": {
+        "file": "packages/corpus/data/split-manifest.json",
+        "field": "splits.train.count"
+      },
+      "generated": true
+    },
+    {
+      "id": "corpus.dev",
+      "value": 31,
+      "display": "31",
+      "n": 31,
+      "source": {
+        "file": "packages/corpus/data/split-manifest.json",
+        "field": "splits.dev.count"
+      },
+      "generated": true
+    },
+    {
+      "id": "corpus.heldout",
+      "value": 31,
+      "display": "31",
+      "n": 31,
+      "source": {
+        "file": "packages/corpus/data/split-manifest.json",
+        "field": "splits.heldout.count"
+      },
+      "generated": true
+    }
+  ]
+}

@@ -223,7 +223,7 @@ task 11.6 waits for it.
     - _Requirements: 2.2, 12.1, 12.2_
 
 - [ ] 14. Claims
-  - [ ] 14.1 Claims writer
+  - [x] 14.1 Claims writer
     - Test first: `scripts/test/claims.test.mjs` (no heldout file → no performance claims; manual
       cited claims kept byte-identical; ratio 0.8333 → `83%`, 0.835 → `84%`; lead 1.25 → `1.3`)
     - Implement: `scripts/lib/claims-build.mjs`, `scripts/claims.mjs`
