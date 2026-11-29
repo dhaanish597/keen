@@ -153,7 +153,7 @@ task 11.6 waits for it.
   - [x] 10.7 Property P09: verdicts do not depend on `lang`
     - `packages/engine/test/engine/p09-language-invariance.test.ts`, test name `P09 · R8.7 …`
     - _Requirements: 8.7, 3.3_
-  - [ ] 10.8 Property P06 (sessions): a repeated step returns the same verdict
+  - [x] 10.8 Property P06 (sessions): a repeated step returns the same verdict
     - Extend `p06-fusion-idempotent.test.ts` with the step-level case
     - _Requirements: 6.3, 6.4_
   - [ ] 10.9 Purity guard
