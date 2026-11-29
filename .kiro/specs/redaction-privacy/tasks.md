@@ -93,7 +93,7 @@ commit. This spec comes before scam-engine, which depends on `redact`.
     - `packages/engine/test/redaction/p16-escape.test.ts`, test name `P16 · R8.3 …`
     - _Requirements: 8.2, 8.3_
 
-- [ ] 7. Guards and documentation
+- [x] 7. Guards and documentation
   - [x] 7.1 Robustness and purity
     - Test first: `packages/engine/test/redaction/robustness.test.ts` (100,000-character inputs:
       digit run, `@` chain, repeated "nine "; lone surrogates; empty string) and
@@ -105,7 +105,7 @@ commit. This spec comes before scam-engine, which depends on `redact`.
     - Add a "What redaction does not catch" section to `docs/PRIVACY.md` (create it if it does
       not exist) listing the out-of-scope items of the requirements document
     - _Requirements: 2.5_
-  - [ ] 7.3 Record decisions
+  - [x] 7.3 Record decisions
     - Append the proposed decisions from `design.md` to `docs/DECISIONS.md` as the next D-numbers
     - Commit as `docs: T7.3 redaction decisions [redaction-privacy]`
     - _Requirements: 2.6, 3.4, 7.1, 8.2_

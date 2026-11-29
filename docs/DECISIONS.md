@@ -115,3 +115,47 @@ of a scam call, when the elder is least able to share a link.
 - User-facing strings shared by the web app and the Worker (stage labels, taar, cut-in) live in
   `packages/engine/locales/`.
 - Durable Object tests use `@cloudflare/vitest-pool-workers` on Vitest 4.
+
+## D16. Redaction keeps the original text outside replaced spans
+Only spans that become `[NUM]`, `[CARD]`, `[UPI]`, `[EMAIL]`, `[PAN]` or `[IFSC]` change. Native
+digits and digit words elsewhere stay as written, so a guardian reads what was said and text
+without PII comes back identical (P13).
+Rejected: normalising native digits and digit words in the output. It changes what the guardian
+reads and breaks P13.
+
+## D17. Digit words count only inside runs of six or more units
+"one minute", "ek baar" and "do din" stay readable. A digit word matters only as part of a run
+of at least six digit units, and is never rewritten.
+Rejected: turning every digit word into a digit ("1 minute"), which rewrites ordinary speech; and
+ignoring digit words, which leaks dictated numbers.
+
+## D18. Run separators are wide
+Whitespace and `- – — . , ( ) + /` join digit units into one run, so `(12345) 67890` and
+`+91 98765 43210` are caught. Cost: dates such as `12/05/2026` and amounts such as `1,50,000`
+also become `[NUM]` (see D15).
+Rejected: spaces and hyphens only, which lets those forms split into short runs.
+
+## D19. Redaction works on the whole window
+`redactWindow` measures runs on the utterances joined with one space and writes a token into each
+text the run touches, so a number dictated across a pause is caught.
+Rejected: per-utterance redaction only, which leaks a number split by a pause.
+
+## D20. `escapeTranscript` escapes every `&`, `<` and `>`
+The transcript block in a prompt cannot be closed by caller text in any case, spacing or entity
+form, and the escape reverses exactly.
+Rejected: replacing only `</transcript>`, which misses spacing, case and entity variants.
+
+## D21. A hand-written `@` scanner finds EMAIL and UPI
+The scanner walks each `@` once, so long inputs stay linear (100,000-character inputs run in
+well under a second in `robustness.test.ts`).
+Rejected: one email regular expression, whose overlapping quantifiers can backtrack badly.
+
+## D22. Redaction repeats until the text stops changing
+A pass can expose a new identifier: `1234567ABCDE1234F` becomes `[NUM]ABCDE1234F`, where the PAN is
+now a whole word, and `.@0.aa0000000000000` loses its domain tail and exposes an email. One pass
+broke idempotence (R6.1) and left a PII pattern (R6.4). `redact` and `redactWindow` repeat the
+two stages up to 8 times; the first pass still applies identifiers before digit runs (R5.5).
+The first case was found by review, the second by property P11 against a one-pass variant used
+as a mutation check (see docs/KIRO_LOG.md).
+Rejected: moving the whole-word check out of PAN and IFSC, which would redact `xabcde1234f`
+inside longer words and break P13.
