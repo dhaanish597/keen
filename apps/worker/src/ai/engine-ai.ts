@@ -1,4 +1,3 @@
-// TEMPORARY: the engine's AI module (packages/engine/src/ai) is not exported from
-// `@keen/engine` yet, and the package `exports` map only allows ".". Every Worker file imports
-// it through this one module, so wiring it into the engine index later is a one-line change here.
-export * from "../../../../packages/engine/src/ai/index.ts";
+// The engine's AI module (prompt builder, model-output parser, ops schemas), re-exported so
+// Worker files keep one import site.
+export * from "@keen/engine";
