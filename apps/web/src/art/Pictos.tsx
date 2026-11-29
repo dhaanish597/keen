@@ -28,11 +28,11 @@ export const Gear = picto(<><path fillRule="evenodd" fill="currentColor" d="M24 
 export const Speaker = picto(<><path d="M6 18 h8 l11-9 v30 l-11-9 h-8z" /><path d="M32 17 a10 10 0 0 1 0 14 M37 11 a17 17 0 0 1 0 26" /></>);
 export const Language = picto(
   <>
-    <rect x="3" y="9" width="42" height="30" rx="5" />
-    <g stroke="none" fill="currentColor" fontSize="14" fontWeight="700" textAnchor="middle">
-      <text x="11" y="29" lang="hi">अ</text>
-      <text x="24" y="29" lang="ta">அ</text>
-      <text x="37" y="29">A</text>
+    <rect x="2" y="8" width="44" height="32" rx="5" />
+    <g stroke="none" fill="currentColor" fontSize="17" fontWeight="700" textAnchor="middle">
+      <text x="10" y="31" lang="hi">अ</text>
+      <text x="24" y="31" lang="ta">அ</text>
+      <text x="38" y="31">A</text>
     </g>
   </>,
 );

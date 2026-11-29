@@ -36,4 +36,13 @@ describe("ScreenTools", () => {
     act(() => store.update({ lang: "hi" }));
     expect(screen.getByText(/अनुवाद की जाँच बाकी है|English while the translation is checked/)).toBeTruthy();
   });
+  it("is a plate with the language and gear pictograms beside its words, and the switch is a real checkbox", () => {
+    show();
+    const summary = screen.getByText("Language and display").closest("summary");
+    expect(summary?.className).toContain("plate");
+    expect(summary?.querySelectorAll("svg[aria-hidden='true']")).toHaveLength(2);
+    const toggle = screen.getByRole("switch", { name: "Calm mode" });
+    expect(toggle.tagName).toBe("INPUT");
+    expect(toggle.className).toContain("switch-plate");
+  });
 });

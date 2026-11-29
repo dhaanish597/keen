@@ -15,10 +15,10 @@ describe("HelpFooter (safety-privacy: point to official help)", () => {
     expect(portal.getAttribute("rel")).toContain("noopener");
     expect(screen.getByText("Call your bank on the number printed on your card.")).toBeDefined();
   });
-  it("is a labelled landmark and gives every link a 56 px touch target", () => {
+  it("is a labelled landmark and gives every link a 64 px touch target", () => {
     render(<HelpFooter />);
     expect(screen.getByRole("contentinfo")).toBeDefined();
-    for (const link of screen.getAllByRole("link")) expect(link.style.minHeight).toBe("56px");
+    for (const link of screen.getAllByRole("link")) expect(link.style.minHeight).toBe("64px");
   });
   it("speaks the chosen language", () => {
     render(
@@ -27,5 +27,14 @@ describe("HelpFooter (safety-privacy: point to official help)", () => {
       </I18nProvider>,
     );
     expect(screen.getByRole("link", { name: /1930/ }).textContent).toContain("साइबर");
+  });
+  it("gives each of the three help items a pictogram plate", () => {
+    const { container } = render(<HelpFooter />);
+    const plates = container.querySelectorAll("footer > .plate");
+    expect(plates).toHaveLength(3);
+    for (const plate of plates) {
+      expect(plate.querySelector("svg[aria-hidden='true']")).not.toBeNull();
+      expect(parseInt((plate as HTMLElement).style.minHeight, 10)).toBeGreaterThanOrEqual(64);
+    }
   });
 });

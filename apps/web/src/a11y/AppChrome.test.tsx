@@ -36,4 +36,19 @@ describe("AppChrome", () => {
     show("/seance/abcdefghijklmnop", false);
     expect(screen.queryByRole("switch", { name: "Calm mode" })).toBeNull();
   });
+  it("draws the bright header bar with the Keen mark, 64 px tall, and links the brand home on ordinary routes", () => {
+    show("/graveyard", false);
+    const header = screen.getByRole("banner");
+    expect(header.style.minHeight).toBe("64px");
+    expect(header.querySelector("svg[aria-hidden='true']")).not.toBeNull();
+    expect(screen.getByRole("link", { name: "Keen" }).getAttribute("href")).toBe("/");
+  });
+  it("does not make the brand a link on the station or the séance, so a stray tap cannot leave a live call", () => {
+    show("/", true);
+    expect(screen.getByRole("banner").textContent).toBe("Keen");
+    expect(screen.queryByRole("link", { name: "Keen" })).toBeNull();
+    cleanup();
+    show("/seance/abcdefghijklmnop", false);
+    expect(screen.queryByRole("link", { name: "Keen" })).toBeNull();
+  });
 });

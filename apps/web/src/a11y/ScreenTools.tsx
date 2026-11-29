@@ -1,3 +1,4 @@
+import { Gear, Language } from "../art/index.ts";
 import { LanguageSwitch } from "../i18n/LanguageSwitch.tsx";
 import { T } from "../i18n/T.tsx";
 import { DEFAULT_PENDING } from "../i18n/bundle.ts";
@@ -15,11 +16,13 @@ export function ScreenTools() {
   const { t, lang } = useI18n();
   return (
     <aside aria-label={t("settings.tools.open")} className="screen-tools mx-auto w-full max-w-xl px-5 pb-6 pt-2">
-      <details className="border-t border-current/30 pt-2">
-        <summary className="flex cursor-pointer items-center font-semibold underline underline-offset-4" style={{ minHeight: 56 }}>
-          {t("settings.tools.open")}
+      <details className="group">
+        <summary className="plate flex cursor-pointer list-none items-center gap-3 text-xl font-bold [&::-webkit-details-marker]:hidden" style={{ minHeight: 64 }}>
+          <span className="text-exchange"><Language size={44} /></span>
+          <span className="text-exchange"><Gear size={30} /></span>
+          <span>{t("settings.tools.open")}</span>
         </summary>
-        <div className="flex flex-col gap-4 pt-2">
+        <div className="plate mt-4 flex flex-col gap-4">
           <LanguageSwitch />
           <CalmSwitch />
           {lang !== "en" && hasPending(lang) ? <p><T k="i18n.pending_note" /></p> : null}

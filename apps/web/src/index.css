@@ -173,6 +173,10 @@
   button {
     min-height: 56px;
   }
+  input[type="radio"],
+  input[type="checkbox"] {
+    accent-color: var(--color-exchange);
+  }
 }
 body {
   background-color: var(--surface);
@@ -301,4 +305,8 @@ body:has(.station-frame[data-stage="4"], .station-frame[data-stage="5"]) .screen
 .station-transcript {
   font-size: calc(20px * var(--station-scale, 1));
   line-height: 1.5;
+}
+/* From stage 4 the station keeps one screen and one action: the brand bar is decoration and hides too. */
+body:has(.station-frame[data-stage="4"], .station-frame[data-stage="5"]) .app-header {
+  display: none;
 }
