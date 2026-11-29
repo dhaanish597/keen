@@ -72,10 +72,13 @@ describe("App shell", () => {
   });
   it("does not serve the spike page in a production build: it has no consent gate and shows raw text (audit L2)", async () => {
     vi.stubEnv("DEV", false);
+    vi.resetModules();
     try {
+      // The choice is made when App.tsx loads (so the bundler can drop the chunk), so load it fresh.
+      const { App: ProductionApp } = await import("./App.tsx");
       window.localStorage.clear();
       window.history.pushState({}, "", "/spike");
-      render(<App />);
+      render(<ProductionApp />);
       await screen.findByRole("heading", { level: 1 });
       expect(screen.queryByRole("heading", { name: "Keen listening spike" })).toBeNull();
     } finally {

@@ -9,7 +9,9 @@ import { markSetupDone } from "./setup/setup-done.ts";
 import { StationRoute } from "./station/StationRoute.tsx";
 import { setupStepFromSearch } from "./setup/steps.ts";
 
-const SpikePage = lazy(() => import("./spike/SpikePage.tsx"));
+// Development only: in a production build `import.meta.env.DEV` is false, so the bundler drops
+// the import and no spike chunk ships (privacy audit L2).
+const SpikePage = import.meta.env.DEV ? lazy(() => import("./spike/SpikePage.tsx")) : null;
 const SettingsPage = lazy(() => import("./settings/SettingsPage.tsx"));
 const SeanceRoute = lazy(() => import("./seance/SeanceRoute.tsx"));
 const GraveyardPage = lazy(() => import("./graveyard/ui/GraveyardPage.tsx"));
@@ -29,7 +31,7 @@ function SetupRoute() {
 function Screens() {
   const route = resolveRoute(window.location.pathname);
   // /spike shows raw, unredacted transcripts and has no consent gate, so it exists only in development (privacy audit L2).
-  if (route === "spike" && import.meta.env.DEV) {
+  if (route === "spike" && SpikePage !== null) {
     return (
       <Suspense fallback={null}>
         <SpikePage />
