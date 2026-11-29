@@ -62,16 +62,16 @@ expired, and it tries the delete again every 60 seconds until it works.
 | `stations` | A random station ID, the nickname you chose (1 to 24 characters), the language, the creation time | Until the station is deleted |
 | `guardians` | A random guardian ID, the station, the channel, the language, the creation time, and the Telegram chat ID for a Telegram guardian | Until the guardian is unpaired |
 | `pairing_codes` | A nonce, the station, the expiry, when it was used | Deleted by a daily job after expiry |
-| `rate_limits` | Counters keyed by a random session ID or by an HMAC of the caller's network address, never the address itself | Deleted by a daily job after the window ends; per-session counters 2 days after creation |
+| `rate_limits` | Counters keyed by a SHA-256 hash of a random session ID or by an HMAC of the caller's network address, never the address itself | Deleted by a daily job after the window ends; per-session counters 2 days after creation |
 | `telemetry` | Time, route, provider, model, latency, ok, degraded, retry, outcome | Kept; it holds no content |
 | `tombstones` | A scam family, stages, explanation keys, a language, a day and a source. No words (D85) | Approved rows stay. Pending rows are deleted after 30 days |
 
 D1 holds no transcript, no caller number, no caller name and no session ID tied to a station. It does
 hold times, and they are not tied to a station either:
-- `rate_limits` rows named for a random session ID hold the minute a per-minute counter started, and
+- `rate_limits` rows named for a SHA-256 hash of a random session ID (the ID itself is never stored) hold the minute a per-minute counter started, and
   the moment (to the millisecond) the first model call of that session was counted, plus 2 days. From
   those, someone with access to D1 can tell when model calls were made during a call and group them by
-  session for up to 2 days. Nothing in D1 links that session ID to a station or a person.
+  session for up to 2 days. Nothing in D1 links that hash to a station or a person.
 - `telemetry` rows hold the time of each model call to the millisecond and are kept.
 
 ### Logs

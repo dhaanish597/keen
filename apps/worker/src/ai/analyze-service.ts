@@ -3,7 +3,7 @@
 // and latency only. Never window text, evidence, model output, addresses, tokens or keys.
 import { AnalyzeResponseSchema } from "@keen/engine";
 import type { AnalyzeRequest, AnalyzeResponse } from "@keen/engine";
-import { analyzeChecks, modelCallChecks } from "../limits/policy.ts";
+import { analyzeChecks, modelCallChecks, sessionKey } from "../limits/policy.ts";
 import { log } from "../log.ts";
 import type { CounterStore } from "../limits/counter-store.ts";
 import { toTelemetryRows, writeTelemetry } from "../telemetry/index.ts";
@@ -35,11 +35,11 @@ export function validResponseOrLexicon(response: AnalyzeResponse, latencyMs: num
   log({ event: "response_invalid", route: "analyze" });
   return lexiconResponse(latencyMs);
 }
-function sessionBudget(store: CounterStore, sessionId: string, now: number): CallBudget {
+function sessionBudget(store: CounterStore, subject: string, now: number): CallBudget {
   return {
     async tryConsume() {
       try {
-        return (await store.tryConsume(modelCallChecks(sessionId, now))).every((ok) => ok);
+        return (await store.tryConsume(modelCallChecks(subject, now))).every((ok) => ok);
       } catch {
         log({ event: "limits_unavailable", route: "analyze", kind: "model_calls" });
         return false;
@@ -53,9 +53,9 @@ function record(call: AnalyzeCall, attempts: readonly Attempt[]): void {
   }
   call.waitUntil(writeTelemetry(call.env.DB, toTelemetryRows(attempts, call.now)));
 }
-async function admitted(call: AnalyzeCall, store: CounterStore): Promise<boolean | "unavailable"> {
+async function admitted(call: AnalyzeCall, store: CounterStore, subject: string): Promise<boolean | "unavailable"> {
   try {
-    return (await store.tryConsume(analyzeChecks(call.sessionId, call.client, call.now)))[0] === true;
+    return (await store.tryConsume(analyzeChecks(subject, call.client, call.now)))[0] === true;
   } catch {
     log({ event: "limits_unavailable", route: "analyze", kind: "rate" });
     return "unavailable";
@@ -63,7 +63,8 @@ async function admitted(call: AnalyzeCall, store: CounterStore): Promise<boolean
 }
 export async function runAnalyze(call: AnalyzeCall): Promise<AnalyzeOutcome> {
   const store = call.deps.counterStore(call.env);
-  const gate = await admitted(call, store);
+  const subject = await sessionKey(call.sessionId); // D1 counters carry a hash, never the session ID (privacy L4)
+  const gate = await admitted(call, store, subject);
   if (gate === false) return { status: 429, body: { ok: false, error: MESSAGES.busy } };
   if (gate === "unavailable") {
     record(call, [{ provider: "lexicon", model: "none", latencyMs: 0, ok: false, degraded: true, retry: false, outcome: "http_error" }]);
@@ -72,7 +73,7 @@ export async function runAnalyze(call: AnalyzeCall): Promise<AnalyzeOutcome> {
   const result = await routeAnalyze(
     {
       providers: createProviders(call.env, call.deps.fetch),
-      budget: sessionBudget(store, call.sessionId, call.now),
+      budget: sessionBudget(store, subject, call.now),
       cooldown: call.deps.cooldown,
       now: call.deps.now,
       timeoutMs: call.deps.providerTimeoutMs,

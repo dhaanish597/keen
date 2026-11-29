@@ -23,18 +23,28 @@ export function buildCheck(key: string, spec: LimitSpec, now: number): LimitChec
   const expiresAt = spec.windowMs === null ? now + SESSION_ROW_TTL_MS : start + spec.windowMs;
   return { key, windowStart: start, limit: spec.limit, expiresAt };
 }
-export function analyzeChecks(sessionId: string, client: string, now: number): readonly LimitCheck[] {
+const SESSION_KEY_HEX_CHARS = 32; // 128 bits
+/**
+ * The name a session's counters carry in D1: SHA-256 of "rate-sess:" + the session ID, as 32 hex
+ * characters. The ID is a random token, so no key is needed, and D1 never holds the ID (privacy L4).
+ */
+export async function sessionKey(sessionId: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`rate-sess:${sessionId}`));
+  const hex = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+  return hex.slice(0, SESSION_KEY_HEX_CHARS);
+}
+export function analyzeChecks(sessionKeyValue: string, client: string, now: number): readonly LimitCheck[] {
   return [
-    buildCheck(`sess-min:${sessionId}`, LIMITS.analyzePerSessionMinute, now),
+    buildCheck(`sess-min:${sessionKeyValue}`, LIMITS.analyzePerSessionMinute, now),
     buildCheck(`ip-day:${client}`, LIMITS.analyzePerIpDay, now),
   ];
 }
-export function modelCallCheck(sessionId: string, now: number): LimitCheck {
-  return buildCheck(`calls:${sessionId}`, LIMITS.modelCallsPerSession, now);
+export function modelCallCheck(sessionKeyValue: string, now: number): LimitCheck {
+  return buildCheck(`calls:${sessionKeyValue}`, LIMITS.modelCallsPerSession, now);
 }
 /** The session budget and the global daily budget, consumed together (all or none). */
-export function modelCallChecks(sessionId: string, now: number): readonly LimitCheck[] {
-  return [modelCallCheck(sessionId, now), buildCheck("calls-day:all", LIMITS.modelCallsGlobalDay, now)];
+export function modelCallChecks(sessionKeyValue: string, now: number): readonly LimitCheck[] {
+  return [modelCallCheck(sessionKeyValue, now), buildCheck("calls-day:all", LIMITS.modelCallsGlobalDay, now)];
 }
 export function labCheck(client: string, now: number): LimitCheck {
   return buildCheck(`lab-hr:${client}`, LIMITS.labPerIpHour, now);

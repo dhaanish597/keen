@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { SIGNAL_EXTRACTOR_PROMPT } from "../../src/ai/prompts.generated.ts";
 import { MESSAGES } from "../../src/ai/messages.ts";
 import { clientKey } from "../../src/limits/client-key.ts";
-import { LIMITS, buildCheck, modelCallCheck } from "../../src/limits/policy.ts";
+import { LIMITS, buildCheck, modelCallCheck, sessionKey } from "../../src/limits/policy.ts";
 import type { CounterStore } from "../../src/limits/counter-store.ts";
 import { HMAC_KEY, SESSION, START, WINDOW, bodyOf, groqChat, makeRig, token, validSignal } from "./helpers.ts";
 const request = { lang: "en", window: WINDOW };
@@ -88,7 +88,8 @@ describe("POST /api/analyze limits", () => {
   });
   it("R6.3 keys the model-call budget by the token's sessionId: 40 calls, then lexicon-only", async () => {
     const rig = await makeRig();
-    for (let i = 0; i < 39; i += 1) await rig.store.tryConsume([modelCallCheck(SESSION, START)]);
+    const key = await sessionKey(SESSION);
+    for (let i = 0; i < 39; i += 1) await rig.store.tryConsume([modelCallCheck(key, START)]);
     expect(await bodyOf(await rig.send(request))).toMatchObject({ provider: "groq", degraded: false });
     const spent = await bodyOf(await rig.send(request));
     expect(spent).toMatchObject({ provider: "lexicon", degraded: true });
@@ -98,9 +99,20 @@ describe("POST /api/analyze limits", () => {
   });
   it("R6.3 the model-call budget does not reset at 00:00 UTC", async () => {
     const rig = await makeRig();
-    for (let i = 0; i < 40; i += 1) await rig.store.tryConsume([modelCallCheck(SESSION, START)]);
+    const key = await sessionKey(SESSION);
+    for (let i = 0; i < 40; i += 1) await rig.store.tryConsume([modelCallCheck(key, START)]);
     rig.clock.now = Date.UTC(2026, 10, 30, 0, 5);
     expect(await bodyOf(await rig.send(request, await token(rig.clock.now)))).toMatchObject({ provider: "lexicon" });
+  });
+  it("privacy L4 never hands the counter store a key that holds the raw session ID", async () => {
+    const seen: string[] = [];
+    const inner = (await makeRig()).store;
+    const recording: CounterStore = { tryConsume: async (checks) => { seen.push(...checks.map((c) => c.key)); return inner.tryConsume(checks); } };
+    const rig = await makeRig({ store: recording });
+    expect((await bodyOf(await rig.send(request)))["provider"]).toBe("groq");
+    expect(seen.length).toBeGreaterThan(0);
+    expect(seen.filter((k) => k.includes(SESSION))).toEqual([]);
+    expect(seen.some((k) => k.startsWith("sess-min:")) && seen.some((k) => k.startsWith("calls:"))).toBe(true);
   });
   it("R6.6 answers lexicon-only and logs limits_unavailable when the counters fail", async () => {
     const broken: CounterStore = { tryConsume: async () => { throw new Error("D1 down"); } };
