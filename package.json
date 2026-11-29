@@ -22,6 +22,8 @@
     "check-size": "node scripts/check-size.mjs",
     "check-locales": "node scripts/check-locales.mjs",
     "check-tokens": "node scripts/check-tokens.mjs",
+    "check-fonts": "node scripts/check-fonts.mjs",
+    "subset-fonts": "node scripts/subset-fonts.mjs",
     "check-csp": "node scripts/check-csp.mjs",
     "check-dist-pending": "node scripts/check-dist-pending.mjs",
     "check-boundaries": "node scripts/check-boundaries.mjs",

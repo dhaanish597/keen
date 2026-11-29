@@ -34,6 +34,7 @@ jobs:
       - run: pnpm check-boundaries
       - run: pnpm check-locales
       - run: pnpm check-tokens
+      - run: pnpm check-fonts
       - run: pnpm secret-scan
       - name: Build web app and bundle Worker
         run: pnpm build

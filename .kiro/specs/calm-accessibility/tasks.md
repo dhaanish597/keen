@@ -68,7 +68,7 @@ out, ship Atkinson Next and the two Noto fallbacks only and record the cut in DE
       SHA-256 in `SOURCES.md`; commit each `OFL.txt`. Sources stay out of git
     - Files: `apps/web/public/fonts/SOURCES.md`, `apps/web/public/fonts/<family>/OFL.txt`
     - _Requirements: 10.1_
-  - [ ] 3.2 Subset, coverage and budget
+  - [x] 3.2 Subset, coverage and budget
     - Add `subset-font` (pinned) to the root devDependencies (it saves writing a font subsetter).
       Test first: property P55 in `check-fonts` on the real locale files; size budget measured and
       recorded in docs/DECISIONS.md, then enforced; `@font-face` with `unicode-range` and `swap`;

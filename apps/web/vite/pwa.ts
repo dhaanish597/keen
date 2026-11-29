@@ -1,0 +1,18 @@
+// PWA options kept out of vite.config.ts so a test can read them (calm-accessibility 3.2, 4.1).
+import type { VitePWAOptions } from "vite-plugin-pwa";
+/** Latin fonts are in every page, so they are precached; Devanagari and Tamil fonts are cached on first use. */
+export const LATIN_FONT_GLOBS = ["fonts/atkinson-hyperlegible-next/*.woff2", "fonts/atkinson-hyperlegible-mono/*.woff2", "fonts/im-fell-english-sc/*.woff2"] as const;
+export const SCRIPT_FONT_PATTERN = /^\/fonts\/(?:noto-sans-devanagari|tiro-devanagari-hindi|noto-sans-tamil|tiro-tamil)\//;
+export const SCRIPT_FONT_CACHE = "keen-script-fonts";
+export const workbox: NonNullable<VitePWAOptions["workbox"]> = {
+  globPatterns: ["**/*.{js,css,html,ico,png,svg,webmanifest}", ...LATIN_FONT_GLOBS],
+  // Never answer API or WebSocket routes from the service worker.
+  navigateFallbackDenylist: [/^\/api\//, /^\/ws\//],
+  runtimeCaching: [
+    {
+      urlPattern: ({ url }: { url: URL }) => SCRIPT_FONT_PATTERN.test(url.pathname),
+      handler: "CacheFirst",
+      options: { cacheName: SCRIPT_FONT_CACHE, expiration: { maxEntries: 8, maxAgeSeconds: 60 * 60 * 24 * 365 }, cacheableResponse: { statuses: [200] } },
+    },
+  ],
+};

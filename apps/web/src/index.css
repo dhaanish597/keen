@@ -25,10 +25,12 @@
   --color-dress-deep: #1e6b3a;
   --color-amber-deep: #8a5300;
   --color-focus-day: #0b57d0;
-  /* Self-hosted OFL fonts (see the @font-face rules below); system fonts are the fallback. */
+  /* Self-hosted OFL fonts (public/fonts, the @font-face rules below). unicode-range sends each script
+     to its own font, so a Latin-only page downloads no Devanagari or Tamil file. */
   --font-body: "Atkinson Hyperlegible Next", "Noto Sans Devanagari", "Noto Sans Tamil", system-ui, sans-serif;
-  --font-heading: "Tiro Devanagari Hindi", "Tiro Tamil", "Noto Serif Devanagari", "Noto Serif Tamil", Georgia, serif;
+  --font-heading: "Tiro Devanagari Hindi", "Tiro Tamil", "Atkinson Hyperlegible Next", "Noto Sans Devanagari", "Noto Sans Tamil", Georgia, serif;
   --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
+  --font-fell: "IM Fell English SC", Georgia, serif;
 }
 
 /* Semantic tokens: what a component means, not which colour it is. Night is the default; the boot
@@ -80,6 +82,74 @@
   --safe: var(--color-dress-deep);
   --focus: var(--color-focus-day);
   --lamp-line: var(--color-graphite);
+}
+
+/* Fonts (calm-accessibility 3): same-origin WOFF2, font-display swap, one unicode-range per script.
+   scripts/check-fonts.mjs compares every rule with scripts/lib/fonts.mjs. */
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("/fonts/atkinson-hyperlegible-next/AtkinsonHyperlegibleNext.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-007E,U+00A0-00FF,U+2010-2027,U+2030-203A,U+20B9,U+2212;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Mono";
+  src: url("/fonts/atkinson-hyperlegible-mono/AtkinsonHyperlegibleMono.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-007E,U+20B9;
+}
+@font-face {
+  font-family: "IM Fell English SC";
+  src: url("/fonts/im-fell-english-sc/IMFellEnglishSC.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-007E;
+}
+@font-face {
+  font-family: "Tiro Devanagari Hindi";
+  src: url("/fonts/tiro-devanagari-hindi/TiroDevanagariHindi.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0900-097F,U+200C-200D,U+25CC,U+20B9;
+}
+@font-face {
+  font-family: "Noto Sans Devanagari";
+  src: url("/fonts/noto-sans-devanagari/NotoSansDevanagari.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0900-097F,U+200C-200D,U+25CC,U+20B9;
+}
+@font-face {
+  font-family: "Tiro Tamil";
+  src: url("/fonts/tiro-tamil/TiroTamil.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0B82-0BFA,U+200C-200D,U+25CC,U+20B9;
+}
+@font-face {
+  font-family: "Noto Sans Tamil";
+  src: url("/fonts/noto-sans-tamil/NotoSansTamil.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0B82-0BFA,U+200C-200D,U+25CC,U+20B9;
+}
+/* IM Fell English SC: the wordmark and Latin ceremonial titles of 28 px and up, never body text and never
+   the keen card. Calm mode uses the heading font instead. */
+.font-wordmark {
+  font-family: var(--font-fell);
+  font-size: max(1.75rem, 28px);
+}
+[data-mode="day"] .font-wordmark {
+  font-family: var(--font-heading);
 }
 
 body {

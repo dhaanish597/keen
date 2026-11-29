@@ -4,6 +4,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
 import { pendingStrip } from "./vite/pending-strip.ts";
+import { workbox } from "./vite/pwa.ts";
 
 const WORKER_DEV_URL = "http://localhost:8787";
 
@@ -26,10 +27,7 @@ export default defineConfig({
         start_url: "/",
         icons: [],
       },
-      workbox: {
-        // Never answer API or WebSocket routes from the service worker.
-        navigateFallbackDenylist: [/^\/api\//, /^\/ws\//],
-      },
+      workbox,
     }),
   ],
   server: {
