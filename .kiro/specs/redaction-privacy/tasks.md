@@ -26,7 +26,7 @@ commit. This spec comes before scam-engine, which depends on `redact`.
       "double nine" is "99"; "double" alone and "hundred" give no unit)
     - Implement: `packages/engine/src/redaction/units.ts`
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5_
-  - [ ] 2.2 Run grouping, Luhn and classification
+  - [x] 2.2 Run grouping, Luhn and classification
     - Test first: `packages/engine/test/redaction/runs.test.ts` (separators join units, `!` and
       letters break them; length 5 → null, 6 → `[NUM]`; Luhn-valid 16 digits → `[CARD]`;
       non-Luhn 16 digits → `[NUM]`)
