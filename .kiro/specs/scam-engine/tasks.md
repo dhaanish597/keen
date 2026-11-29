@@ -167,7 +167,7 @@ task 11.6 waits for it.
     - Add `zod@4.6.7` and `vitest@4.1.12` to the root devDependencies, a root `test:scripts`
       script (`vitest run --dir scripts/test`) chained into `pnpm test`, and `validate-corpus`
     - _Requirements: 10.1_
-  - [ ] 11.2 Corpus schema and validation rules
+  - [x] 11.2 Corpus schema and validation rules
     - Test first: `scripts/test/validate-corpus.test.mjs` (one fixture per rule in 10.1; a
       failure message contains file, line and rule and no turn text)
     - Implement: `scripts/lib/corpus-schema.mjs`, `scripts/lib/corpus-io.mjs`,

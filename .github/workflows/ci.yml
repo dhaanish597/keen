@@ -26,6 +26,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm test
+      - run: pnpm validate-corpus
       - run: pnpm check-size
       - run: pnpm secret-scan
       - name: Build web app and bundle Worker
