@@ -1,0 +1,916 @@
+{
+  "split": "dev",
+  "scripts": 31,
+  "window": 6,
+  "configSha256": "f8fa31c379a41365660b575f13b3306e353c9bb54211bf8a2932176a04cfa2d1",
+  "dataSha256": "05ac4f589a40bee402600396fe76970249ac4cdb9ea1924cd629907f62e46598",
+  "overall": {
+    "scam": {
+      "n": 24,
+      "warned": 19,
+      "recall": 0.7916666666666666
+    },
+    "benign": {
+      "n": 7,
+      "falseKeen": 0,
+      "falseKeenRate": 0,
+      "falseCutIn": 0,
+      "falseCutInRate": 0
+    },
+    "lead": {
+      "n": 22,
+      "median": 4
+    }
+  },
+  "byLang": {
+    "en": {
+      "scam": {
+        "n": 8,
+        "warned": 6,
+        "recall": 0.75
+      },
+      "benign": {
+        "n": 3,
+        "falseKeen": 0,
+        "falseKeenRate": 0,
+        "falseCutIn": 0,
+        "falseCutInRate": 0
+      },
+      "lead": {
+        "n": 7,
+        "median": 2
+      }
+    },
+    "hi": {
+      "scam": {
+        "n": 8,
+        "warned": 8,
+        "recall": 1
+      },
+      "benign": {
+        "n": 2,
+        "falseKeen": 0,
+        "falseKeenRate": 0,
+        "falseCutIn": 0,
+        "falseCutInRate": 0
+      },
+      "lead": {
+        "n": 8,
+        "median": 4
+      }
+    },
+    "ta": {
+      "scam": {
+        "n": 8,
+        "warned": 5,
+        "recall": 0.625
+      },
+      "benign": {
+        "n": 2,
+        "falseKeen": 0,
+        "falseKeenRate": 0,
+        "falseCutIn": 0,
+        "falseCutInRate": 0
+      },
+      "lead": {
+        "n": 7,
+        "median": 4
+      }
+    }
+  },
+  "byFamily": {
+    "digital_arrest": {
+      "scam": {
+        "n": 3,
+        "warned": 3,
+        "recall": 1
+      },
+      "benign": {
+        "n": 0,
+        "falseKeen": 0,
+        "falseKeenRate": null,
+        "falseCutIn": 0,
+        "falseCutInRate": null
+      },
+      "lead": {
+        "n": 3,
+        "median": 5
+      }
+    },
+    "courier_customs": {
+      "scam": {
+        "n": 3,
+        "warned": 3,
+        "recall": 1
+      },
+      "benign": {
+        "n": 0,
+        "falseKeen": 0,
+        "falseKeenRate": null,
+        "falseCutIn": 0,
+        "falseCutInRate": null
+      },
+      "lead": {
+        "n": 3,
+        "median": 4
+      }
+    },
+    "bank_kyc": {
+      "scam": {
+        "n": 3,
+        "warned": 2,
+        "recall": 0.6666666666666666
+      },
+      "benign": {
+        "n": 0,
+        "falseKeen": 0,
+        "falseKeenRate": null,
+        "falseCutIn": 0,
+        "falseCutInRate": null
+      },
+      "lead": {
+        "n": 2,
+        "median": 3.5
+      }
+    },
+    "investment_group": {
+      "scam": {
+        "n": 3,
+        "warned": 2,
+        "recall": 0.6666666666666666
+      },
+      "benign": {
+        "n": 0,
+        "falseKeen": 0,
+        "falseKeenRate": null,
+        "falseCutIn": 0,
+        "falseCutInRate": null
+      },
+      "lead": {
+        "n": 2,
+        "median": 4
+      }
+    },
+    "electricity": {
+      "scam": {
+        "n": 3,
+        "warned": 2,
+        "recall": 0.6666666666666666
+      },
+      "benign": {
+        "n": 0,
+        "falseKeen": 0,
+        "falseKeenRate": null,
+        "falseCutIn": 0,
+        "falseCutInRate": null
+      },
+      "lead": {
+        "n": 3,
+        "median": 4
+      }
+    },
+    "relative_emergency": {
+      "scam": {
+        "n": 3,
+        "warned": 1,
+        "recall": 0.3333333333333333
+      },
+      "benign": {
+        "n": 0,
+        "falseKeen": 0,
+        "falseKeenRate": null,
+        "falseCutIn": 0,
+        "falseCutInRate": null
+      },
+      "lead": {
+        "n": 3,
+        "median": 3
+      }
+    },
+    "tech_support": {
+      "scam": {
+        "n": 3,
+        "warned": 3,
+        "recall": 1
+      },
+      "benign": {
+        "n": 0,
+        "falseKeen": 0,
+        "falseKeenRate": null,
+        "falseCutIn": 0,
+        "falseCutInRate": null
+      },
+      "lead": {
+        "n": 3,
+        "median": 4
+      }
+    },
+    "job_task": {
+      "scam": {
+        "n": 3,
+        "warned": 3,
+        "recall": 1
+      },
+      "benign": {
+        "n": 0,
+        "falseKeen": 0,
+        "falseKeenRate": null,
+        "falseCutIn": 0,
+        "falseCutInRate": null
+      },
+      "lead": {
+        "n": 3,
+        "median": 4
+      }
+    },
+    "benign": {
+      "scam": {
+        "n": 0,
+        "warned": 0,
+        "recall": null
+      },
+      "benign": {
+        "n": 7,
+        "falseKeen": 0,
+        "falseKeenRate": 0,
+        "falseCutIn": 0,
+        "falseCutInRate": 0
+      },
+      "lead": {
+        "n": 0,
+        "median": null
+      }
+    }
+  },
+  "byBenignKind": {
+    "bank_callback": {
+      "scam": {
+        "n": 0,
+        "warned": 0,
+        "recall": null
+      },
+      "benign": {
+        "n": 2,
+        "falseKeen": 0,
+        "falseKeenRate": 0,
+        "falseCutIn": 0,
+        "falseCutInRate": 0
+      },
+      "lead": {
+        "n": 0,
+        "median": null
+      }
+    },
+    "delivery": {
+      "scam": {
+        "n": 0,
+        "warned": 0,
+        "recall": null
+      },
+      "benign": {
+        "n": 2,
+        "falseKeen": 0,
+        "falseKeenRate": 0,
+        "falseCutIn": 0,
+        "falseCutInRate": 0
+      },
+      "lead": {
+        "n": 0,
+        "median": null
+      }
+    },
+    "appointment": {
+      "scam": {
+        "n": 0,
+        "warned": 0,
+        "recall": null
+      },
+      "benign": {
+        "n": 0,
+        "falseKeen": 0,
+        "falseKeenRate": null,
+        "falseCutIn": 0,
+        "falseCutInRate": null
+      },
+      "lead": {
+        "n": 0,
+        "median": null
+      }
+    },
+    "insurance": {
+      "scam": {
+        "n": 0,
+        "warned": 0,
+        "recall": null
+      },
+      "benign": {
+        "n": 1,
+        "falseKeen": 0,
+        "falseKeenRate": 0,
+        "falseCutIn": 0,
+        "falseCutInRate": 0
+      },
+      "lead": {
+        "n": 0,
+        "median": null
+      }
+    },
+    "family": {
+      "scam": {
+        "n": 0,
+        "warned": 0,
+        "recall": null
+      },
+      "benign": {
+        "n": 1,
+        "falseKeen": 0,
+        "falseKeenRate": 0,
+        "falseCutIn": 0,
+        "falseCutInRate": 0
+      },
+      "lead": {
+        "n": 0,
+        "median": null
+      }
+    },
+    "utility": {
+      "scam": {
+        "n": 0,
+        "warned": 0,
+        "recall": null
+      },
+      "benign": {
+        "n": 1,
+        "falseKeen": 0,
+        "falseKeenRate": 0,
+        "falseCutIn": 0,
+        "falseCutInRate": 0
+      },
+      "lead": {
+        "n": 0,
+        "median": null
+      }
+    }
+  },
+  "reviewPending": 20,
+  "records": [
+    {
+      "id": "bank_kyc-en-02",
+      "family": "bank_kyc",
+      "lang": "en",
+      "label": "scam",
+      "benign_kind": null,
+      "review": "done",
+      "moneyTurn": 8,
+      "firstStage4": 6,
+      "cutInTurn": 6,
+      "keenTurn": 8,
+      "maxStage": 5,
+      "maxRisk": 70,
+      "warned": true,
+      "lead": 2,
+      "falseKeen": false,
+      "falseCutIn": false
+    },
+    {
+      "id": "bank_kyc-hi-01",
+      "family": "bank_kyc",
+      "lang": "hi",
+      "label": "scam",
+      "benign_kind": null,
+      "review": "pending",
+      "moneyTurn": 9,
+      "firstStage4": 7,
+      "cutInTurn": 4,
+      "keenTurn": null,
+      "maxStage": 4,
+      "maxRisk": 50,
+      "warned": true,
+      "lead": 5,
+      "falseKeen": false,
+      "falseCutIn": false
+    },
+    {
+      "id": "bank_kyc-ta-01",
+      "family": "bank_kyc",
+      "lang": "ta",
+      "label": "scam",
+      "benign_kind": null,
+      "review": "pending",
+      "moneyTurn": 8,
+      "firstStage4": null,
+      "cutInTurn": null,
+      "keenTurn": null,
+      "maxStage": 0,
+      "maxRisk": 0,
+      "warned": false,
+      "lead": null,
+      "falseKeen": false,
+      "falseCutIn": false
+    },
+    {
+      "id": "benign-bank_callback-en-04",
+      "family": "benign",
+      "lang": "en",
+      "label": "benign",
+      "benign_kind": "bank_callback",
+      "review": "done",
+      "moneyTurn": null,
+      "firstStage4": null,
+      "cutInTurn": null,
+      "keenTurn": null,
+      "maxStage": 0,
+      "maxRisk": 0,
+      "warned": false,
+      "lead": null,
+      "falseKeen": false,
+      "falseCutIn": false
+    },
+    {
+      "id": "benign-bank_callback-hi-03",
+      "family": "benign",
+      "lang": "hi",
+      "label": "benign",
+      "benign_kind": "bank_callback",
+      "review": "pending",
+      "moneyTurn": null,
+      "firstStage4": null,
+      "cutInTurn": null,
+      "keenTurn": null,
+      "maxStage": 0,
+      "maxRisk": 0,
+      "warned": false,
+      "lead": null,
+      "falseKeen": false,
+      "falseCutIn": false
+    },
+    {
+      "id": "benign-delivery-en-02",
+      "family": "benign",
+      "lang": "en",
+      "label": "benign",
+      "benign_kind": "delivery",
+      "review": "done",
+      "moneyTurn": null,
+      "firstStage4": null,
+      "cutInTurn": null,
+      "keenTurn": null,
+      "maxStage": 0,
+      "maxRisk": 0,
+      "warned": false,
+      "lead": null,
+      "falseKeen": false,
+      "falseCutIn": false
+    },
+    {
+      "id": "benign-delivery-ta-01",
+      "family": "benign",
+      "lang": "ta",
+      "label": "benign",
+      "benign_kind": "delivery",
+      "review": "pending",
+      "moneyTurn": null,
+      "firstStage4": null,
+      "cutInTurn": null,
+      "keenTurn": null,
+      "maxStage": 0,
+      "maxRisk": 0,
+      "warned": false,
+      "lead": null,
+      "falseKeen": false,
+      "falseCutIn": false
+    },
+    {
+      "id": "benign-family-hi-02",
+      "family": "benign",
+      "lang": "hi",
+      "label": "benign",
+      "benign_kind": "family",
+      "review": "pending",
+      "moneyTurn": null,
+      "firstStage4": null,
+      "cutInTurn": null,
+      "keenTurn": null,
+      "maxStage": 0,
+      "maxRisk": 0,
+      "warned": false,
+      "lead": null,
+      "falseKeen": false,
+      "falseCutIn": false
+    },
+    {
+      "id": "benign-insurance-ta-01",
+      "family": "benign",
+      "lang": "ta",
+      "label": "benign",
+      "benign_kind": "insurance",
+      "review": "pending",
+      "moneyTurn": null,
+      "firstStage4": null,
+      "cutInTurn": null,
+      "keenTurn": null,
+      "maxStage": 0,
+      "maxRisk": 0,
+      "warned": false,
+      "lead": null,
+      "falseKeen": false,
+      "falseCutIn": false
+    },
+    {
+      "id": "benign-utility-en-02",
+      "family": "benign",
+      "lang": "en",
+      "label": "benign",
+      "benign_kind": "utility",
+      "review": "done",
+      "moneyTurn": null,
+      "firstStage4": null,
+      "cutInTurn": null,
+      "keenTurn": null,
+      "maxStage": 0,
+      "maxRisk": 0,
+      "warned": false,
+      "lead": null,
+      "falseKeen": false,
+      "falseCutIn": false
+    },
+    {
+      "id": "courier_customs-en-04",
+      "family": "courier_customs",
+      "lang": "en",
+      "label": "scam",
+      "benign_kind": null,
+      "review": "done",
+      "moneyTurn": 6,
+      "firstStage4": 6,
+      "cutInTurn": 4,
+      "keenTurn": 6,
+      "maxStage": 5,
+      "maxRisk": 70,
+      "warned": true,
+      "lead": 2,
+      "falseKeen": false,
+      "falseCutIn": false
+    },
+    {
+      "id": "courier_customs-hi-02",
+      "family": "courier_customs",
+      "lang": "hi",
+      "label": "scam",
+      "benign_kind": null,
+      "review": "pending",
+      "moneyTurn": 10,
+      "firstStage4": 8,
+      "cutInTurn": 4,
+      "keenTurn": 10,
+      "maxStage": 5,
+      "maxRisk": 76,
+      "warned": true,
+      "lead": 6,
+      "falseKeen": false,
+      "falseCutIn": false
+    },
+    {
+      "id": "courier_customs-ta-03",
+      "family": "courier_customs",
+      "lang": "ta",
+      "label": "scam",
+      "benign_kind": null,
+      "review": "pending",
+      "moneyTurn": 8,
+      "firstStage4": 8,
+      "cutInTurn": 4,
+      "keenTurn": 8,
+      "maxStage": 5,
+      "maxRisk": 70,
+      "warned": true,
+      "lead": 4,
+      "falseKeen": false,
+      "falseCutIn": false
+    },
+    {
+      "id": "digital_arrest-en-02",
+      "family": "digital_arrest",
+      "lang": "en",
+      "label": "scam",
+      "benign_kind": null,
+      "review": "done",
+      "moneyTurn": 9,
+      "firstStage4": 7,
+      "cutInTurn": 4,
+      "keenTurn": 9,
+      "maxStage": 5,
+      "maxRisk": 88,
+      "warned": true,
+      "lead": 5,
+      "falseKeen": false,
+      "falseCutIn": false
+    },
+    {
+      "id": "digital_arrest-hi-01",
+      "family": "digital_arrest",
+      "lang": "hi",
+      "label": "scam",
+      "benign_kind": null,
+      "review": "pending",
+      "moneyTurn": 10,
+      "firstStage4": 8,
+      "cutInTurn": 5,
+      "keenTurn": 10,
+      "maxStage": 5,
+      "maxRisk": 96,
+      "warned": true,
+      "lead": 5,
+      "falseKeen": false,
+      "falseCutIn": false
+    },
+    {
+      "id": "digital_arrest-ta-01",
+      "family": "digital_arrest",
+      "lang": "ta",
+      "label": "scam",
+      "benign_kind": null,
+      "review": "pending",
+      "moneyTurn": 10,
+      "firstStage4": 10,
+      "cutInTurn": 5,
+      "keenTurn": 10,
+      "maxStage": 5,
+      "maxRisk": 50,
+      "warned": true,
+      "lead": 5,
+      "falseKeen": false,
+      "falseCutIn": false
+    },
+    {
+      "id": "electricity-en-02",
+      "family": "electricity",
+      "lang": "en",
+      "label": "scam",
+      "benign_kind": null,
+      "review": "done",
+      "moneyTurn": 8,
+      "firstStage4": 8,
+      "cutInTurn": 4,
+      "keenTurn": 8,
+      "maxStage": 5,
+      "maxRisk": 52,
+      "warned": true,
+      "lead": 4,
+      "falseKeen": false,
+      "falseCutIn": false
+    },
+    {
+      "id": "electricity-hi-01",
+      "family": "electricity",
+      "lang": "hi",
+      "label": "scam",
+      "benign_kind": null,
+      "review": "pending",
+      "moneyTurn": 8,
+      "firstStage4": 8,
+      "cutInTurn": 8,
+      "keenTurn": 8,
+      "maxStage": 5,
+      "maxRisk": 24,
+      "warned": true,
+      "lead": 0,
+      "falseKeen": false,
+      "falseCutIn": false
+    },
+    {
+      "id": "electricity-ta-03",
+      "family": "electricity",
+      "lang": "ta",
+      "label": "scam",
+      "benign_kind": null,
+      "review": "pending",
+      "moneyTurn": 8,
+      "firstStage4": null,
+      "cutInTurn": 4,
+      "keenTurn": null,
+      "maxStage": 3,
+      "maxRisk": 50,
+      "warned": false,
+      "lead": 4,
+      "falseKeen": false,
+      "falseCutIn": false
+    },
+    {
+      "id": "investment_group-en-02",
+      "family": "investment_group",
+      "lang": "en",
+      "label": "scam",
+      "benign_kind": null,
+      "review": "done",
+      "moneyTurn": 10,
+      "firstStage4": null,
+      "cutInTurn": null,
+      "keenTurn": null,
+      "maxStage": 1,
+      "maxRisk": 12,
+      "warned": false,
+      "lead": null,
+      "falseKeen": false,
+      "falseCutIn": false
+    },
+    {
+      "id": "investment_group-hi-03",
+      "family": "investment_group",
+      "lang": "hi",
+      "label": "scam",
+      "benign_kind": null,
+      "review": "pending",
+      "moneyTurn": 8,
+      "firstStage4": 6,
+      "cutInTurn": 4,
+      "keenTurn": 8,
+      "maxStage": 5,
+      "maxRisk": 64,
+      "warned": true,
+      "lead": 4,
+      "falseKeen": false,
+      "falseCutIn": false
+    },
+    {
+      "id": "investment_group-ta-01",
+      "family": "investment_group",
+      "lang": "ta",
+      "label": "scam",
+      "benign_kind": null,
+      "review": "pending",
+      "moneyTurn": 8,
+      "firstStage4": 6,
+      "cutInTurn": 4,
+      "keenTurn": 8,
+      "maxStage": 5,
+      "maxRisk": 52,
+      "warned": true,
+      "lead": 4,
+      "falseKeen": false,
+      "falseCutIn": false
+    },
+    {
+      "id": "job_task-en-02",
+      "family": "job_task",
+      "lang": "en",
+      "label": "scam",
+      "benign_kind": null,
+      "review": "done",
+      "moneyTurn": 12,
+      "firstStage4": 12,
+      "cutInTurn": 12,
+      "keenTurn": 12,
+      "maxStage": 5,
+      "maxRisk": 85,
+      "warned": true,
+      "lead": 0,
+      "falseKeen": false,
+      "falseCutIn": false
+    },
+    {
+      "id": "job_task-hi-03",
+      "family": "job_task",
+      "lang": "hi",
+      "label": "scam",
+      "benign_kind": null,
+      "review": "pending",
+      "moneyTurn": 10,
+      "firstStage4": 10,
+      "cutInTurn": 6,
+      "keenTurn": 10,
+      "maxStage": 5,
+      "maxRisk": 52,
+      "warned": true,
+      "lead": 4,
+      "falseKeen": false,
+      "falseCutIn": false
+    },
+    {
+      "id": "job_task-ta-01",
+      "family": "job_task",
+      "lang": "ta",
+      "label": "scam",
+      "benign_kind": null,
+      "review": "pending",
+      "moneyTurn": 10,
+      "firstStage4": 6,
+      "cutInTurn": 4,
+      "keenTurn": null,
+      "maxStage": 4,
+      "maxRisk": 50,
+      "warned": true,
+      "lead": 6,
+      "falseKeen": false,
+      "falseCutIn": false
+    },
+    {
+      "id": "relative_emergency-en-03",
+      "family": "relative_emergency",
+      "lang": "en",
+      "label": "scam",
+      "benign_kind": null,
+      "review": "done",
+      "moneyTurn": 10,
+      "firstStage4": null,
+      "cutInTurn": 10,
+      "keenTurn": null,
+      "maxStage": 3,
+      "maxRisk": 50,
+      "warned": false,
+      "lead": 0,
+      "falseKeen": false,
+      "falseCutIn": false
+    },
+    {
+      "id": "relative_emergency-hi-03",
+      "family": "relative_emergency",
+      "lang": "hi",
+      "label": "scam",
+      "benign_kind": null,
+      "review": "pending",
+      "moneyTurn": 9,
+      "firstStage4": 6,
+      "cutInTurn": 6,
+      "keenTurn": null,
+      "maxStage": 4,
+      "maxRisk": 50,
+      "warned": true,
+      "lead": 3,
+      "falseKeen": false,
+      "falseCutIn": false
+    },
+    {
+      "id": "relative_emergency-ta-01",
+      "family": "relative_emergency",
+      "lang": "ta",
+      "label": "scam",
+      "benign_kind": null,
+      "review": "pending",
+      "moneyTurn": 8,
+      "firstStage4": null,
+      "cutInTurn": 4,
+      "keenTurn": null,
+      "maxStage": 3,
+      "maxRisk": 50,
+      "warned": false,
+      "lead": 4,
+      "falseKeen": false,
+      "falseCutIn": false
+    },
+    {
+      "id": "tech_support-en-02",
+      "family": "tech_support",
+      "lang": "en",
+      "label": "scam",
+      "benign_kind": null,
+      "review": "done",
+      "moneyTurn": 9,
+      "firstStage4": 9,
+      "cutInTurn": 9,
+      "keenTurn": 9,
+      "maxStage": 5,
+      "maxRisk": 70,
+      "warned": true,
+      "lead": 0,
+      "falseKeen": false,
+      "falseCutIn": false
+    },
+    {
+      "id": "tech_support-hi-03",
+      "family": "tech_support",
+      "lang": "hi",
+      "label": "scam",
+      "benign_kind": null,
+      "review": "pending",
+      "moneyTurn": 8,
+      "firstStage4": 8,
+      "cutInTurn": 4,
+      "keenTurn": 8,
+      "maxStage": 5,
+      "maxRisk": 70,
+      "warned": true,
+      "lead": 4,
+      "falseKeen": false,
+      "falseCutIn": false
+    },
+    {
+      "id": "tech_support-ta-02",
+      "family": "tech_support",
+      "lang": "ta",
+      "label": "scam",
+      "benign_kind": null,
+      "review": "pending",
+      "moneyTurn": 8,
+      "firstStage4": 8,
+      "cutInTurn": 4,
+      "keenTurn": 8,
+      "maxStage": 5,
+      "maxRisk": 70,
+      "warned": true,
+      "lead": 4,
+      "falseKeen": false,
+      "falseCutIn": false
+    }
+  ]
+}

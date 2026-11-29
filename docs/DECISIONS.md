@@ -282,3 +282,43 @@ capped at 6,500 characters (about 1,900 tokens); a test fails if it grows. Shrin
 cheapest way to buy more Groq calls.
 Rejected: default effort (fewer calls, slower), and a prompt without examples (examples are
 required by the spec and are the main guard on output format).
+## D41. The lexicons come from train only, plus hand-written general phrases
+Eleven lexicon files hold 1,006 phrases. Of these, 592 occur verbatim in a train script;
+the other 414 are generalisations I wrote (variants of a train phrase, or the same idea in the other
+four language lists). Each file's `sources` lists the train scripts its phrases occur in, and
+`hand` where a phrase occurs in none. No dev or heldout line was read to write a phrase, and
+no phrase was added after a dev result. Only the first full dev run came after the lexicon was
+frozen (see the next entry).
+- Stage-5 types (credential, remote access, payment) are written narrowly ("read me the code",
+  "safe account"), because one hit raises the keen. Bare "otp" and "pin" are not phrases; the
+  earlier hand phrase `otp` was dropped for that reason.
+- "Never ask for OTP" style lines are `LEGIT_MARKER` phrases, so they cancel an overlapping
+  credential match in the same utterance.
+- A phrase that appears in several languages (for example "screen sharing app") is listed once,
+  because duplicates after normalisation are rejected.
+- Hindi, Tamil, Hinglish and Tanglish lists are model-drafted. Lexicon files gain an optional
+  `review` field (`{ hi: "pending", ... }`, per list) and those lists are marked `pending`.
+  The owner flips them to `done` after review; a test fails if a non-empty list is unmarked.
+Rejected: tuning phrases on dev failures, which would make dev numbers optimistic and leave no
+honest check before the held-out run.
+## D42. Weights tuning on dev changed nothing, because dev cannot tell the settings apart
+Dev baseline with the starting weights (docs/eval/dev.json, 31 scripts, 20 of them pending
+language review): scam recall 19 of 24 (79.2%; en 6/8, hi 8/8, ta 5/8), benign false-keen 0 of
+7, benign false cut-in 0 of 7, median warning lead 4 turns (22 warned scams). On train, which
+the lexicon was written from: recall 32/32, false keen 0/26, median lead 4 turns. Train numbers
+describe fit, not generalisation.
+I searched 180 weight settings on dev: base weight of the five stage 1 and 2 types
+{12, 15, 18, 20, 25}, `legitDiscount` {20, 30, 40}, `lexiconConfidence` {0.7, 0.8, 0.9} and an
+`authority_isolation` bonus {none, 10, 20, 30}. All 180 gave the same dev metrics. Reasons:
+stage is set by which types are present, not by weights, so recall cannot move; every dev
+benign script scores risk 0, so no setting can raise a false alarm that dev would see; and the
+cut-in comes from the isolation floor (50) before the weighted sum matters. With nothing to
+choose between, `weights.json` stays at the starting values, and the dev result before and after
+is identical. Choosing larger weights because dev cannot punish them would be over-fitting.
+Findings for the next round: the five dev misses are lexicon gaps (stage 4 or 5 never
+detected), not weight problems. The delivery scripts in train and dev (2 in dev) never ask for an
+OTP, so the delivery-OTP hard negatives of D15 are not exercised until the held-out run, where
+Keen will count them as measured. Dev has only 7 benign scripts, so a 0% false-keen there is a
+weak estimate.
+Rejected: raising the stage 1 and 2 weights so that two or three mild signals reach risk 50.
+It would lengthen the lead on paper, and dev gives no way to price the extra false cut-ins.

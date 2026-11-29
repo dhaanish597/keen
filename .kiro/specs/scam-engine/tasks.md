@@ -217,7 +217,7 @@ task 11.6 waits for it.
       per-script records)
     - Implement: `scripts/eval.mjs`, `docs/eval/heldout-runs.json` (`runs: []`)
     - _Requirements: 12.1, 12.3, 12.4_
-  - [ ] 13.3 Tune weights on dev
+  - [x] 13.3 Tune weights on dev
     - Run `node scripts/eval.mjs --split dev`; adjust `weights.json` and lexicons; commit each
       round with the dev numbers in the message and a line in `docs/DECISIONS.md`
     - _Requirements: 2.2, 12.1, 12.2_
