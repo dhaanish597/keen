@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { useAnnounceMessages } from "../../a11y/Announcer.tsx";
 import { useI18n } from "../../i18n/I18nProvider.tsx";
+import type { TFunction } from "../../i18n/t.ts";
 import { saveGuardian } from "../guardian-store.ts";
 import { codeFromHash, pairThisBrowser } from "./pair-client.ts";
 export type PairPageProps = Readonly<{
@@ -31,8 +33,10 @@ export function PairPage(props: PairPageProps) {
     (props.clearFragment ?? defaultClear)();
     setPhase({ kind: "done", nickname: result.guardian.nickname });
   }
-  const message = code === null ? t("pair.error.no_code") : phase.kind === "error" ? t(phase.key)
-    : phase.kind === "done" ? t("pair.done", { nickname: phase.nickname }) : phase.kind === "working" ? t("pair.working") : "";
+  const say = (tr: TFunction): string => (code === null ? tr("pair.error.no_code") : phase.kind === "error" ? tr(phase.key)
+    : phase.kind === "done" ? tr("pair.done", { nickname: phase.nickname }) : phase.kind === "working" ? tr("pair.working") : "");
+  const message = say(t);
+  useAnnounceMessages([message === "" ? null : { id: `pair:${code === null ? "no_code" : phase.kind}:${phase.kind === "error" ? phase.key : ""}`, say }]);
   const showActions = code !== null && phase.kind !== "done";
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-6 p-6">
@@ -48,7 +52,7 @@ export function PairPage(props: PairPageProps) {
           <p className="opacity-80">{t("pair.browser_hint")}</p>
         </>
       ) : null}
-      <p role="status" aria-live="polite" className="text-[22px]">{message}</p>
+      <p className="text-[22px]">{message}</p>
     </main>
   );
 }

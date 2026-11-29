@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { AppProviders } from "../AppProviders.tsx";
+import { Announcer } from "../a11y/Announcer.tsx";
 import { createSettingsStore, type SettingsStore } from "../settings/settings-store.ts";
 import { createMemoryPrivateStore } from "../private/store.ts";
 import { SetupFlow, type SetupFlowProps } from "./SetupFlow.tsx";
@@ -29,6 +30,7 @@ function setup(props: Partial<SetupFlowProps> & { fetchFn?: Fetch } = {}) {
   const fetchFn: Fetch = props.fetchFn ?? vi.fn<typeof fetch>(async () => new Response(JSON.stringify(GOOD)));
   render(
     <AppProviders store={store}>
+      <Announcer />
       <SetupFlow
         privateStore={{ store: createMemoryPrivateStore(), available: true }}
         recorderDeps={null}
@@ -155,7 +157,9 @@ describe("nickname step", () => {
     setup({ initialStep: "nickname", fetchFn });
     type("Amma");
     click("Next");
-    expect(screen.getByRole("status").textContent).toBe("Setting up…");
+    expect(screen.getByText("Setting up…", { ignore: "[data-announcer]" })).toBeTruthy();
+    expect(document.querySelector("[data-announcer]")?.textContent).toBe("Setting up…");
+    expect(screen.getAllByRole("status")).toHaveLength(1);
     fireEvent.submit(screen.getByRole("textbox").closest("form") as HTMLFormElement);
     expect(fetchFn).toHaveBeenCalledTimes(1);
     finish(new Response(JSON.stringify(GOOD)));

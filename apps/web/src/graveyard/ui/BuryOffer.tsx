@@ -2,6 +2,7 @@
 // over. The preview is the exact card `/graveyard` would draw, and the one line under it says what is
 // sent: that card, and no words from the call.
 import { FAMILY_OR_UNKNOWN, type FamilyGuess } from "@keen/engine";
+import { useAnnounceMessages } from "../../a11y/Announcer.tsx";
 import { useI18n } from "../../i18n/I18nProvider.tsx";
 import type { CallEnd } from "../../station/runtime.ts";
 import { familyKey } from "../keys.ts";
@@ -19,6 +20,8 @@ export function BuryOffer({ callEnd, source, fetchFn = liveFetch }: BuryOfferPro
   const { t } = useI18n();
   const bury = useBury({ callEnd, source, fetchFn, now: () => Date.now() });
   const { tombstone, status } = bury;
+  const key = status === "sent" ? "graveyard.bury.pending" : status === "failed" ? "graveyard.bury.failed" : status === "sending" ? "graveyard.bury.sending" : null;
+  useAnnounceMessages([key === null ? null : { id: `bury:${key}`, say: (tr) => tr(key) }]);
   if (tombstone === null) return null;
   return (
     <section aria-labelledby="bury-title" data-testid="bury-offer" className="flex flex-col gap-3 border-t-2 border-current pt-4">
@@ -36,9 +39,7 @@ export function BuryOffer({ callEnd, source, fetchFn = liveFetch }: BuryOfferPro
       <p>{t("graveyard.bury.preview")}</p>
       <Tombstone tombstone={tombstone} />
       <p>{t("graveyard.bury.only_this")}</p>
-      <p role="status" className="min-h-6">
-        {status === "sent" ? t("graveyard.bury.pending") : status === "failed" ? t("graveyard.bury.failed") : status === "sending" ? t("graveyard.bury.sending") : ""}
-      </p>
+      <p className="min-h-6">{key === null ? "" : t(key)}</p>
       {status === "sent" ? null : (
         <div className="flex flex-wrap gap-3">
           <button type="button" onClick={() => void bury.send()} aria-disabled={status === "sending" ? true : undefined} className={BUTTON} style={TARGET}>{t("graveyard.bury.send")}</button>

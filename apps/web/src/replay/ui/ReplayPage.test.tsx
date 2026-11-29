@@ -190,6 +190,6 @@ describe("Replay page: a run through the real station", () => {
     expect(post?.auth).toBe("Bearer tok-demo");
     expect(post?.body).toMatchObject({ source: "replay", lang: "en", maxStage: 5 });
     expect(Object.keys(post?.body as object).toSorted()).toEqual(["day", "explanation", "family", "lang", "maxStage", "source", "trail"]);
-    expect(screen.getByText("Sent for review.")).toBeTruthy();
+    expect(screen.getByText("Sent for review.", { ignore: "[data-announcer]" })).toBeTruthy();
   });
 });

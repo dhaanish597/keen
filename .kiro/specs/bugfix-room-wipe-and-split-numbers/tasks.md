@@ -30,7 +30,7 @@ Requirements: `bugfix.md` in this folder.
     (`apps/web/src/switchboard/**`)
 - [ ] 4. Related work from the same round (own specs, listed here so the round is traceable)
   - [ ] 4.1 Delete controls for the station and the séance, PRIVACY.md updated [redaction-privacy]
-  - [ ] 4.2 R6.1 leftovers: shared Announcer on the remaining screens, test leak fixed
+  - [x] 4.2 R6.1 leftovers: shared Announcer on the remaining screens, test leak fixed
     [calm-accessibility]
 - [ ] 5. Owner-only
   - [ ] 5.1 Hindi and Tamil strings for the new Settings screen: a fluent speaker reviews them

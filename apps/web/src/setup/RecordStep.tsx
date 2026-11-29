@@ -1,3 +1,4 @@
+import { useAnnounceMessages } from "../a11y/Announcer.tsx";
 import { useI18n } from "../i18n/I18nProvider.tsx";
 import type { BrowserRecorderDeps } from "../private/browser.ts";
 import type { OpenedStore } from "../private/store.ts";
@@ -23,7 +24,7 @@ function Controls({ flow, onNext }: Readonly<{ flow: RecordFlow; onNext: () => v
   if (flow.phase === "recording") {
     return (
       <>
-        <p role="status">{t("setup.record.recording")}</p>
+        <p>{t("setup.record.recording")}</p>
         {button("setup.record.stop", () => void flow.stop())}
       </>
     );
@@ -44,12 +45,17 @@ export function RecordStep(props: RecordStepProps) {
   const { t } = useI18n();
   const flow = useRecordFlow(props);
   const message = flow.blockedKey ? { key: flow.blockedKey, kind: "alert" as const } : flow.note;
+  const status = message?.kind === "status" ? message.key : null;
+  useAnnounceMessages([
+    flow.phase === "recording" ? { id: "record:recording", say: (tr) => tr("setup.record.recording") } : null,
+    status === null ? null : { id: `record:${status}`, say: (tr) => tr(status) },
+  ]);
   return (
     <StepFrame step="record" titleKey="setup.record.title" onSkip={props.onSkip}>
       <p>{t("setup.record.why")}</p>
       <p className="opacity-80">{t("setup.record.script_label")}</p>
       <p className="font-semibold">{t("setup.record.script")}</p>
-      {message ? <p role={message.kind === "alert" ? "alert" : "status"}>{t(message.key)}</p> : null}
+      {message ? <p {...(message.kind === "alert" ? { role: "alert" } : {})}>{t(message.key)}</p> : null}
       {flow.blockedKey ? null : <Controls flow={flow} onNext={props.onNext} />}
     </StepFrame>
   );

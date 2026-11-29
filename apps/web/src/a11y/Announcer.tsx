@@ -1,4 +1,4 @@
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { useI18n } from "../i18n/I18nProvider.tsx";
 import type { TFunction } from "../i18n/t.ts";
 import { announcementsFor, type AnnounceState } from "./announce.ts";
@@ -24,7 +24,9 @@ function push(messages: readonly Message[]): void {
 function reset(): void {
   if (clearTimer !== null) clearTimeout(clearTimer);
   clearTimer = null;
+  const had = current.length > 0;
   current = [];
+  if (had) emit(); // an Announcer that rendered the stale text redraws empty
 }
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);
@@ -34,7 +36,10 @@ function subscribe(listener: () => void): () => void {
 export function Announcer() {
   const { t } = useI18n();
   const messages = useSyncExternalStore(subscribe, () => current, () => []);
-  useEffect(() => reset, []);
+  // Reset on mount as well as on unmount: a screen that pushed while no Announcer was mounted (a
+  // test, or a route change) must not leave its message for the next one. Layout effects run before
+  // the passive effects where screens push, so a push in the same commit is kept.
+  useLayoutEffect(() => { reset(); return reset; }, []);
   return (
     <div data-announcer="" role="status" aria-live="polite" aria-atomic="true" className="sr-only">
       {messages.map((message) => message.say(t)).join(" ")}

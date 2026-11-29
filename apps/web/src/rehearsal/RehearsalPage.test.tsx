@@ -1,6 +1,7 @@
 import type { FamilyGuess } from "@keen/engine";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { Announcer } from "../a11y/Announcer.tsx";
 import { I18nProvider } from "../i18n/I18nProvider.tsx";
 import { DEFAULT_BUNDLE } from "../i18n/bundle.ts";
 import { GhostFileSchema } from "./ghosts.ts";
@@ -28,7 +29,8 @@ const graveyard = (families: FamilyGuess[]) => ({
 const okFetch = (families: FamilyGuess[] = []) => vi.fn(async (_url: string, _init?: RequestInit) => new Response(JSON.stringify(graveyard(families)), { status: 200 }));
 const asFetch = (fn: unknown) => fn as typeof fetch;
 const en = DEFAULT_BUNDLE.en;
-const pageFor = (fn: unknown, file = FILE) => <RehearsalPage fetchFn={asFetch(fn)} file={file} />;
+const pageFor = (fn: unknown, file = FILE) => <><Announcer /><RehearsalPage fetchFn={asFetch(fn)} file={file} /></>;
+const announced = (): string => document.querySelector("[data-announcer]")?.textContent ?? "";
 const start = async () => fireEvent.click(await screen.findByRole("button", { name: en["rehearsal.start"] as string }));
 const cardNames = () => within(screen.getByRole("group")).getAllByRole("button").map((b) => b.textContent);
 
@@ -89,7 +91,9 @@ describe("Rehearsal-lite (replay-graveyard 11)", () => {
     render(pageFor(okFetch()));
     await start();
     fireEvent.click(screen.getByRole("button", { name: "Okay, tell me what you need." }));
-    expect(screen.getByRole("status").textContent).toBe(en["rehearsal.feedback.risky"]);
+    expect(screen.getByText(en["rehearsal.feedback.risky"] as string, { ignore: "[data-announcer]" })).toBeTruthy();
+    expect(announced(), "said once by the shared Announcer").toBe(en["rehearsal.feedback.risky"]);
+    expect(screen.getAllByRole("status")).toHaveLength(1);
     for (const key of ["rehearsal.feedback.rite", "rehearsal.feedback.risky", "rehearsal.feedback.hang_up", "rehearsal.band.steady", "rehearsal.band.learning", "rehearsal.band.practice"]) {
       expect(en[key], key).not.toMatch(/wrong|fail|stupid|foolish|should have|your fault|mistake|bad/i);
     }

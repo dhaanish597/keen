@@ -3,6 +3,7 @@
 // buried scripts, used to pick the family people meet most; offline it uses the default ghost.
 import type { FamilyGuess } from "@keen/engine";
 import { useEffect, useMemo, useState } from "react";
+import { useAnnounceMessages } from "../a11y/Announcer.tsx";
 import { useI18n } from "../i18n/I18nProvider.tsx";
 import { fetchGraveyard } from "../graveyard/client.ts";
 import { HelpFooter } from "../station/ui/HelpFooter.tsx";
@@ -71,6 +72,8 @@ function Result({ session, onAgain }: Readonly<{ session: Session; onAgain: () =
 function Call({ choice, ghost }: Readonly<{ choice: GhostChoice; ghost: Ghost }>) {
   const { t } = useI18n();
   const [session, setSession] = useState<Session | null>(null);
+  const last = session?.last ?? null;
+  useAnnounceMessages([last === null ? null : { id: `rehearsal:feedback:${last}`, say: (tr) => tr(`rehearsal.feedback.${last}`) }]);
   if (session === null) {
     return (
       <>
@@ -91,7 +94,7 @@ function Call({ choice, ghost }: Readonly<{ choice: GhostChoice; ghost: Ghost }>
           </p>
         ))}
       </div>
-      {session.last === null ? null : <p role="status" className="border-l-4 border-brass pl-3 text-lg">{t(`rehearsal.feedback.${session.last}`)}</p>}
+      {session.last === null ? null : <p className="border-l-4 border-brass pl-3 text-lg">{t(`rehearsal.feedback.${session.last}`)}</p>}
       {session.phase === "deciding" ? <Cards session={session} onChoose={(kind) => setSession(choose(ghost, session, kind))} /> : <Result session={session} onAgain={() => setSession(start(ghost))} />}
     </>
   );
@@ -100,6 +103,7 @@ function Call({ choice, ghost }: Readonly<{ choice: GhostChoice; ghost: Ghost }>
 export default function RehearsalPage({ fetchFn = liveFetch, file = GHOSTS }: Props) {
   const { t, lang } = useI18n();
   const buried = useBuriedFamilies(fetchFn);
+  useAnnounceMessages([buried === null ? { id: "rehearsal:loading", say: (tr) => tr("rehearsal.loading") } : null]);
   const choice = useMemo(() => (buried === null ? null : chooseGhost({ lang, buried, file })), [buried, lang, file]);
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col gap-5 p-4 pb-10 text-bone">
@@ -108,7 +112,7 @@ export default function RehearsalPage({ fetchFn = liveFetch, file = GHOSTS }: Pr
         <p className="w-fit border-2 border-brass px-3 py-1 text-lg font-bold text-brass">{t("rehearsal.label")}</p>
         <p className="text-lg text-cloak">{t("rehearsal.intro")}</p>
       </header>
-      {buried === null ? <p role="status" className="text-lg text-cloak">{t("rehearsal.loading")}</p> : null}
+      {buried === null ? <p className="text-lg text-cloak">{t("rehearsal.loading")}</p> : null}
       {buried !== null && choice === null ? <p className="text-lg">{t("rehearsal.unavailable")}</p> : null}
       {choice === null ? null : <Call key={choice.ghost.id} choice={choice} ghost={choice.ghost} />}
     </main>

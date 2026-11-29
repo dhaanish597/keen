@@ -1,6 +1,7 @@
 import type { GraveyardPage as Page } from "@keen/engine";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { Announcer } from "../../a11y/Announcer.tsx";
 import { I18nProvider } from "../../i18n/I18nProvider.tsx";
 import GraveyardPage from "./GraveyardPage.tsx";
 
@@ -22,11 +23,12 @@ const fetchOf = (...handlers: Handler[]) => {
 describe("/graveyard (replay-graveyard 10.2, 10.3)", () => {
   it("shows a status while loading, then one card per tombstone, in the order the server gave", async () => {
     const { fetchFn } = fetchOf(() => reply(page([row(2, { family: "tech_support" }), row(1)])));
-    render(<GraveyardPage fetchFn={fetchFn} />);
-    expect(screen.getByRole("status").textContent).toBe("Loading…");
+    render(<><Announcer /><GraveyardPage fetchFn={fetchFn} /></>);
+    expect(screen.getByText("Loading…", { ignore: "[data-announcer]" })).toBeTruthy();
     const cards = await screen.findAllByRole("article");
     expect(cards.map((c) => within(c).getByRole("heading", { level: 2 }).textContent)).toEqual(["Tech support", "Bank KYC"]);
-    expect(screen.queryByRole("status")).toBeNull();
+    expect(screen.queryByText("Loading…")).toBeNull();
+    expect(screen.getAllByRole("status")).toHaveLength(1); // the Announcer only
   });
   it("has a page title as the one h1 and the intro line, in a main landmark", async () => {
     const { fetchFn } = fetchOf(() => reply(page([row(1)])));

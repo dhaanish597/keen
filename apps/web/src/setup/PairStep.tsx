@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { GuardianSummary } from "@keen/engine/switchboard";
+import { useAnnounceMessages } from "../a11y/Announcer.tsx";
 import { useI18n } from "../i18n/I18nProvider.tsx";
 import { QrCode } from "./QrCode.tsx";
 import { StepFrame } from "./StepFrame.tsx";
@@ -72,7 +73,7 @@ function CodePanel(props: Readonly<{ url: string; telegramUrl: string; onShare: 
       <QrCode text={props.url} />
       <p>{t("setup.pair.expires")}</p>
       <button type="button" onClick={props.onShare} className="station-button">{t("setup.pair.share")}</button>
-      <p role="status">{props.copied ? t("setup.pair.copied") : ""}</p>
+      <p>{props.copied ? t("setup.pair.copied") : ""}</p>
       <a href={props.telegramUrl} target="_blank" rel="noopener noreferrer" className="station-button inline-flex items-center justify-center">
         {t("setup.pair.telegram")}
       </a>
@@ -87,6 +88,12 @@ export function PairStep(props: PairStepProps) {
   const { state, newCode, unpair } = usePairing(fetchFn, station, now);
   const [copied, setCopied] = useState(false);
   const pairing = state.pairing;
+  const loading = station !== null && state.phase === "loading" && pairing === null;
+  useAnnounceMessages([
+    loading ? { id: "pair:loading", say: (tr) => tr("setup.pair.loading") } : null,
+    state.expired ? { id: "pair:expired", say: (tr) => tr("setup.pair.expired") } : null,
+    copied ? { id: "pair:copied", say: (tr) => tr("setup.pair.copied") } : null,
+  ]);
   const onShare = (): void => {
     if (pairing === null) return;
     const data = { title: t("setup.pair.share_title"), url: pairing.pairUrl };
@@ -97,12 +104,12 @@ export function PairStep(props: PairStepProps) {
     <StepFrame step="pair" titleKey="setup.pair.title" onSkip={props.onSkip}>
       <p>{t("setup.pair.intro")}</p>
       {station === null ? <p>{t("setup.pair.needs_station")}</p> : null}
-      {station !== null && state.phase === "loading" && pairing === null ? <p role="status">{t("setup.pair.loading")}</p> : null}
+      {loading ? <p>{t("setup.pair.loading")}</p> : null}
       {state.phase === "failed" && station !== null ? <p role="alert">{t("setup.pair.failed")}</p> : null}
       {pairing !== null && !state.expired ? (
         <CodePanel url={pairing.pairUrl} telegramUrl={pairing.telegramUrl} onShare={onShare} copied={copied} />
       ) : null}
-      {state.expired ? <p role="status">{t("setup.pair.expired")}</p> : null}
+      {state.expired ? <p>{t("setup.pair.expired")}</p> : null}
       {station !== null && (state.expired || state.phase === "failed") ? (
         <button type="button" onClick={newCode} className="station-button">{t("setup.pair.new_code")}</button>
       ) : null}

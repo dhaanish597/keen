@@ -1,6 +1,7 @@
 import { useId, useRef, useState, type FormEvent } from "react";
 import type { Lang } from "@keen/engine";
 import { NICKNAME_MAX } from "@keen/engine/switchboard";
+import { useAnnounceMessages } from "../a11y/Announcer.tsx";
 import { useI18n } from "../i18n/I18nProvider.tsx";
 import { StepFrame } from "./StepFrame.tsx";
 import { checkNickname } from "./nickname-input.ts";
@@ -61,6 +62,7 @@ export function NicknameStep(props: NicknameStepProps) {
   const [value, setValue] = useState("");
   const { phase, errorKey, submit } = useRegister(value, props);
   const inputId = useId();
+  useAnnounceMessages([phase === "working" ? { id: "nickname:working", say: (tr) => tr("setup.station.working") } : null]);
   return (
     <StepFrame step="nickname" titleKey="setup.nickname.title" onSkip={props.onSkip}>
       <form onSubmit={(event) => void submit(event)} className="flex flex-col gap-3" noValidate>
@@ -77,7 +79,7 @@ export function NicknameStep(props: NicknameStepProps) {
           className="station-input"
         />
         {errorKey ? <p id={`${inputId}-error`} role="alert">{t(errorKey, { max: NICKNAME_MAX })}</p> : null}
-        <p role="status">{phase === "working" ? t("setup.station.working") : ""}</p>
+        <p>{phase === "working" ? t("setup.station.working") : ""}</p>
         {phase === "failed" ? (
           <FailedPanel onRetry={() => void submit()} onContinue={props.onSkip} />
         ) : (

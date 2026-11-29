@@ -93,3 +93,24 @@ describe("useAnnounceMessages (one call per screen)", () => {
     expect(document.querySelectorAll('[aria-live], [role="status"]')).toHaveLength(1);
   });
 });
+describe("Announcer state does not leak between tests (L5)", () => {
+  it("a screen that pushes with no Announcer mounted leaves a stale message behind", () => {
+    const view = render(<AppProviders store={createSettingsStore(window.localStorage)}><Messages messages={[stageMessage(1)]} /></AppProviders>);
+    view.rerender(<AppProviders store={createSettingsStore(window.localStorage)}><Messages messages={[stageMessage(2)]} /></AppProviders>);
+    expect(document.querySelector("[data-announcer]")).toBeNull();
+  });
+  it("the next Announcer to mount starts empty, even though the previous test pushed and never unmounted one", () => {
+    render(withMessages([stageMessage(1)]));
+    expect(region().textContent).toBe("");
+  });
+  it("mounting an Announcer drops a pending clear timer from before, so it cannot blank a later message", () => {
+    const view = render(withMessages([stageMessage(1)]));
+    view.rerender(withMessages([stageMessage(2)]));
+    expect(region().textContent).not.toBe("");
+    cleanup();
+    const again = render(withMessages([stageMessage(1)]));
+    again.rerender(withMessages([stageMessage(3)]));
+    act(() => { vi.advanceTimersByTime(999); });
+    expect(region().textContent).toBe("Step 3 of 5: Told to keep it secret");
+  });
+});

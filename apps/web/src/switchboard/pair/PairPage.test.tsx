@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { Announcer } from "../../a11y/Announcer.tsx";
 import { I18nProvider } from "../../i18n/I18nProvider.tsx";
 import { guardianKeyName, loadGuardian } from "../guardian-store.ts";
 import { PairPage } from "./PairPage.tsx";
@@ -20,12 +21,16 @@ function setup(hash: string, fetchFn: Fetch = vi.fn<typeof fetch>(async () => ne
   const clearFragment = vi.fn();
   render(
     <I18nProvider lang={lang}>
+      <Announcer />
       <PairPage hash={hash} fetchFn={fetchFn} storage={storage} openExternal={openExternal} clearFragment={clearFragment} />
     </I18nProvider>,
   );
   return { storage, openExternal, clearFragment, fetchFn };
 }
 afterEach(cleanup);
+const IGNORE = { ignore: "[data-announcer]" } as const;
+const message = (text: string | RegExp): HTMLElement => screen.getByText(text, IGNORE);
+const announced = (): string => document.querySelector("[data-announcer]")?.textContent ?? "";
 describe("PairPage (R5.1, R5.2)", () => {
   it("reads the code from the fragment and offers two actions, sending nothing yet", () => {
     const { fetchFn, openExternal } = setup(`#c=${CODE}`);
@@ -45,7 +50,8 @@ describe("PairPage (R5.1, R5.2)", () => {
   it("pairs this browser: posts code and language, stores the key, clears the fragment, names the station", async () => {
     const { fetchFn, storage, clearFragment } = setup(`#c=${CODE}`, undefined, "hi");
     fireEvent.click(screen.getByRole("button", { name: "इस ब्राउज़र का इस्तेमाल करें" }));
-    await waitFor(() => expect(screen.getByRole("status").textContent).toContain("Amma"));
+    await waitFor(() => expect(message(/Amma/).textContent).toContain("Amma"));
+    await waitFor(() => expect(announced()).toContain("Amma"));
     const [url, init] = (fetchFn as unknown as { mock: { calls: [string, RequestInit][] } }).mock.calls[0] as [string, RequestInit];
     expect(url).toBe("/api/pair");
     expect(init.method).toBe("POST");
@@ -58,7 +64,8 @@ describe("PairPage (R5.1, R5.2)", () => {
     "shows a calm message for HTTP %i and stores nothing", async (status, text) => {
       const { storage, clearFragment } = setup(`#c=${CODE}`, vi.fn<typeof fetch>(async () => new Response(JSON.stringify({ ok: false, error: "x" }), { status })));
       fireEvent.click(screen.getByRole("button", { name: "Use this browser" }));
-      await waitFor(() => expect(screen.getByRole("status").textContent).toContain(text));
+      await waitFor(() => expect(message(new RegExp(text)).textContent).toContain(text));
+      await waitFor(() => expect(announced()).toContain(text));
       expect(storage.length).toBe(0);
       expect(clearFragment).not.toHaveBeenCalled();
     });
@@ -66,20 +73,20 @@ describe("PairPage (R5.1, R5.2)", () => {
     const fetchFn = vi.fn<typeof fetch>().mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce(new Response(JSON.stringify(GOOD)));
     setup(`#c=${CODE}`, fetchFn);
     fireEvent.click(screen.getByRole("button", { name: "Use this browser" }));
-    await waitFor(() => expect(screen.getByRole("status").textContent).toContain("could not be reached"));
+    await waitFor(() => expect(message(/could not be reached/)).toBeTruthy());
     fireEvent.click(screen.getByRole("button", { name: "Use this browser" }));
-    await waitFor(() => expect(screen.getByRole("status").textContent).toContain("Amma"));
+    await waitFor(() => expect(message(/Amma/)).toBeTruthy());
   });
   it("shows a calm message and no actions when the link has no usable code", () => {
     for (const hash of ["", "#", "#c=", "#c=has space", "#x=1", `#c=${"a".repeat(65)}`]) {
       cleanup();
       const { fetchFn } = setup(hash);
       expect(screen.queryByRole("button")).toBeNull();
-      expect(screen.getByRole("status").textContent).toContain("no pairing code");
+      expect(message(/no pairing code/)).toBeTruthy();
       expect(fetchFn).not.toHaveBeenCalled();
     }
   });
-  it("is built for assistive technology: one h1 that takes focus, labelled buttons at least 56 px high, a polite status region", () => {
+  it("is built for assistive technology: one h1 that takes focus, labelled buttons at least 56 px high, one polite live region (the Announcer)", () => {
     setup(`#c=${CODE}`);
     const heading = screen.getByRole("heading", { level: 1 });
     expect(document.activeElement).toBe(heading);
@@ -89,7 +96,8 @@ describe("PairPage (R5.1, R5.2)", () => {
       expect((button as HTMLElement).style.minHeight).toBe("56px");
       expect(button.textContent?.trim().length).toBeGreaterThan(0);
     }
-    expect(screen.getByRole("status").getAttribute("aria-live")).toBe("polite");
+    expect(screen.getAllByRole("status")).toHaveLength(1);
+    expect(screen.getByRole("status").hasAttribute("data-announcer")).toBe(true);
     expect(screen.getByRole("main")).toBeTruthy();
   });
 });
