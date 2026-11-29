@@ -1,7 +1,8 @@
 // calm-accessibility 2.1 · R8.3 (WCAG 3.1.2): English shown on a Hindi or Tamil screen is marked lang="en",
 // including strings drawn with a plain t().
-import { cleanup, render, screen, act } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { cleanup, fireEvent, render, screen, act } from "@testing-library/react";
+import { useState } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider, useI18n } from "../i18n/I18nProvider.tsx";
 import type { Bundle } from "../i18n/t.ts";
 import { clearFallbacks, markFallbackLang, useFallbackLangMarks } from "./fallback-lang.ts";
@@ -76,5 +77,34 @@ describe("fallback English marks", () => {
     root.appendChild(other);
     markFallbackLang(root, new Set(["Digital arrest"]));
     expect(other.getAttribute("lang")).toBeNull();
+  });
+});
+function Loads() {
+  const { t } = useI18n();
+  const [loaded, setLoaded] = useState(false);
+  useFallbackLangMarks();
+  return (
+    <main>
+      <h1>{t("a")}</h1>
+      <button type="button" onClick={() => setLoaded(true)}>load</button>
+      {loaded ? <p data-testid="late">{t("b", { name: "Asha" })}</p> : null}
+    </main>
+  );
+}
+// The e2e "graveyard: <html lang> follows en, hi and ta" failed once in ta with `p lang="ta": "No scripts have
+// been added yet…"`: the list arrived after the heading, and the mark was applied one timer later, so a
+// reader (or a test) that looked in between saw English without lang="en". The mark must be there before
+// anything else can run after the commit that drew the text (R8.3).
+describe("fallback English marks are applied with the commit, not a timer later", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+  it("marks the first screen before any timer runs", () => {
+    render(<I18nProvider lang="ta" bundle={bundle} pending={pending} showPending={false}><Loads /></I18nProvider>);
+    expect(screen.getByRole("heading").getAttribute("lang")).toBe("en");
+  });
+  it("marks text that arrives later in the same task as the update, before any timer runs", async () => {
+    render(<I18nProvider lang="ta" bundle={bundle} pending={pending} showPending={false}><Loads /></I18nProvider>);
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "load" })); });
+    expect(screen.getByTestId("late").getAttribute("lang")).toBe("en");
   });
 });

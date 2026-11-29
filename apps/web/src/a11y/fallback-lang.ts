@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 import { useI18n } from "../i18n/I18nProvider.tsx";
 import { clearFallbacks, fallbackTexts } from "../i18n/fallbacks.ts";
 // WCAG 3.1.2: English text on a screen whose language is Hindi or Tamil needs lang="en", or a screen
@@ -30,21 +30,22 @@ export function markFallbackLang(root: ParentNode, texts: ReadonlySet<string> = 
     el.setAttribute(MARK, "");
   }
 }
-/** Keeps the marks current while a Hindi or Tamil screen changes. English screens need none. */
+/**
+ * Keeps the marks current while a Hindi or Tamil screen changes. The first pass runs in a layout effect
+ * and every later one in the observer's callback (a microtask), so the marks are on the page before the
+ * next task and before the next paint. A timer here left a gap in which text that had just arrived (a
+ * list that loaded after the heading) was English without lang="en".
+ */
 export function useFallbackLangMarks(): void {
   const { lang } = useI18n();
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = document.getElementById("root") ?? document.body;
     if (lang === "en") return;
-    let timer: ReturnType<typeof setTimeout> | null = null;
-    const run = (): void => { timer = null; markFallbackLang(root); };
-    const schedule = (): void => { if (timer === null) timer = setTimeout(run, 0); };
-    const observer = new MutationObserver(schedule);
+    const run = (): void => markFallbackLang(root);
+    // Only text and structure are watched, so setting `lang` on an element does not call this again.
+    const observer = new MutationObserver(run);
     observer.observe(root, { childList: true, subtree: true, characterData: true });
-    schedule();
-    return () => {
-      observer.disconnect();
-      if (timer !== null) clearTimeout(timer);
-    };
+    run();
+    return () => observer.disconnect();
   }, [lang]);
 }

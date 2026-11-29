@@ -268,3 +268,25 @@ fast-check printed when a mutant was run; the committed code passes every proper
 - P20: leaving `hang_up` out of the denominator failed with
   `[[{"kind":"rite","stage":1},{"kind":"hang_up","stage":1}],{"rite":1,"hang_up":1,"risky":0}]`.
 Not run: P42 (Replay timeline) is not built yet, so it has no check here.
+## 2026-11-29 calm-accessibility R8.3 fallback-language marks (real bug, found by a flaky e2e run)
+Not a property failure. `a11y.spec.ts` "graveyard: <html lang> follows en, hi and ta" failed once with English text in `ta`
+that was not marked `lang="en"`. It passed 40 of 40 repeats on an idle machine (`--repeat-each=20`, both projects), so
+it was reproduced under load (six busy-loop processes, `--workers=8`, `--repeat-each=20 -g graveyard`): 1 failure in 259 runs,
+the same signature as the first one:
+```
+Error: English text without lang="en" in ta
+- Array []
++ Array [ "p lang=\"ta\": \"No scripts have been added yet. When one\"" ]
+```
+- Requirement: calm-accessibility R8.3 (WCAG 3.1.2, language of parts).
+- Cause: the graveyard list loads after the heading. `useFallbackLangMarks` (`apps/web/src/a11y/fallback-lang.ts`) marked
+  fallback strings in a `setTimeout(0)` scheduled from the MutationObserver, and from a passive effect on mount. Text drawn by
+  a commit stayed unmarked until that timer ran, and a reader or a test that looked in between saw English without
+  `lang="en"`. The window is short, so the bug is real but small, and only shows when the page is busy.
+- Test first: two new tests in `fallback-lang.test.tsx` ("fallback English marks are applied with the commit, not a timer
+  later") use fake timers and expect the mark before any timer runs, on the first screen and on text that arrives later.
+  Both failed with `expected null to be 'en'`.
+- Fix: the first pass runs in a layout effect and later passes run in the observer callback itself (a microtask, before the
+  next task and the next paint). The observer does not watch attributes, so setting `lang` does not call it again.
+- After the fix: the same load run gave 260 passed, 0 failed. One clean load run is weaker evidence than the unit tests,
+  which are deterministic.
