@@ -35,6 +35,12 @@ Requirements: `bugfix.md` in this folder.
     - Files: `apps/web/src/setup/usePairing.ts`, `PairStep.tsx`, tests, `locales/en.json` and the
       pending hi/ta mechanism for the new key
     - _Requirements: bugfix 3 (Expected 1 to 3)_
+- [x] 5. Bug 4: the pair page points to the standby view
+  - [x] 5.1 Done state links to `/seance`
+    - Test first: after "Use this browser" succeeds, a primary `.btn-plate` link to `/seance` is
+      shown with a new i18n key; it is absent before pairing and on errors; axe stays clean
+    - Files: `apps/web/src/switchboard/pair/PairPage.tsx`, its test, `locales/en.json`, pending
+    - _Requirements: bugfix 4 (Expected 1, 2)_
 - [ ] 4. Device re-check (orchestrator, over USB debugging)
   - [ ] 4.1 Redeploy, repeat the F15 run; the cut-in is heard by the laptop microphone; log in
     docs/KIRO_LOG.md

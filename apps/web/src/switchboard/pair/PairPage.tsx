@@ -92,6 +92,7 @@ export function PairPage(props: PairPageProps) {
         </>
       ) : null}
       {message === "" ? null : <p className="plate font-bold">{message}</p>}
+      {phase.kind === "done" ? <a href="/seance" className="btn-plate w-full" style={{ minHeight: 64 }}>{t("pair.standby")}</a> : null}
     </main>
   );
 }

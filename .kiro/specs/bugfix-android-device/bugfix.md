@@ -79,3 +79,21 @@ fallback); guardian-switchboard pairing (setup pair step). Properties: P29 to P3
 
 ### Unchanged behaviour
 - No names are shown. The code request is not repeated on the timer, only the list.
+
+## Bug 4. A family member who pairs in the browser is not told where to wait
+
+### Current behaviour
+1. The family member opens the pairing link on a laptop and chooses "Use this browser".
+2. The page says "You are paired with Amma. Open Keen in this browser to join a call." and shows
+   no link. The standby view that receives the taar is `/seance`, which nothing on the page
+   points to. In the device run the laptop stayed on `/pair` through a stage-5 call and got
+   nothing, because no Keen page that listens was open.
+
+### Expected behaviour
+1. The done state shows one primary action that opens `/seance` in the same tab, where the
+   standby view ("Waiting for a call") already lives. Its label is a new key, for example
+   "Wait for calls here".
+2. The done message stays, and is announced as today.
+
+### Unchanged behaviour
+- Telegram pairing is unchanged. Nothing is sent before the family member chooses.

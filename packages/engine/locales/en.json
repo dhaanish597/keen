@@ -42,6 +42,7 @@
   "pair.browser_hint": "You get alerts only while a Keen page is open here.",
   "pair.working": "Pairing...",
   "pair.done": "You are paired with {nickname}. Open Keen in this browser to join a call.",
+  "pair.standby": "Wait for calls here",
   "pair.error.no_code": "This link has no pairing code. Please ask for a new link.",
   "pair.error.expired": "This code is no longer valid. Please ask for a new one.",
   "pair.error.used_or_full": "This code was already used, or the station has all the family it can hold. Please ask for a new one.",

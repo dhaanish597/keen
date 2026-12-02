@@ -74,6 +74,28 @@ describe("PairPage (R5.1, R5.2)", () => {
     expect(storage.getItem(guardianKeyName(STATION))).not.toBeNull();
     expect(clearFragment).toHaveBeenCalledTimes(1);
   });
+  it("after pairing this browser, offers one primary link to the séance standby in the same tab, and none before or on errors (Bug 4)", async () => {
+    setup(`#c=${CODE}`);
+    expect(screen.queryByRole("link")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Use this browser" }));
+    await waitFor(() => expect(message(/You are paired with Amma/)).toBeTruthy());
+    const link = screen.getByRole("link", { name: "Wait for calls here" });
+    expect(link.getAttribute("href")).toBe("/seance");
+    expect(link.getAttribute("target")).toBeNull();
+    expect(link.className).toContain("btn-plate");
+    expect(Number.parseInt((link as HTMLElement).style.minHeight, 10)).toBeGreaterThanOrEqual(64);
+    expect(screen.getAllByRole("link")).toHaveLength(1);
+    await waitFor(() => expect(announced()).toContain("Amma"));
+  });
+  it("shows no séance link on errors or without a code (Bug 4)", async () => {
+    setup(`#c=${CODE}`, vi.fn<typeof fetch>(async () => new Response(JSON.stringify({ ok: false, error: "x" }), { status: 410 })));
+    fireEvent.click(screen.getByRole("button", { name: "Use this browser" }));
+    await waitFor(() => expect(message(/no longer valid/)).toBeTruthy());
+    expect(screen.queryByRole("link")).toBeNull();
+    cleanup();
+    setup("");
+    expect(screen.queryByRole("link")).toBeNull();
+  });
   it("keeps saying who you are paired with after the code has been cleared from the address bar (the page reads the hash once)", async () => {
     window.history.replaceState(null, "", `/pair#c=${CODE}`);
     const storage = memoryStorage();
