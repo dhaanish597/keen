@@ -121,3 +121,18 @@ describe("the room ends the session (bugfix-station-room-sync M2)", () => {
     expect(hook.result.current.listening.localOnly).toBe(false);
   });
 });
+
+describe("useStationRuntime and Android voices", () => {
+  it("asks speechSynthesis for its voices once when listening starts, so they are filled before a line is needed", async () => {
+    const getVoices = vi.fn(() => []);
+    vi.stubGlobal("speechSynthesis", { getVoices, addEventListener: vi.fn(), removeEventListener: vi.fn(), speaking: false, cancel: vi.fn(), speak: vi.fn() });
+    try {
+      const { hook } = setup();
+      expect(getVoices).not.toHaveBeenCalled();
+      await act(async () => hook.result.current.start());
+      expect(getVoices).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});

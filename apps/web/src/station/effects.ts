@@ -13,6 +13,7 @@ import { cueDurationMs, planKeenSequence, runKeenSequence } from "../keen/sequen
 import { playLine, resolveLine, type LineDeps, type VoiceManifest } from "./lines.ts";
 import type { StationEffects } from "./runtime.ts";
 import type { SpeechActivity } from "./speech/speech-activity.ts";
+import { waitForVoices } from "./speech/voice-ready.ts";
 const TONE_WAIT_MS = 400;
 const nothing = (): void => undefined;
 export type BrowserEffectsDeps = Readonly<{
@@ -37,16 +38,17 @@ class BrowserEffects implements StationEffects {
   pauseRecognition = (): void => this.d.recognition.pause();
   resumeRecognition = (): void => this.d.recognition.resume();
 
-  private voices = (): readonly SpeechSynthesisVoice[] => this.d.synth?.getVoices() ?? [];
+  /** Android fills its voice list late: a line waits for it (up to 1,500 ms) before it picks a voice. */
+  private voices = (): Promise<readonly SpeechSynthesisVoice[]> => waitForVoices(this.d.synth);
 
-  private lineDeps(): LineDeps {
+  private lineDeps(voices: readonly SpeechSynthesisVoice[]): LineDeps {
     const d = this.d;
     return {
       recognition: { pause: nothing, resume: nothing },
       text: d.text,
       now: d.now,
       synth: d.synth,
-      voices: this.voices(),
+      voices,
       makeUtterance: (text, lang, voice) => {
         const utterance = new SpeechSynthesisUtterance(text);
         utterance.lang = lang;
@@ -59,8 +61,11 @@ class BrowserEffects implements StationEffects {
   }
 
   private async line(key: string): Promise<void> {
-    const item = resolveLine(key, this.d.lang(), this.d.manifest(), this.voices());
-    await playLine(item, this.lineDeps());
+    const hasClip = this.d.manifest()[this.d.lang()].includes(key);
+    // An operator clip comes first and needs no voice, so it never waits for the voice list.
+    const voices = hasClip ? [] : await this.voices();
+    const item = resolveLine(key, this.d.lang(), this.d.manifest(), voices);
+    await playLine(item, this.lineDeps(voices));
   }
 
   private tone(): Promise<void> {
@@ -71,16 +76,17 @@ class BrowserEffects implements StationEffects {
   private async keen(): Promise<void> {
     const d = this.d;
     const store = d.store();
+    const voices = await this.voices();
     const [voice, secret] = store ? await Promise.all([store.getVoice("family.keen"), store.getSecret()]) : [null, { has: false }];
     const steps = planKeenSequence({
       sound: d.sound(), hasFamilyVoice: voice !== null, hasSecretWord: secret.has, lang: d.lang(),
-      manifest: d.manifest(), voices: this.voices(), canVibrate: d.vibrate !== null,
+      manifest: d.manifest(), voices, canVibrate: d.vibrate !== null,
     });
     await runKeenSequence(steps, {
       now: d.now,
       vibrate: (ms) => d.vibrate?.(ms),
       playCue: (spec) => this.cue(spec),
-      playLine: (item) => playLine(item, this.lineDeps()),
+      playLine: (item) => playLine(item, this.lineDeps(voices)),
     });
   }
 

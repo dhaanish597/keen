@@ -1,7 +1,7 @@
 // The station as the screens use it: the listening controller, the runtime that holds the rules,
 // and the browser adapters, wired once. Tests replace the room, fetch and effects.
 import type { Lang } from "@keen/engine";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import { keenCardOpen } from "../keen/keen-flags.ts";
 import { audioHub } from "../audio/context.ts";
 import { useI18n } from "../i18n/I18nProvider.tsx";
@@ -20,6 +20,7 @@ import type { StationEvent } from "./core/station-step.ts";
 import type { StationDeps, StationViewState } from "./station-controller.ts";
 import type { Recognizer, RecognizerEvent } from "./speech/recognizer.ts";
 import { IDLE_SPEECH, type SpeechActivity } from "./speech/speech-activity.ts";
+import { primeVoices } from "./speech/voice-ready.ts";
 import { useStation } from "./useStation.ts";
 
 const TICK_MS = 250;
@@ -74,6 +75,7 @@ type Bridge = {
 
 const NO_PRIVATE_STORE: OpenedStore = { store: createUnavailablePrivateStore(), available: false };
 const browserFetch: typeof fetch = (...args) => fetch(...args);
+const browserSynth = (): SpeechSynthesis | null => ("speechSynthesis" in window ? window.speechSynthesis : null);
 const newId = (): string => crypto.randomUUID().replaceAll("-", "").slice(0, 16);
 
 function useLatest<T>(value: T): RefObject<T> {
@@ -148,7 +150,7 @@ function buildEffects(bridge: RefObject<Bridge>, fetchFn: typeof fetch, live: Li
     hub: () => audioHub().get(),
     store: () => bridge.current.store,
     fetchFn,
-    synth: "speechSynthesis" in window ? window.speechSynthesis : null,
+    synth: browserSynth(),
     now: () => Date.now(),
     onSpeaking: (activity) => {
       if (bridge.current.speech) bridge.current.speech.current = activity;
@@ -218,9 +220,11 @@ export function useStationRuntime(options: UseStationRuntimeOptions = {}): UseSt
   useSecretWord(runtime, useSecretSource(options.privateStore, opened), station.state.phase);
   useTicker(runtime, station.state.phase === "listening");
   const hasSecret = useHasSecret(store);
+  // Android returns no voices until the page has asked once: ask on the "Start listening" tap, before any line is needed.
+  const start = useCallback(() => (primeVoices(browserSynth()), station.start()), [station.start]);
   const view = useSyncExternalStore(runtime.subscribe, runtime.getView, runtime.getView);
   return {
-    listening: station.state, view, start: station.start, stop: station.stop, runtime, hasSecret,
+    listening: station.state, view, start, stop: station.stop, runtime, hasSecret,
     dismissHangup: () => closeThenSettle(runtime, station.settle, { kind: "hangup_dismissed" }),
     closeKeen: () => closeThenSettle(runtime, station.settle, { kind: "keen_closed" }),
   };
