@@ -1,5 +1,6 @@
 import { FATAL_RECOGNITION_ERRORS, RECOGNIZER_TIMING } from "../config.ts";
 import { isDuplicateFinal, rememberFinal, type RecentFinal } from "./dedupe.ts";
+import { startsNewUtterance, type PendingInterim, type ResultSlot } from "./pending-interim.ts";
 
 export type RecognizerState = "stopped" | "listening" | "paused";
 
@@ -37,6 +38,8 @@ interface Inner {
   skipCount: boolean;
   restarts: number;
   recent: readonly RecentFinal[];
+  /** The interim of the utterance being heard, kept until a final, a reset, or the end of recognition. */
+  pending: PendingInterim | null;
   lastErrorAt: number;
   timer: ReturnType<typeof setTimeout> | null;
 }
@@ -57,6 +60,7 @@ function freshInner(): Inner {
     skipCount: false,
     restarts: 0,
     recent: [],
+    pending: null,
     lastErrorAt: Number.NEGATIVE_INFINITY,
     timer: null,
   };
@@ -116,20 +120,50 @@ function handleFinal(c: Ctx, text: string, confidence: number): void {
   deps.onEvent({ type: "final", text: text.trim(), confidence, at });
 }
 
+/** Commits the pending interim as a final, through the same dedupe as any final, and clears the display. */
+function commitPending(c: Ctx): void {
+  const { pending } = c.s;
+  if (pending === null) return;
+  c.s.pending = null;
+  handleFinal(c, pending.text, pending.confidence);
+  c.deps.onEvent({ type: "interim", text: "" });
+}
+
+/** A text arrives for a result slot: a pending interim that it does not continue was never finished, so it goes first. */
+function settlePending(c: Ctx, text: string, slot: ResultSlot): void {
+  const { pending } = c.s;
+  if (pending !== null && startsNewUtterance(pending, text, slot)) commitPending(c);
+}
+
 function handleResult(c: Ctx, event: SpeechRecognitionEvent): void {
+  const size = event.results.length;
   let interim = "";
-  for (let i = event.resultIndex; i < event.results.length; i += 1) {
+  let interimAt = -1;
+  let confidence = 0;
+  for (let i = event.resultIndex; i < size; i += 1) {
     const result = event.results[i];
     const alternative = result?.[0];
     if (!result || !alternative) continue;
-    if (result.isFinal) handleFinal(c, alternative.transcript, alternative.confidence);
-    else interim += alternative.transcript;
+    if (result.isFinal) {
+      settlePending(c, alternative.transcript, { index: i, size });
+      c.s.pending = null;
+      handleFinal(c, alternative.transcript, alternative.confidence);
+    } else {
+      if (interimAt < 0) interimAt = i;
+      interim += alternative.transcript;
+      confidence = alternative.confidence;
+    }
+  }
+  if (interim.trim() !== "") {
+    settlePending(c, interim, { index: interimAt, size });
+    c.s.pending = { text: interim, index: interimAt, confidence };
   }
   c.deps.onEvent({ type: "interim", text: interim });
 }
 
 function handleError(c: Ctx, code: string, message: string): void {
   const { s, deps } = c;
+  commitPending(c); // also for `aborted` during a pause, which is otherwise ignored
   if (code === "aborted" && (s.paused || !s.want)) return;
   s.lastErrorAt = deps.now();
   deps.onEvent({ type: "error", code, message, at: s.lastErrorAt });
@@ -140,6 +174,7 @@ function handleError(c: Ctx, code: string, message: string): void {
 }
 
 function handleEnd(c: Ctx): void {
+  commitPending(c);
   c.s.running = false;
   if (c.s.want && !c.s.paused) scheduleRestart(c);
   else if (!c.s.want) setState(c, "stopped");
@@ -168,6 +203,7 @@ function startSession(c: Ctx, lang: string): void {
 
 function stopSession(c: Ctx): void {
   if (!c.s.want) return;
+  commitPending(c);
   c.s.want = false;
   c.s.paused = false;
   clearTimer(c);

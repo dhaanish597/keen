@@ -16,7 +16,7 @@ Requirements: `bugfix.md` in this folder.
     - Test first: a cut-in that resolved to text shows the line without "Keen spoke on the call"
     - _Requirements: bugfix 1 (Expected 3)_
 - [ ] 2. Bug 2: pending interims become finals
-  - [ ] 2.1 Recogniser
+  - [x] 2.1 Recogniser
     - Test first, with the verbatim interims from bugfix.md: interims `that is not possible with
       k` then a reset list starting `do` give a final `that is not possible with k`; an interim
       then `end` gives a final; an interim then `aborted` during a pause gives a final; an
