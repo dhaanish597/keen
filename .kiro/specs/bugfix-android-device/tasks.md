@@ -15,7 +15,7 @@ Requirements: `bugfix.md` in this folder.
   - [x] 1.2 Text lines are not called spoken
     - Test first: a cut-in that resolved to text shows the line without "Keen spoke on the call"
     - _Requirements: bugfix 1 (Expected 3)_
-- [ ] 2. Bug 2: pending interims become finals
+- [x] 2. Bug 2: pending interims become finals
   - [x] 2.1 Recogniser
     - Test first, with the verbatim interims from bugfix.md: interims `that is not possible with
       k` then a reset list starting `do` give a final `that is not possible with k`; an interim
@@ -23,7 +23,7 @@ Requirements: `bugfix.md` in this folder.
       interim then its own final gives one final, not two; a growing interim gives one final
     - Files: `apps/web/src/station/speech/recognizer.ts`, `recognizer.test.ts`
     - _Requirements: bugfix 2 (Expected 1 to 5)_
-  - [ ] 2.2 Property
+  - [x] 2.2 Property
     - For any sequence of interim/final/reset/end events, every non-empty interim that was not
       followed by a continuing interim or a final is emitted as a final exactly once, in order
     - _Requirements: bugfix 2 (Expected 3, 4)_

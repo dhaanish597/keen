@@ -490,3 +490,10 @@ wipe-pending.test.ts > the marker and the delete both fail (privacy audit L3)
 - **Counterexample:** `[{"op":"reject","pick":0,"variant":"right"},{"op":"pending","variant":"right"}]`. The first op acts on the placeholder id `nothingtoact0` (13 characters) because nothing exists yet, and the test expected 404 but got 400.
 - **Requirement:** security S6, the `:id` path parameter must match a zod schema (12 URL-safe characters) and a malformed one is a 400. The invariant P44 checks (the public list equals the approved rows) was not violated.
 - **Which was wrong:** the test fixture. Its stand-in for "an id that does not exist" was one character too long, so it was no longer an unknown id but a malformed one. The property, its generators and its model are unchanged; the placeholder is now the well-formed 12-character `nothingtoact`, so the unknown-id 404 branch is still exercised. Malformed ids get their own example tests in `test/graveyard/routes.test.ts`.
+## 2026-12-02 bugfix-android-device T2.2 property found the Android bug on unfixed code
+- **Property:** T2.2 (bugfix-android-device, bug 2): every non-empty interim that nothing continues or finalises is emitted as a final exactly once, in order. `apps/web/src/station/speech/recognizer.prop.test.ts`.
+- **Where:** run against the recogniser as it was before T2.1, to confirm the property can fail.
+- **Seed:** 1651544556.
+- **Counterexample (shrunk):** `[{"steps":["grow"],"ending":"abort","accumulate":false}]`: one interim, then the pause aborts recognition. No final was emitted; the interim text was lost.
+- **Requirement:** bugfix.md bug 2, Expected 3 and 4 (the pending interim is committed on `error`, including `aborted` during a pause).
+- **Which was wrong:** the code (the bug the device run found). The property and its generators were not changed; with the T2.1 recogniser the property passes (300 runs) and no counterexample was found.
