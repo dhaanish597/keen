@@ -46,9 +46,9 @@
     },
     {
       "id": "kiro.specs.total",
-      "value": 17,
-      "display": "17",
-      "n": 17,
+      "value": 18,
+      "display": "18",
+      "n": 18,
       "source": {
         "file": ".kiro/specs/*/.config.kiro",
         "field": "specType"
@@ -90,9 +90,9 @@
     },
     {
       "id": "kiro.specs.bugfix",
-      "value": 6,
-      "display": "6",
-      "n": 6,
+      "value": 7,
+      "display": "7",
+      "n": 7,
       "source": {
         "file": ".kiro/specs/*/.config.kiro",
         "field": "specType: bugfix"
@@ -332,8 +332,8 @@
     },
     {
       "id": "git.commit",
-      "value": "b2e447a",
-      "display": "b2e447a",
+      "value": "d0f00d7",
+      "display": "d0f00d7",
       "n": null,
       "source": {
         "file": "git log",
@@ -343,9 +343,9 @@
     },
     {
       "id": "git.commits.total",
-      "value": 315,
-      "display": "315",
-      "n": 315,
+      "value": 377,
+      "display": "377",
+      "n": 377,
       "source": {
         "file": "git log",
         "field": "commit subjects"
@@ -360,6 +360,17 @@
       "source": {
         "file": "git log",
         "field": "trailing [tag] in subject: ai-signal-layer"
+      },
+      "generated": true
+    },
+    {
+      "id": "git.commits.spec.bugfix-android-device",
+      "value": 5,
+      "display": "5",
+      "n": 5,
+      "source": {
+        "file": "git log",
+        "field": "trailing [tag] in subject: bugfix-android-device"
       },
       "generated": true
     },
@@ -398,9 +409,9 @@
     },
     {
       "id": "git.commits.spec.bugfix-stale-station-snapshot",
-      "value": 2,
-      "display": "2",
-      "n": 2,
+      "value": 3,
+      "display": "3",
+      "n": 3,
       "source": {
         "file": "git log",
         "field": "trailing [tag] in subject: bugfix-stale-station-snapshot"
@@ -431,12 +442,23 @@
     },
     {
       "id": "git.commits.spec.calm-accessibility",
-      "value": 22,
-      "display": "22",
-      "n": 22,
+      "value": 29,
+      "display": "29",
+      "n": 29,
       "source": {
         "file": "git log",
         "field": "trailing [tag] in subject: calm-accessibility"
+      },
+      "generated": true
+    },
+    {
+      "id": "git.commits.spec.enamel-exchange",
+      "value": 34,
+      "display": "34",
+      "n": 34,
+      "source": {
+        "file": "git log",
+        "field": "trailing [tag] in subject: enamel-exchange"
       },
       "generated": true
     },
@@ -475,9 +497,9 @@
     },
     {
       "id": "git.commits.spec.ops-hardening",
-      "value": 19,
-      "display": "19",
-      "n": 19,
+      "value": 26,
+      "display": "26",
+      "n": 26,
       "source": {
         "file": "git log",
         "field": "trailing [tag] in subject: ops-hardening"
@@ -497,9 +519,9 @@
     },
     {
       "id": "git.commits.spec.release",
-      "value": 1,
-      "display": "1",
-      "n": 1,
+      "value": 6,
+      "display": "6",
+      "n": 6,
       "source": {
         "file": "git log",
         "field": "trailing [tag] in subject: release"
@@ -508,9 +530,9 @@
     },
     {
       "id": "git.commits.spec.replay-graveyard",
-      "value": 34,
-      "display": "34",
-      "n": 34,
+      "value": 35,
+      "display": "35",
+      "n": 35,
       "source": {
         "file": "git log",
         "field": "trailing [tag] in subject: replay-graveyard"
@@ -519,9 +541,9 @@
     },
     {
       "id": "git.commits.spec.scam-engine",
-      "value": 48,
-      "display": "48",
-      "n": 48,
+      "value": 49,
+      "display": "49",
+      "n": 49,
       "source": {
         "file": "git log",
         "field": "trailing [tag] in subject: scam-engine"
@@ -574,9 +596,9 @@
     },
     {
       "id": "git.commits.untagged",
-      "value": 1,
-      "display": "1",
-      "n": 1,
+      "value": 2,
+      "display": "2",
+      "n": 2,
       "source": {
         "file": "git log",
         "field": "subjects without a trailing [tag]"

@@ -10,7 +10,7 @@ holding the rules in place. This file follows the Kiroween prompts. Decisions ar
 
 | Kiro feature | In this repo |
 |---|---|
-| Specs | 17 <!-- claim: kiro.specs.total --> under `.kiro/specs/`: 11 <!-- claim: kiro.specs.feature --> feature specs (9 <!-- claim: kiro.specs.requirements_first --> requirements-first, 2 <!-- claim: kiro.specs.design_first --> design-first) and 6 <!-- claim: kiro.specs.bugfix --> bugfix specs. The feature specs hold 124 <!-- claim: kiro.requirements.total --> requirements with 564 <!-- claim: kiro.acceptance_criteria.total --> acceptance criteria. The property catalogue holds 60 <!-- claim: kiro.properties.total --> correctness properties, P01 to P60 |
+| Specs | 18 <!-- claim: kiro.specs.total --> under `.kiro/specs/`: 11 <!-- claim: kiro.specs.feature --> feature specs (9 <!-- claim: kiro.specs.requirements_first --> requirements-first, 2 <!-- claim: kiro.specs.design_first --> design-first) and 7 <!-- claim: kiro.specs.bugfix --> bugfix specs. The feature specs hold 124 <!-- claim: kiro.requirements.total --> requirements with 564 <!-- claim: kiro.acceptance_criteria.total --> acceptance criteria. The property catalogue holds 60 <!-- claim: kiro.properties.total --> correctness properties, P01 to P60 |
 | Hooks | 9 <!-- claim: kiro.hooks.files --> files under `.kiro/hooks/`, holding 12 <!-- claim: kiro.hooks.entries --> hook entries: 6 <!-- claim: kiro.hooks.trigger.PreToolUse --> PreToolUse, 3 <!-- claim: kiro.hooks.trigger.PostFileSave --> PostFileSave, 1 <!-- claim: kiro.hooks.trigger.PostFileCreate --> PostFileCreate, 1 <!-- claim: kiro.hooks.trigger.PostTaskExec --> PostTaskExec and 1 <!-- claim: kiro.hooks.trigger.SessionStart --> SessionStart |
 | Steering | 10 <!-- claim: kiro.steering.total --> under `.kiro/steering/`: 4 <!-- claim: kiro.steering.inclusion.always --> always, 4 <!-- claim: kiro.steering.inclusion.fileMatch --> fileMatch, 1 <!-- claim: kiro.steering.inclusion.auto --> auto, 1 <!-- claim: kiro.steering.inclusion.manual --> manual |
 | Custom agents | 8 <!-- claim: kiro.agents.total --> under `.kiro/agents/`, prompts in `.kiro/agents/prompts/`. Models: 3 <!-- claim: kiro.agents.model.claude-haiku-5.5 --> haiku, 3 <!-- claim: kiro.agents.model.claude-opus-5.5 --> opus, 2 <!-- claim: kiro.agents.model.claude-sonnet-5.5 --> sonnet |
@@ -22,34 +22,35 @@ Every number in this file comes from [claims.json](claims.json). The marker next
 names its claim. `node scripts/claims.mjs` recomputes the claims, and `node scripts/claims.mjs
 --check` reports repository facts on file that no longer match the repository.
 
-`git log` showed 315 <!-- claim: git.commits.total --> commits at commit `b2e447a` <!-- claim: git.commit -->. Later commits are not counted.
+`git log` showed 377 <!-- claim: git.commits.total --> commits at commit `d0f00d7` <!-- claim: git.commit -->. Later commits are not counted.
 Commits cite the spec they belong to:
 
 | Spec tag | Commits |
 |---|---|
-| scam-engine | 48 <!-- claim: git.commits.spec.scam-engine --> |
-| replay-graveyard | 34 <!-- claim: git.commits.spec.replay-graveyard --> |
+| scam-engine | 49 <!-- claim: git.commits.spec.scam-engine --> |
+| replay-graveyard | 35 <!-- claim: git.commits.spec.replay-graveyard --> |
 | guardian-switchboard | 29 <!-- claim: git.commits.spec.guardian-switchboard --> |
 | redaction-privacy | 28 <!-- claim: git.commits.spec.redaction-privacy --> |
 | live-station | 25 <!-- claim: git.commits.spec.live-station --> |
 | keen-mcp | 22 <!-- claim: git.commits.spec.keen-mcp --> |
-| calm-accessibility | 22 <!-- claim: git.commits.spec.calm-accessibility --> |
+| calm-accessibility | 29 <!-- claim: git.commits.spec.calm-accessibility --> |
 | ai-signal-layer | 19 <!-- claim: git.commits.spec.ai-signal-layer --> |
 | seance-view | 19 <!-- claim: git.commits.spec.seance-view --> |
-| ops-hardening | 19 <!-- claim: git.commits.spec.ops-hardening --> |
+| ops-hardening | 26 <!-- claim: git.commits.spec.ops-hardening --> |
 | the-keen | 18 <!-- claim: git.commits.spec.the-keen --> |
 | bugfix-room-wipe-and-split-numbers | 7 <!-- claim: git.commits.spec.bugfix-room-wipe-and-split-numbers --> |
 | bugfix-station-room-sync | 4 <!-- claim: git.commits.spec.bugfix-station-room-sync --> |
 | bugfix-secret-word-mask | 3 <!-- claim: git.commits.spec.bugfix-secret-word-mask --> |
 | bugfix-taar-stage-label | 3 <!-- claim: git.commits.spec.bugfix-taar-stage-label --> |
 | bugfix-keen-card-self-close | 2 <!-- claim: git.commits.spec.bugfix-keen-card-self-close --> |
-| bugfix-stale-station-snapshot | 2 <!-- claim: git.commits.spec.bugfix-stale-station-snapshot --> |
+| bugfix-stale-station-snapshot | 3 <!-- claim: git.commits.spec.bugfix-stale-station-snapshot --> |
+| bugfix-android-device | 5 <!-- claim: git.commits.spec.bugfix-android-device --> |
 | `[setup]` | 5 <!-- claim: git.commits.spec.setup --> |
 | `[specs]` (spec authoring) | 5 <!-- claim: git.commits.spec.specs --> |
-| `[release]` | 1 <!-- claim: git.commits.spec.release --> |
+| `[release]` | 6 <!-- claim: git.commits.spec.release --> |
 
 The counts are trailing tags in commit subjects. One commit can carry two tags, and
-1 <!-- claim: git.commits.untagged --> commit (the first) carries none, so the rows are a guide, not an exact partition.
+2 <!-- claim: git.commits.untagged --> commit (the first) carries none, so the rows are a guide, not an exact partition.
 
 ## Vibe coding
 
@@ -66,7 +67,7 @@ Everything that shipped after the spike went through a spec.
 
 ## Spec-driven development
 
-There are 11 <!-- claim: kiro.specs.feature --> feature specs and 6 <!-- claim: kiro.specs.bugfix --> bugfix specs, 17 <!-- claim: kiro.specs.total --> in all. Of the feature specs, 2 <!-- claim: kiro.specs.design_first --> (ai-signal-layer
+There are 11 <!-- claim: kiro.specs.feature --> feature specs and 7 <!-- claim: kiro.specs.bugfix --> bugfix specs, 18 <!-- claim: kiro.specs.total --> in all. Of the feature specs, 2 <!-- claim: kiro.specs.design_first --> (ai-signal-layer
 and keen-mcp) were written design-first, because the provider ladder and the MCP tool surface were
 clearer as designs. The other 9 <!-- claim: kiro.specs.requirements_first --> were requirements-first: scam-engine, redaction-privacy, live-station,
 guardian-switchboard, seance-view, the-keen, replay-graveyard, calm-accessibility and
@@ -110,6 +111,7 @@ code. Those runs, with seeds and counterexamples, are in KIRO_LOG.md.
 | bugfix-room-wipe-and-split-numbers | integration review M3, M4 | A failed `deleteAll()` left an ended session alive with its transcript, and the room redacted each utterance alone, so a number split across two utterances could pass |
 | bugfix-secret-word-mask | independent privacy audit H1 | The secret-word mask matched only the stored spelling, so the word reached the model, the room and the séance when written in another script, misspelled or split across finals |
 | bugfix-taar-stage-label | integration review L1 | A taar raised by risk alone was labelled stage 3, "told to keep it secret", although nobody had asked for secrecy |
+| bugfix-android-device | Samsung F15 device check | On Android the stage-3 cut-in was silent the first time (the voice list is empty until asked for once), speech the recogniser never marked final was dropped, and the pair step never showed that a family member had paired |
 
 The integration review also listed lower findings. Some were fixed inside these specs and the rest
 by other lanes. The fixes ran as lanes in the same working tree, like the rest of the build.

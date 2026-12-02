@@ -82,7 +82,7 @@ view gets more haunted.
 
 ## How Kiro built it
 
-17 <!-- claim: kiro.specs.total --> specs (11 <!-- claim: kiro.specs.feature --> feature specs and 6 <!-- claim: kiro.specs.bugfix --> bugfix specs), 9 <!-- claim: kiro.hooks.files --> hook files, 8 <!-- claim: kiro.agents.total --> project agents,
+18 <!-- claim: kiro.specs.total --> specs (11 <!-- claim: kiro.specs.feature --> feature specs and 7 <!-- claim: kiro.specs.bugfix --> bugfix specs), 9 <!-- claim: kiro.hooks.files --> hook files, 8 <!-- claim: kiro.agents.total --> project agents,
 10 <!-- claim: kiro.steering.total --> steering files, a project MCP server (keen-mcp, 7 <!-- claim: keen_mcp.tools --> tools) and a Power. The feature specs hold
 124 <!-- claim: kiro.requirements.total --> requirements, and the property catalogue has 60 <!-- claim: kiro.properties.total --> correctness properties. See [docs/KIRO.md](docs/KIRO.md).
 Decisions, each with the rejected option, are in [docs/DECISIONS.md](docs/DECISIONS.md). Property
@@ -93,7 +93,7 @@ repository by `node scripts/claims.mjs`. The marker next to each number names it
 | Folder | What is in it | Open this first |
 |---|---|---|
 | `.kiro/steering/` | 10 <!-- claim: kiro.steering.total --> files: 4 <!-- claim: kiro.steering.inclusion.always --> always on (product, tech, structure, safety and privacy), 4 <!-- claim: kiro.steering.inclusion.fileMatch --> loaded by file pattern, 1 <!-- claim: kiro.steering.inclusion.auto --> auto (property-test honesty), 1 <!-- claim: kiro.steering.inclusion.manual --> manual (release audit) | [`safety-privacy.md`](.kiro/steering/safety-privacy.md) |
-| `.kiro/specs/` | 17 <!-- claim: kiro.specs.total --> spec folders: 9 <!-- claim: kiro.specs.requirements_first --> requirements-first and 2 <!-- claim: kiro.specs.design_first --> design-first feature specs, and 6 <!-- claim: kiro.specs.bugfix --> bugfix specs. Feature specs hold `requirements.md`, `design.md` and `tasks.md`; bugfix specs hold `bugfix.md` and `tasks.md` | [`scam-engine/requirements.md`](.kiro/specs/scam-engine/requirements.md); a bugfix spec: [`bugfix-secret-word-mask/bugfix.md`](.kiro/specs/bugfix-secret-word-mask/bugfix.md) |
+| `.kiro/specs/` | 18 <!-- claim: kiro.specs.total --> spec folders: 9 <!-- claim: kiro.specs.requirements_first --> requirements-first and 2 <!-- claim: kiro.specs.design_first --> design-first feature specs, and 7 <!-- claim: kiro.specs.bugfix --> bugfix specs. Feature specs hold `requirements.md`, `design.md` and `tasks.md`; bugfix specs hold `bugfix.md` and `tasks.md` | [`scam-engine/requirements.md`](.kiro/specs/scam-engine/requirements.md); a bugfix spec: [`bugfix-secret-word-mask/bugfix.md`](.kiro/specs/bugfix-secret-word-mask/bugfix.md) |
 | `.kiro/hooks/` | 9 <!-- claim: kiro.hooks.files --> files with 12 <!-- claim: kiro.hooks.entries --> hook entries: guards that block a secret, a held-out edit or an ignored `.kiro`, size and parity checks on save, a session-start status load, a task log and the summon-a-ghost agent hook | [`secret-guard.json`](.kiro/hooks/secret-guard.json) |
 | `.kiro/agents/` | 8 <!-- claim: kiro.agents.total --> project agents (builder, architect, scribe, accessibility, privacy and security reviewers, a release auditor and the red-team scammer) with prompts in `agents/prompts/` | [`red-team-scammer.json`](.kiro/agents/red-team-scammer.json) |
 | `.kiro/settings/mcp.json` | MCP servers `context7`, `cloudflare-docs`, `playwright` and Keen's own `keen` | [`mcp.json`](.kiro/settings/mcp.json) |
@@ -145,8 +145,8 @@ Every figure here comes from [docs/claims.json](docs/claims.json).
 | `corpus.dev` | 31 <!-- claim: corpus.dev --> in the development split |
 | `corpus.heldout` | 31 <!-- claim: corpus.heldout --> in the held-out split |
 | `corpus.families` | 8 <!-- claim: corpus.families --> scam families, plus benign look-alikes (D7) |
-| `kiro.specs.total` | 17 <!-- claim: kiro.specs.total --> spec folders, of which 6 <!-- claim: kiro.specs.bugfix --> are bugfix specs |
-| `git.commits.total` | 315 <!-- claim: git.commits.total --> commits, counted at commit `b2e447a` <!-- claim: git.commit -->. Later commits are not counted |
+| `kiro.specs.total` | 18 <!-- claim: kiro.specs.total --> spec folders, of which 7 <!-- claim: kiro.specs.bugfix --> are bugfix specs |
+| `git.commits.total` | 377 <!-- claim: git.commits.total --> commits, counted at commit `d0f00d7` <!-- claim: git.commit -->. Later commits are not counted |
 
 The repository counts (specs, hooks, steering, agents, tools, commits) are computed from the
 repository, not typed. `node scripts/claims.mjs` rewrites them, and `node scripts/claims.mjs
