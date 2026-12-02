@@ -16,4 +16,9 @@ describe("persist", () => {
       expect(window.sessionStorage.getItem(SESSION_SNAPSHOT_KEY)).toBeNull();
     }
   });
+  it("round-trips a cut-in that was only shown as text", () => {
+    window.sessionStorage.clear();
+    saveSnapshot(window.sessionStorage, { ...snap, cutIn: "text" });
+    expect(loadSnapshot(window.sessionStorage)?.cutIn).toBe("text");
+  });
 });

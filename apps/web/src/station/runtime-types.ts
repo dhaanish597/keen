@@ -1,7 +1,7 @@
 // The shapes the station runtime takes in and gives out.
 import type { CallSummary, Lang } from "@keen/engine";
 import type { EngineTrace } from "../replay/trace.ts";
-import type { SpeechJob, StationEvent, StationState } from "./core/station-step.ts";
+import type { LineSource, SpeechJob, StationEvent, StationState } from "./core/station-step.ts";
 import type { SessionPort, Heard } from "./station-controller.ts";
 import type { RoomConnection } from "./room.ts";
 
@@ -14,8 +14,8 @@ export type SecretState =
   | Readonly<{ kind: "ready"; spellings: readonly string[] }>;
 /** What the browser does for the runtime. */
 export interface StationEffects {
-  /** Plays one job and resolves when it is over. */
-  speak(job: SpeechJob): Promise<void>;
+  /** Plays one job and resolves when it is over. A line says how it was resolved, so a text-only line is not called spoken. */
+  speak(job: SpeechJob): Promise<LineSource | void>;
   pauseRecognition(): void;
   resumeRecognition(): void;
 }

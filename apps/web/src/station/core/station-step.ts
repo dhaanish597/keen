@@ -4,10 +4,10 @@ import { NO_KEEN, keenCardOpen } from "../../keen/keen-flags.ts";
 import { NOTIFY_WAIT_MS, chooseCutInLine } from "../../switchboard/cut-in-line.ts";
 import {
   INITIAL_STATION, sameSnapshot, toSnapshot,
-  type SpeechJob, type StationEffect, type StationEvent, type StationOut, type StationState,
+  type LineSource, type SpeechJob, type StationEffect, type StationEvent, type StationOut, type StationState,
 } from "./station-state.ts";
 export { INITIAL_STATION };
-export type { SpeechJob, StationEffect, StationEvent, StationOut, StationState };
+export type { LineSource, SpeechJob, StationEffect, StationEvent, StationOut, StationState };
 type Next = Readonly<{ state: StationState; effects?: readonly StationEffect[] }>;
 const queueJob = (s: StationState, job: SpeechJob): StationState => ({ ...s, queue: [...s.queue, job] });
 const speakCutIn = (s: StationState): StationState =>
@@ -37,6 +37,9 @@ function onNotified(s: StationState): Next {
   if (s.notified) return { state: s };
   const state = { ...s, notified: true };
   if (s.cutIn.status === "waiting") return { state: speakCutIn(state) };
+  if (s.cutIn.status === "text" && s.cutIn.line === "cutin.listening") {
+    return { state, effects: [{ kind: "announce", key: "station.family.alerted" }] };
+  }
   if (s.cutIn.status === "spoken" && s.cutIn.line === "cutin.listening") {
     return { state: { ...state, cutIn: { ...s.cutIn, status: "shown" } }, effects: [{ kind: "announce", key: "station.family.alerted" }] };
   }
@@ -89,6 +92,12 @@ function onTick(s: StationState, now: number): Next {
   const due = s.cutIn.status === "waiting" && s.cutIn.waitUntil !== null && now >= s.cutIn.waitUntil;
   return { state: due ? speakCutIn(s) : s };
 }
+/** A cut-in that resolved to text was shown, not spoken: the screen must not say Keen spoke. */
+function onSpeechDone(s: StationState, source: LineSource | undefined): StationState {
+  if (s.speaking === null) return s;
+  const shownOnly = source === "text" && s.speaking.kind === "cut_in" && (s.cutIn.status === "spoken" || s.cutIn.status === "shown");
+  return { ...s, speaking: null, ...(shownOnly ? { cutIn: { ...s.cutIn, status: "text" as const } } : {}) };
+}
 function reduce(s: StationState, e: StationEvent, now: number): Next {
   switch (e.kind) {
     case "session": return onSession(s, e);
@@ -99,7 +108,7 @@ function reduce(s: StationState, e: StationEvent, now: number): Next {
     case "hangup_request": return onHangup(s, e.id);
     case "hangup_dismissed": return { state: { ...s, hangupPrompt: false } };
     case "keen_closed": return onKeenClosed(s);
-    case "speech_done": return { state: s.speaking === null ? s : { ...s, speaking: null } };
+    case "speech_done": return { state: onSpeechDone(s, e.source) };
     case "tick": return onTick(s, now);
     case "analyze": return { state: { ...s, degraded: e.degraded } };
     case "speech_network": return { state: { ...s, offlineSpeech: e.down } };

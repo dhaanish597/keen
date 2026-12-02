@@ -9,7 +9,7 @@ import { analyze, outcomeOf, type AnalyzeResult } from "./analyze/client.ts";
 import { EMPTY_LOG, logText, logVerdict, summarise, type CallLog } from "./call-log.ts";
 import { INITIAL_SCHED, onRelease, onResult, onTick, type AnalyzeOutcome, type SchedState } from "./analyze/scheduler.ts";
 import { clearSnapshot, loadSnapshot, saveSnapshot } from "./core/persist.ts";
-import { INITIAL_STATION, stationStep, type SpeechJob, type StationEffect, type StationEvent, type StationState } from "./core/station-step.ts";
+import { INITIAL_STATION, stationStep, type LineSource, type SpeechJob, type StationEffect, type StationEvent, type StationState } from "./core/station-step.ts";
 import type { Heard, SessionPort } from "./station-controller.ts";
 import { candidateStep, localStep } from "./pipeline/engine-bridge.ts";
 import { DIGIT_GUARD, EMPTY_HOLD, holdOnFinal, holdOnTimer, secretGuard, type Guard, type HoldOut, type HoldState, type Raw } from "./pipeline/holdback.ts";
@@ -111,10 +111,11 @@ class Runtime implements StationRuntime {
 
   private speak(job: SpeechJob): void {
     const generation = this.generation;
-    const done = (): void => {
-      if (generation === this.generation) this.dispatch({ kind: "speech_done" });
+    const done = (source?: LineSource | void): void => {
+      if (generation !== this.generation) return;
+      this.dispatch(source ? { kind: "speech_done", source } : { kind: "speech_done" });
     };
-    void this.deps.effects.speak(job).then(done, done);
+    void this.deps.effects.speak(job).then(done, () => done());
   }
 
   private async open(lang: Lang): Promise<boolean> {

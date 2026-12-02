@@ -7,7 +7,7 @@ import { scheduleSound } from "../audio/schedule.ts";
 import type { PrivateStore } from "../private/store.ts";
 import type { SoundSetting } from "../settings/settings-store.ts";
 import { createClipPlayer } from "./clip-player.ts";
-import type { SpeechJob } from "./core/station-step.ts";
+import type { LineSource, SpeechJob } from "./core/station-step.ts";
 import { playIntrusionTone } from "./audio/intrusion-tone.ts";
 import { cueDurationMs, planKeenSequence, runKeenSequence } from "../keen/sequence.ts";
 import { playLine, resolveLine, type LineDeps, type VoiceManifest } from "./lines.ts";
@@ -60,12 +60,13 @@ class BrowserEffects implements StationEffects {
     };
   }
 
-  private async line(key: string): Promise<void> {
+  private async line(key: string): Promise<LineSource> {
     const hasClip = this.d.manifest()[this.d.lang()].includes(key);
     // An operator clip comes first and needs no voice, so it never waits for the voice list.
     const voices = hasClip ? [] : await this.voices();
     const item = resolveLine(key, this.d.lang(), this.d.manifest(), voices);
     await playLine(item, this.lineDeps(voices));
+    return item.source;
   }
 
   private tone(): Promise<void> {
@@ -96,7 +97,7 @@ class BrowserEffects implements StationEffects {
     return new Promise((resolve) => setTimeout(resolve, hub === null ? 0 : cueDurationMs(spec)));
   }
 
-  async speak(job: SpeechJob): Promise<void> {
+  async speak(job: SpeechJob): Promise<LineSource | void> {
     if (job.kind === "tone") return this.tone();
     if (job.kind === "keen") return this.keen();
     return this.line(job.key);

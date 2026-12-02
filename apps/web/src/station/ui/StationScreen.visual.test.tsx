@@ -93,6 +93,17 @@ describe("cut-in, family and degraded plates (S3)", () => {
     expect(plate.textContent).toContain("Keen spoke on the call");
     expect(plate.querySelector("svg")).not.toBeNull();
   });
+  it("never says Keen spoke for a line that was only shown as text, and shows the line instead", () => {
+    show({ view: view({ displayedStage: 3, cutIn: { status: "text", waitUntil: null, line: "cutin.listening" } }) });
+    const plate = screen.getByTestId("cutin-plate");
+    expect(screen.queryByText("Keen spoke on the call")).toBeNull();
+    expect(plate.textContent).toContain("Keen's line is shown on screen");
+    expect(plate.textContent).toContain("This is Keen, the operator. I am listening to this call.");
+  });
+  it("still tells the family news that is true after a text-only cut-in", () => {
+    show({ view: view({ displayedStage: 3, notified: true, cutIn: { status: "text", waitUntil: null, line: "cutin.listening" } }) });
+    expect(screen.getByText("Your family has been alerted.")).not.toBeNull();
+  });
   it("seats a cord and says the family has joined only when a guardian joined", () => {
     show({ view: view({ displayedStage: 3 }) });
     expect(screen.queryByTestId("family-joined")).toBeNull();

@@ -210,3 +210,19 @@ describe("runtime secret word (bugfix-secret-word-mask)", () => {
     expect(utterances(h.room)).toHaveLength(40);
   });
 });
+
+describe("a cut-in that resolved to text (bugfix-android-device)", () => {
+  it("is shown as text, not counted as spoken, once the effects say the line was not spoken aloud", async () => {
+    const h = setup();
+    const resolvers: ((source: "text" | "tts") => void)[] = [];
+    const spoken: string[] = [];
+    h.fx.speak = (job) => (spoken.push(job.kind), new Promise((resolve) => void resolvers.push(resolve)));
+    await h.rt.port.open("en");
+    say(h, "you must not tell anyone and do not tell your family about this call, stay on the line", 2_000);
+    expect(spoken).toContain("cut_in");
+    expect(h.rt.getView().station.cutIn.status).toBe("spoken");
+    resolvers.forEach((resolve) => resolve("text"));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(h.rt.getView().station.cutIn.status).toBe("text");
+  });
+});

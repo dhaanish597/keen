@@ -37,4 +37,8 @@ describe("snapshotOf", () => {
     const station = { displayedStage: 3 as Stage, cutIn: { status: "shown" as const, waitUntil: null, line: "cutin.alerted" as const }, notified: true, joined: false };
     expect(snapshotOf("listening", station, 7)).toEqual({ live: true, stage: 3, cutInSpoken: true, notified: true, joined: false, now: 7 });
   });
+  it("does not count a cut-in that was only shown as text as Keen speaking", () => {
+    const station = { displayedStage: 3 as Stage, cutIn: { status: "text" as const, waitUntil: null, line: "cutin.listening" as const }, notified: false, joined: false };
+    expect(snapshotOf("listening", station, 7).cutInSpoken).toBe(false);
+  });
 });

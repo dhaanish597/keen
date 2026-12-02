@@ -123,3 +123,32 @@ describe("stationStep: the rest", () => {
     expect(state).toMatchObject({ degraded: true, offlineSpeech: true });
   });
 });
+
+describe("stationStep: a cut-in that was only shown as text (bugfix-android-device, bug 1)", () => {
+  const cutIn = [[session(0), 0], [verdictEvent(3, [ev("cut_in")]), 10]] as const;
+  it("is not spoken: speech_done with source text marks the cut-in as text and persists it", () => {
+    const { state, effects } = run([...cutIn, [{ kind: "speech_done", source: "text" }, 20]]);
+    expect(state.cutIn).toEqual({ status: "text", waitUntil: null, line: "cutin.listening" });
+    expect(effects.filter((e) => e.kind === "persist").at(-1)).toMatchObject({ snapshot: { cutIn: "text" } });
+  });
+  it("stays spoken for a voice or clip line, and when the runtime reports no source", () => {
+    for (const source of ["tts", "operator", "family", undefined] as const) {
+      const done: StationEvent = source === undefined ? { kind: "speech_done" } : { kind: "speech_done", source };
+      expect(run([...cutIn, [done, 20]]).state.cutIn.status).toBe("spoken");
+    }
+  });
+  it("only changes the cut-in for a cut-in job: a text hang-up prompt does not touch it", () => {
+    const { state } = run([...cutIn, [{ kind: "speech_done" }, 20], [{ kind: "hangup_request", id: "r1" }, 30], [{ kind: "speech_done", source: "text" }, 40]]);
+    expect(state.cutIn.status).toBe("spoken");
+  });
+  it("turns a status that went to shown while the line was still being resolved into text as well", () => {
+    const { state } = run([...cutIn, [{ kind: "notified" }, 15], [{ kind: "speech_done", source: "text" }, 20]]);
+    expect(state.cutIn.status).toBe("text");
+  });
+  it("still announces the family when they are notified later, and never speaks the cut-in twice", () => {
+    const { state, effects } = run([...cutIn, [{ kind: "speech_done", source: "text" }, 20], [{ kind: "notified" }, 30], [verdictEvent(4, [ev("cut_in")]), 40]]);
+    expect(effects).toContainEqual({ kind: "announce", key: "station.family.alerted" });
+    expect(state.cutIn.status).toBe("text");
+    expect(speaks(effects).filter((job) => job.kind === "cut_in")).toHaveLength(1);
+  });
+});

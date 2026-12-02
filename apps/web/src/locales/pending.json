@@ -695,6 +695,8 @@
   "ta.seance.transcript.hidden",
   "hi.station.cutin.spoke",
   "ta.station.cutin.spoke",
+  "hi.station.cutin.shown",
+  "ta.station.cutin.shown",
   "hi.seance.taar.header",
   "ta.seance.taar.header",
   "hi.seance.taar.header_risk",

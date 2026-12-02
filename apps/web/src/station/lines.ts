@@ -2,12 +2,13 @@
 // Recognition is paused while a line plays and resumes exactly once afterwards (4.4).
 import { z } from "zod";
 import { LangSchema, type Lang } from "@keen/engine";
+import type { LineSource } from "./core/station-state.ts";
 import { SPEECH_FALLBACK_MS, SPEECH_OUT_LANGS } from "./config.ts";
 import type { SpeechActivity } from "./speech/speech-activity.ts";
 import { speakOnce } from "./speech/speak.ts";
 import { pickVoice, type VoiceLike } from "./speech/voices.ts";
 
-export type SpeakItem = Readonly<{ key: string; source: "operator" | "family" | "tts" | "text"; lang: Lang }>;
+export type SpeakItem = Readonly<{ key: string; source: LineSource; lang: Lang }>;
 
 export const VoiceManifestSchema = z.record(LangSchema, z.array(z.string().regex(/^[a-z_.]+$/)));
 export type VoiceManifest = z.infer<typeof VoiceManifestSchema>;

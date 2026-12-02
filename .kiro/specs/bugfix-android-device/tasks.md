@@ -3,7 +3,7 @@ Each task is test-first (write the failing test, run it, see it fail on the curr
 fix) and is one commit: `fix(web): T<n.m> <summary> [bugfix-android-device]`.
 Run `pnpm --filter @keen/web typecheck` and its tests before each commit. Never weaken a property.
 Requirements: `bugfix.md` in this folder.
-- [ ] 1. Bug 1: the cut-in waits for Android's voices
+- [x] 1. Bug 1: the cut-in waits for Android's voices
   - [x] 1.1 Prime and wait
     - Test first: a fake synth whose `getVoices()` returns `[]` on the first call and a list after
       `voiceschanged`; the stage-3 line resolves to `tts` and `speak` is called. With no event
@@ -12,7 +12,7 @@ Requirements: `bugfix.md` in this folder.
     - Files: `apps/web/src/station/speech/voices.ts` (or a new `voice-ready.ts`),
       `apps/web/src/station/effects.ts`, the station start path, tests next to them
     - _Requirements: bugfix 1 (Expected 1, 2)_
-  - [ ] 1.2 Text lines are not called spoken
+  - [x] 1.2 Text lines are not called spoken
     - Test first: a cut-in that resolved to text shows the line without "Keen spoke on the call"
     - _Requirements: bugfix 1 (Expected 3)_
 - [ ] 2. Bug 2: pending interims become finals

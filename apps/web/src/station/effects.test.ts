@@ -69,18 +69,18 @@ describe("a cut-in line on a phone whose voices load late", () => {
     expect(spoken[0]?.text).toBe("text of cutin.listening");
     expect(spoken[0]?.voice).toBe(VOICE);
     spoken[0]?.onend?.();
-    await done;
+    expect(await done).toBe("tts");
   });
 
   it("gives up after 1,500 ms with no event and shows the line as text: nothing is spoken", async () => {
     const { synth, raw } = androidSynth();
     const { effects } = effectsFor(synth);
-    let finished = false;
-    void effects.speak({ kind: "cut_in", key: "cutin.listening" }).then(() => void (finished = true));
+    let finished: string | void | null = null;
+    void effects.speak({ kind: "cut_in", key: "cutin.listening" }).then((source) => void (finished = source));
     await vi.advanceTimersByTimeAsync(1_499);
-    expect(finished).toBe(false);
+    expect(finished).toBeNull();
     await vi.advanceTimersByTimeAsync(1);
-    expect(finished).toBe(true);
+    expect(finished).toBe("text");
     expect(raw.speak).not.toHaveBeenCalled();
   });
 
@@ -98,17 +98,17 @@ describe("a cut-in line on a phone whose voices load late", () => {
   it("an operator clip comes first and does not wait for voices", async () => {
     const { synth, raw } = androidSynth();
     const { effects } = effectsFor(synth, { en: ["cutin.listening"], hi: [], ta: [] });
-    let finished = false;
-    void effects.speak({ kind: "cut_in", key: "cutin.listening" }).then(() => void (finished = true));
+    let finished: string | void | null = null;
+    void effects.speak({ kind: "cut_in", key: "cutin.listening" }).then((source) => void (finished = source));
     await vi.advanceTimersByTimeAsync(0);
     expect(raw.getVoices).not.toHaveBeenCalled();
     expect(raw.speak).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(20_000);
-    expect(finished).toBe(true);
+    expect(finished).toBe("operator");
   });
 
   it("does not wait when the browser has no speech synthesis", async () => {
     const { effects } = effectsFor(null);
-    await effects.speak({ kind: "cut_in", key: "cutin.listening" });
+    expect(await effects.speak({ kind: "cut_in", key: "cutin.listening" })).toBe("text");
   });
 });

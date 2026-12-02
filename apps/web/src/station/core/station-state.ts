@@ -4,7 +4,10 @@ import type { CutInLine } from "../../switchboard/cut-in-line.ts";
 import type { PersistSnapshot } from "./persist.ts";
 /** One thing the station says or plays. The line behind `key` is chosen when it starts. */
 export type SpeechJob = Readonly<{ kind: "cut_in" | "hangup" | "keen" | "tone"; key: string }>;
-export type CutInStatus = "idle" | "waiting" | "spoken" | "shown";
+/** How a line was resolved: a recording, the family's recording, speech synthesis, or only shown as text. */
+export type LineSource = "operator" | "family" | "tts" | "text";
+/** `text`: the cut-in resolved to text because no voice was available, so it was shown, not spoken. */
+export type CutInStatus = "idle" | "waiting" | "spoken" | "shown" | "text";
 export type StationState = Readonly<{
   sessionId: string | null;
   displayedStage: Stage;
@@ -43,7 +46,7 @@ export type StationEvent =
   | Readonly<{ kind: "hangup_request"; id: string }>
   | Readonly<{ kind: "hangup_dismissed" }>
   | Readonly<{ kind: "keen_closed" }>
-  | Readonly<{ kind: "speech_done" }>
+  | Readonly<{ kind: "speech_done"; source?: LineSource }>
   | Readonly<{ kind: "tick" }>
   | Readonly<{ kind: "analyze"; degraded: boolean }>
   | Readonly<{ kind: "speech_network"; down: boolean }>

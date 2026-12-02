@@ -9,7 +9,7 @@ export const PersistSnapshotSchema = z
   .object({
     sessionId: z.string().max(64).nullable(),
     displayedStage: StageSchema,
-    cutIn: z.enum(["idle", "waiting", "spoken", "shown"]),
+    cutIn: z.enum(["idle", "waiting", "spoken", "shown", "text"]),
     keen: KeenFlagsSchema,
   })
   .strict();
