@@ -131,6 +131,7 @@
   "setup.pair.loading": "குறியீடு பெறப்படுகிறது…",
   "setup.pair.guardians": "இணைந்த குடும்பத்தினர்",
   "setup.pair.none": "இன்னும் யாரும் இணையவில்லை.",
+  "setup.pair.paired": "ஒரு குடும்ப உறுப்பினர் இணைந்துள்ளார்.",
   "setup.pair.channel.telegram": "Telegram",
   "setup.pair.channel.seance": "உலாவிப் பக்கம்",
   "setup.pair.guardian": "{channel}, இணைந்தது {date}",

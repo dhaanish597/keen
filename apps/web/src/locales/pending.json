@@ -241,6 +241,8 @@
   "ta.setup.pair.guardians",
   "hi.setup.pair.none",
   "ta.setup.pair.none",
+  "hi.setup.pair.paired",
+  "ta.setup.pair.paired",
   "hi.setup.pair.channel.telegram",
   "ta.setup.pair.channel.telegram",
   "hi.setup.pair.channel.seance",

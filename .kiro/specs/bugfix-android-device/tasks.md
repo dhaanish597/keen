@@ -27,8 +27,8 @@ Requirements: `bugfix.md` in this folder.
     - For any sequence of interim/final/reset/end events, every non-empty interim that was not
       followed by a continuing interim or a final is emitted as a final exactly once, in order
     - _Requirements: bugfix 2 (Expected 3, 4)_
-- [ ] 3. Bug 3: the pair step refreshes the paired list
-  - [ ] 3.1 Poll while visible
+- [x] 3. Bug 3: the pair step refreshes the paired list
+  - [x] 3.1 Poll while visible
     - Test first (fake timers): the list is fetched every 5 s while the code is live and the
       document is visible; not after expiry, unmount or `visibilitychange` to hidden; once on
       becoming visible; the code itself is fetched once. A new guardian is announced once

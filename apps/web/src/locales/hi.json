@@ -131,6 +131,7 @@
   "setup.pair.loading": "कोड लिया जा रहा है…",
   "setup.pair.guardians": "जुड़े हुए परिवार जन",
   "setup.pair.none": "अभी कोई नहीं जुड़ा।",
+  "setup.pair.paired": "एक परिवार जन जुड़ गया है।",
   "setup.pair.channel.telegram": "Telegram",
   "setup.pair.channel.seance": "ब्राउज़र पेज",
   "setup.pair.guardian": "{channel}, जुड़े {date}",

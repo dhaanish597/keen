@@ -67,6 +67,8 @@ export function PairStep(props: PairStepProps) {
     loading ? { id: "pair:loading", say: (tr) => tr("setup.pair.loading") } : null,
     state.expired ? { id: "pair:expired", say: (tr) => tr("setup.pair.expired") } : null,
     copied ? { id: "pair:copied", say: (tr) => tr("setup.pair.copied") } : null,
+    // One id per arrival, so each family member who pairs is announced once and a later poll says nothing.
+    state.arrived > 0 ? { id: `pair:paired:${state.arrived}`, say: (tr) => tr("setup.pair.paired") } : null,
   ]);
   const onShare = (): void => {
     if (pairing === null) return;

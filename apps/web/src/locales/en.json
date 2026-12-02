@@ -131,6 +131,7 @@
   "setup.pair.loading": "Getting a code…",
   "setup.pair.guardians": "Family paired",
   "setup.pair.none": "Nobody has paired yet.",
+  "setup.pair.paired": "A family member has paired.",
   "setup.pair.channel.telegram": "Telegram",
   "setup.pair.channel.seance": "Browser page",
   "setup.pair.guardian": "{channel}, paired {date}",
